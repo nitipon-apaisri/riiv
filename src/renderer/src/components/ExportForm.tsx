@@ -100,8 +100,14 @@ export function ExportForm() {
           {leftOut.length > 0 ? `${leftOut.length} left out` : 'Everything is included'}
         </span>
         <Button onClick={() => closeForm()}>Cancel</Button>
-        <Button primary data-focus onClick={() => void save()}>
-          Export {items.length - leftOut.length}…
+        <Button
+          primary
+          data-focus
+          onClick={() => void save()}
+          className="flex items-center gap-1.5"
+        >
+          <Icon name="export" />
+          Export {items.length - leftOut.length}
         </Button>
       </div>
     </Dialog>

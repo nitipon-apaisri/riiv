@@ -570,6 +570,12 @@ test('the background of each theme and the app icon are remembered, by keyboard'
 
   await radio('App icon', 'Cream').press('ArrowLeft')
   await expect(radio('App icon', 'Two squares')).toBeChecked()
+  // Its circle is only drawn with Increase Contrast.
+  const circle = async () => (await radio('App icon', 'Two squares').boundingBox())!.width
+  expect(await circle()).toBeLessThan(2)
+  await page.emulateMedia({ contrast: 'more' })
+  expect(await circle()).toBeGreaterThan(10)
+  await page.emulateMedia({ contrast: null })
   await expect.poll(icons).toEqual([expect.stringMatching(/two-squares.*\.png$/)])
   await app.close()
 
@@ -593,12 +599,13 @@ test('an exported list comes back on a Mac without any settings', async () => {
   await button('Delete…').press('Enter')
   await button('Delete').press('Enter')
   await button('Settings').press('Enter')
-  await page.getByRole('radio', { name: 'Amber' }).check()
+  // As the mouse does: the radio button itself is not drawn.
+  await page.getByText('Amber', { exact: true }).click()
   await openSection(page, 'Window')
   await page.getByRole('combobox', { name: 'Zoom' }).selectOption('110%')
   await openSection(page, 'Backup')
   await choosePath(file)
-  await button('Export…').press('Enter')
+  await button('Export').press('Enter')
   // One app, and a whole category but for one.
   const tick = (name: string | RegExp) => page.getByRole('checkbox', { name })
   await tick('Raycast').press('Space')
@@ -606,10 +613,10 @@ test('an exported list comes back on a Mac without any settings', async () => {
   await tick('Brave').press('Space')
   await expect(tick(/^Browsers 1\/2$/)).toBeChecked({ indeterminate: true })
   await expect(page.getByText('2 left out')).toBeVisible()
-  await button(`Export ${catalog.length - 3}…`).press('Enter')
+  await button(`Export ${catalog.length - 3}`).press('Enter')
   await expect(page.getByText('Saved as My list.json')).toBeVisible()
   // The choice is remembered, and nothing has left the list itself.
-  await button('Export…').press('Enter')
+  await button('Export').press('Enter')
   await expect(tick('Raycast')).not.toBeChecked()
   await button('Cancel').press('Enter')
   await button('My list').press('Enter')
@@ -621,7 +628,7 @@ test('an exported list comes back on a Mac without any settings', async () => {
   page = await launch()
   await button('Settings').press('Enter')
   await openSection(page, 'Backup')
-  await button('Import…').press('Enter')
+  await button('Import').press('Enter')
   await expect(button('Cancel')).toBeFocused()
 
   // Files that are refused change nothing.

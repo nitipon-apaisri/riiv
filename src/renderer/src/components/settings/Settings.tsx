@@ -27,7 +27,7 @@ export function Sections() {
   }
 
   return (
-    <aside className="flex w-44 flex-none flex-col gap-2 rounded-xl bg-card p-2 max-md:w-auto max-md:flex-row max-md:items-center">
+    <aside className="flex w-56 flex-none flex-col gap-2 rounded-xl bg-card p-2 max-md:w-auto max-md:flex-row max-md:items-center">
       <h1 className="px-2 pt-1.5 text-[15px] font-semibold max-md:pt-0">Settings</h1>
       <div
         role="tablist"

@@ -23,11 +23,13 @@ type ChoicesProps<T extends string> = {
   ids: readonly T[]
   value: T
   onChange: (id: T) => void
+  /** For small pictures. The fill alone shows the choice, but Increase Contrast adds the circle. */
+  narrow?: boolean
   /** Shown above the name. */
   picture: (id: T) => ReactNode
 }
 function Choices<T extends string>(props: ChoicesProps<T>) {
-  const { title, hint, ids, value, onChange, picture } = props
+  const { title, hint, ids, value, onChange, narrow, picture } = props
   return (
     <section className="pb-7">
       <h3 className="text-[14px] font-medium">{title}</h3>
@@ -35,19 +37,23 @@ function Choices<T extends string>(props: ChoicesProps<T>) {
       <div
         role="radiogroup"
         aria-label={title}
-        className="-mx-2 grid grid-cols-[repeat(auto-fill,minmax(10.5rem,1fr))] gap-1 pt-2"
+        className={`-mx-2 grid gap-1 pt-2 ${
+          narrow
+            ? 'grid-cols-[repeat(auto-fill,minmax(7.75rem,1fr))]'
+            : 'grid-cols-[repeat(auto-fill,minmax(10.5rem,1fr))]'
+        }`}
       >
         {ids.map((id) => (
           <label
             key={id}
-            className="flex flex-wrap items-center gap-2 rounded-lg p-2 hover:bg-accent has-checked:bg-secondary has-[img]:justify-center"
+            className="relative flex flex-wrap items-center gap-2 rounded-lg p-2 hover:bg-accent has-checked:bg-secondary has-[img]:justify-center"
           >
             <input
               type="radio"
               name={title}
               checked={id === value}
               onChange={() => onChange(id)}
-              className="accent-primary"
+              className={`accent-primary ${narrow ? 'sr-only contrast-more:not-sr-only' : ''}`}
             />
             <span aria-hidden="true" className="relative order-first flex w-full justify-center">
               {picture(id)}
@@ -136,6 +142,7 @@ export function Appearance() {
         picture={(id) => <Preview theme="dark" tone={id} />}
       />
       <Choices
+        narrow
         title="App icon"
         hint="In the Dock while the app is open. Finder keeps the original."
         ids={ICONS}

@@ -31,7 +31,7 @@ export function ActionButton(props: ComponentProps<'button'>) {
   return (
     <button
       type="button"
-      className="h-8 flex-none rounded-lg bg-secondary px-3.5 font-medium"
+      className="flex h-8 flex-none items-center gap-1.5 rounded-lg bg-secondary px-3.5 font-medium"
       {...props}
     />
   )
