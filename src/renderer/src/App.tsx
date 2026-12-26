@@ -36,7 +36,7 @@ export function App() {
                 </div>
                 <ul>
                   {group.items.map((item) => (
-                    <ItemRow key={item.id} item={item} status={statuses[item.id]} />
+                    <ItemRow key={item.id} item={item} />
                   ))}
                 </ul>
               </section>

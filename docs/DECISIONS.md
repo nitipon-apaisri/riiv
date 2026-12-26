@@ -2,6 +2,18 @@
 
 Newest first. Each entry: the question, the decision and why, and what is not verified.
 
+## 2026-12-26: M3, links and saved settings
+
+- **Use official link:** a button in the editor, shown only when the link differs from the list's own. The plan had no way back. Chosen by the owner.
+- **The list's own link is never saved as a change,** so an unchanged item follows catalog updates.
+- **Refused as well as the plan's cases:** names without a dot, such as `localhost`, as in the design, and addresses with a login in them, such as `https://apple.com@example.com`, because they can pass for another site.
+- **Pencil:** not shown on a row without a link, because the plus opens the same editor.
+- **Label:** "Open the site for", not "Open the official site for", because the address may be the user's own.
+- **Theme:** switching back to the theme the Mac uses follows the Mac again. Without that there would be no way back to System before Settings arrives in M5.
+- **Saved file:** `settings.json` in the app's data folder. A damaged one is renamed to `settings.damaged-<time>.json`, and settings from a newer version are kept.
+
+Not verified: a real browser opening. The tests record the address instead of opening it.
+
 ## 2026-12-26: M2, the window and the list
 
 - **Group order:** Command line is last, not fourth as in the design document. It has 30 of the 77 items and a group stays in one column, so this evens out the columns. Chosen by the owner.
@@ -10,7 +22,6 @@ Newest first. Each entry: the question, the decision and why, and what is not ve
 - **Version:** shown after the name, which the boards don't have.
 - **Failed check:** the reason takes the place of the description, so it can be read without a tooltip.
 - **My list:** also clears the search and goes back to All, because it is the only view so far. Look at it again in M5.
-- **Theme:** lasts until the app quits. Saving it comes with M3.
 
 Measured in the packaged app on this Mac: first paint after about 0.5 s and all statuses after about 1.3 s. The very first launch of a new build took about 3 to 4 s, over the 1 s limit, probably macOS checking the new app.
 
