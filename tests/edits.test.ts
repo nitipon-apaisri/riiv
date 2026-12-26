@@ -147,6 +147,44 @@ test('moving an app, and moving it back', () => {
   expect(() => moveItem(builtIn, start, 'nope', 'chat')).toThrow()
 })
 
+test('putting an app before another one, or last', () => {
+  const three = [git, figma, { ...figma, id: 'craft' }, { ...figma, id: 'steam' }]
+  const order = (saved: Saved, from = three) =>
+    items(saved, from)
+      .filter((item) => item.category === 'productivity')
+      .map((item) => item.id)
+  let saved = moveItem(three, start, 'steam', 'productivity', 'figma')
+  expect(order(saved)).toEqual(['steam', 'figma', 'craft'])
+  saved = moveItem(three, saved, 'steam', 'productivity', null)
+  expect(order(saved)).toEqual(['figma', 'craft', 'steam'])
+  // From another category, straight to its place.
+  saved = moveItem(three, saved, 'git', 'productivity', 'craft')
+  expect(order(saved)).toEqual(['figma', 'git', 'craft', 'steam'])
+  // One that is new in the built-in list goes last.
+  expect(order(saved, [{ ...figma, id: 'new' }, ...three]).at(-1)).toBe('new')
+  // One that is deleted and restored gets its place back.
+  const gone = deleteItem(three, saved, 'git')
+  expect(order(moveItem(three, gone, 'steam', 'productivity', 'figma'))).toEqual([
+    'steam',
+    'figma',
+    'craft'
+  ])
+  expect(order(restoreItems(moveItem(three, gone, 'steam', 'productivity', 'figma')))).toEqual([
+    'steam',
+    'figma',
+    'git',
+    'craft'
+  ])
+  expect(() => moveItem(three, start, 'figma', 'productivity', 'nope')).toThrow()
+})
+
+test('a deleted app that was added leaves the order too', () => {
+  let saved = ok(saveItem(builtIn, start, obsidian))
+  const { id } = find(saved, 'Obsidian')!
+  saved = moveItem(builtIn, saved, id, 'productivity', 'figma')
+  expect(deleteItem(builtIn, saved, id).list.order).toEqual(['git', 'figma'])
+})
+
 test('adding and renaming a category', () => {
   let saved = ok(saveCategory(builtIn, start, { id: null, label: ' Games ' }))
   const games = mergeList(builtIn, saved.list).categories.at(-1)!

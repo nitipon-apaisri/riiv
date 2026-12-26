@@ -27,6 +27,8 @@ export const editsSchema = z.strictObject({
     .default({}),
   /** Built-in items only. */
   deleted: z.array(z.string()).default([]),
+  /** Item IDs in the user's order, deleted ones too. Missing until the user moves one. */
+  order: z.array(z.string()).optional(),
   /** Missing until the user changes one. */
   categories: z
     .array(categorySchema)
@@ -43,6 +45,12 @@ export function mergeList(builtIn: Item[], edits: Edits): List {
   const items = [...builtIn, ...edits.added]
     .filter((item) => !edits.deleted.includes(item.id))
     .map((item) => ({ ...item, ...edits.changed[item.id] }))
+  const { order } = edits
+  if (order) {
+    // One that came after the user's last move goes last.
+    const place = ({ id }: Item) => (order.includes(id) ? order.indexOf(id) : order.length)
+    items.sort((a, b) => place(a) - place(b))
+  }
   const categories = [...(edits.categories ?? CATEGORIES)]
   // An item is never lost: a deleted category comes back when something is in it again.
   for (const { category: id } of items) {

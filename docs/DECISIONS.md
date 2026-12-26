@@ -2,6 +2,15 @@
 
 Newest first. Each entry: the question, the decision and why, and what is not verified.
 
+## 2026-12-26: Check again and motion
+
+- **Check again** is at the top right, after the tabs, not in the rail as on the boards. Asked for by the owner.
+- **Sliding rows:** the plan said View Transitions. Instead `glide.ts` measures the rows, makes the change and lets each row slide from its old place with the Web Animations API. View Transitions draw on a layer above the window, which can catch clicks and would let rows slide over the header.
+- **Tabs** start at the top of the list, because each one is a new page that fades in.
+- **No motion for search,** which would slow typing down, and none at all with Reduce Motion on.
+
+Measured in the packaged app on this Mac, five launches: first paint after 0.4 to 0.9 s and all statuses after 1.0 to 1.2 s, about the same as in M2. The first launch of the new build took 3.3 s and 4.2 s, as it did then.
+
 ## 2026-12-26: Settings, export and import
 
 - **Blur:** left out at first, then added when the owner asked for it. A small add-on, `native/blur.m`, calls the private function `CGSSetWindowBackgroundBlurRadius`. If a macOS update removes the function or the add-on can't load, the window is see-through without blur. It has no effect at 100% opacity, and Settings says so.
@@ -28,7 +37,8 @@ The owner asked for this before the first release. It replaces "The list is buil
 - **Soft style:** no focus ring anywhere, and no borders in forms. What has the keyboard gets a stronger fill, and a problem in a form gets an icon. Chosen by the owner. The fill is a weaker signal than a ring, under the 3:1 contrast that WCAG asks for, so Increase Contrast in the Mac's settings brings the ring back.
 - **Adding an app:** only one that is on this Mac, because its bundle ID is read from it. An app outside the scanned folders is also remembered by its path. A tool needs only its command name.
 - **Adding a deleted built-in item again** brings the old one back. Fields left empty keep its own text and link.
-- **Dragging** changes the category only. The place inside it follows the list order.
+- **Dragging** changed only the category at first. Now a row goes where the line shows, in its own category or another one. Asked for by the owner. Option with the up and down arrows does the same inside a category.
+- **Order:** the IDs of all items, saved from the first time the owner moves one. Items that a later version adds go last in their category. Moving an app with the form's Category menu keeps its place in that order.
 - **A deleted category** comes back if a later version puts an item in it, so no item can get lost.
 - **Stubs:** all 78 names that share a file with `/usr/bin/git` are now ignored without the Command Line Tools. Before, `swift` or `gcc` would have shown as installed.
 

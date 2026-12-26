@@ -40,7 +40,8 @@ export type Api = {
   /** Lets the user choose an app on this Mac. Null when they cancel. */
   pickApp(): Promise<{ name: string; detect: Item['detect'] } | Problem | null>
   saveItem(input: ItemInput): Promise<ListState | Problem>
-  moveItem(id: string, category: string): Promise<ListState>
+  /** Puts it before another item, or last when `before` is null. */
+  moveItem(id: string, category: string, before: string | null): Promise<ListState>
   deleteItem(id: string): Promise<ListState>
   /** Brings back every built-in item the user deleted. */
   restoreItems(): Promise<ListState>

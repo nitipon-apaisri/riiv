@@ -1,3 +1,4 @@
+import { useState, type ReactNode } from 'react'
 import { AddChoice } from './components/AddChoice'
 import { CategoryForm } from './components/CategoryForm'
 import { Group } from './components/Group'
@@ -9,8 +10,22 @@ import { Settings } from './components/Settings'
 import { groupItems, summary } from './lib/list'
 import { useStore } from './store'
 
+/** A new one for every tab, so it starts at its top and fades in. Search results don't fade. */
+function Page({ children }: { children: ReactNode }) {
+  const [searching] = useState(() => useStore.getState().query !== '')
+  return (
+    <main
+      tabIndex={-1}
+      className="min-w-0 flex-1 overflow-y-auto rounded-xl bg-card px-3.5 pt-3 pb-5 outline-none"
+    >
+      <div className={searching ? '' : 'motion-safe:animate-appear'}>{children}</div>
+    </main>
+  )
+}
+
 export function App() {
-  const { items, categories, statuses, checking, tab, query, view, form, problem } = useStore()
+  const { items, categories, statuses, checking, tab, query, view, form, problem, moved } =
+    useStore()
   const groups = groupItems({ items, categories }, statuses, tab, query)
   const shown = groups.reduce((sum, group) => sum + group.items.length, 0)
   // Before the first check ends, the other tabs are empty because nothing is known yet.
@@ -25,15 +40,14 @@ export function App() {
       )}
       <div className="flex min-h-0 flex-1 pr-2 pb-2">
         <Rail />
-        <main
-          // Each page starts at its top.
-          key={view}
-          tabIndex={-1}
-          className="min-w-0 flex-1 overflow-y-auto rounded-xl bg-card px-3.5 pt-3 pb-5 outline-none"
-        >
-          <p role="status" className="sr-only">
-            {checking ? 'Checking' : summary(items, statuses, shown)}
-          </p>
+        {/* Outside the page, which is a new one for every tab, or it would not be read out. */}
+        <p role="status" className="sr-only">
+          {checking ? 'Checking' : summary(items, statuses, shown)}
+        </p>
+        <p aria-live="polite" className="sr-only">
+          {moved}
+        </p>
+        <Page key={`${view} ${tab}`}>
           {view === 'settings' ? (
             <Settings />
           ) : (
@@ -50,7 +64,7 @@ export function App() {
               )}
             </>
           )}
-        </main>
+        </Page>
       </div>
       {form?.kind === 'choice' && <AddChoice />}
       {form?.kind === 'import' && <ImportForm />}

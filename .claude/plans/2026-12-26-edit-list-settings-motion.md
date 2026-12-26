@@ -1,6 +1,6 @@
 # Before the first release: editable list, settings, motion
 
-**Status:** approved on 2026-12-26. Parts 1 and 2 merged into `develop`. Part 3 in progress
+**Status:** approved on 2026-12-26. All parts done
 
 Goal: the owner can shape the list inside the app and get it back after a factory reset, set how the app looks, and the app feels lively. This comes before `2026-12-26-first-release.md`, which stays on hold.
 
@@ -104,29 +104,35 @@ Goal: the owner can shape the list inside the app and get it back after a factor
 
 ## Part 3: Check again and motion (`feat/motion`)
 
-- [ ] **Check again** moves from the rail to the top right, after the tabs. The search stays centered.
-- [ ] Rows glide to their new place when they are added, moved or deleted, using the browser's View Transitions, so no new dependency.
-- [ ] The check mark draws itself when an app turns to installed, and progress bars fill smoothly.
-- [ ] Forms, the settings page and tabs fade in. Buttons react to a press.
-- [ ] Search results appear at once, because motion there would slow typing down.
-- [ ] Everything is 200 ms or less, never blocks a click, and is off when Reduce Motion is on.
+- [x] **Check again** moves from the rail to the top right, after the tabs. The search stays centered.
+- [x] Rows glide to their new place when they are added, moved or deleted, using the browser's own animations, so no new dependency.
+- [x] The check mark draws itself when an app turns to installed, and progress bars fill smoothly.
+- [x] Forms, the settings page and tabs fade in. Buttons react to a press.
+- [x] Search results appear at once, because motion there would slow typing down.
+- [x] Everything is 200 ms or less, never blocks a click, and is off when Reduce Motion is on.
 
 **Done when**
 
-- [ ] With Reduce Motion on, nothing moves
-- [ ] First paint and check times are no worse than the ones logged for M2
+- [x] With Reduce Motion on, nothing moves
+- [x] First paint and check times are no worse than the ones logged for M2
+
+## Added by the owner after part 3: the order of apps
+
+- [x] A dragged row goes where a line shows, inside its category or in another one
+- [x] Option with the up and down arrows does the same from the keyboard, and a screen reader hears the new place
+- [x] The order survives a restart, and is part of the export
 
 ## For every part
 
-- [ ] Tests first for the merge, the validation and the import. End-to-end tests for each "Done when", with the file dialogs replaced.
-- [ ] `design-qa` review, then lint, format, types, unit and end-to-end tests
-- [ ] `PLAN.md` (scope, data model, M5, "After version 1") and `docs/DECISIONS.md` updated
-- [ ] Stop and report. The owner merges or asks for the merge, then the next part starts.
+- [x] Tests first for the merge, the validation and the import. End-to-end tests for each "Done when", with the file dialogs replaced.
+- [x] `design-qa` review, then lint, format, types, unit and end-to-end tests
+- [x] `PLAN.md` (scope, data model, M5, "After version 1") and `docs/DECISIONS.md` updated
+- [x] Stop and report. The owner merges or asks for the merge, then the next part starts.
 
 ## Not in this plan
 
 - The terminal (M4).
-- Ordering apps inside a category, or reordering categories. A moved app takes its usual place in the list order.
+- Reordering categories.
 - Changing how an app is detected after adding it. Delete it and add it again.
 - Adding an app that isn't on this Mac. Its ID has to be read from the real app, or the status could be wrong.
 - A reminder to export after changes.

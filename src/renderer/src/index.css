@@ -66,6 +66,24 @@
   --color-border: var(--line);
   --color-input: var(--line);
   --color-ring: var(--mark);
+  --animate-appear: appear 180ms ease-out;
+  --animate-draw: draw 200ms ease-out;
+  @keyframes appear {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+  @keyframes draw {
+    from {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 0;
+    }
+  }
   --font-sans: 'Inter', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 }
@@ -111,6 +129,19 @@
   progress::-webkit-progress-value {
     border-radius: 2px;
     background: var(--mark);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  progress::-webkit-progress-value {
+    transition: inline-size 200ms ease-out;
+  }
+  button {
+    transition: opacity 120ms ease-out;
+  }
+  button:active {
+    /* Not smaller: a press near the edge would end outside the button and not count. */
+    opacity: 0.6;
   }
 }
 

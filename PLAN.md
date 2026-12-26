@@ -104,6 +104,7 @@ type Saved = {
     added: Item[]
     changed: Record<string, { name?: string; description?: string; category?: string }>
     deleted: string[] // built-in items only
+    order?: string[] // item IDs, missing until an item is moved
     categories?: { id: string; label: string }[] // in screen order, missing until changed
   }
   theme: 'system' | 'light' | 'dark'
@@ -163,8 +164,8 @@ An item is installed if **any** of its checks pass. Give each check a 5 second t
 
 Follow the design file. One window, 1280 × 840 by default.
 
-- **Header:** search in the middle, tabs on the right (All, Missing, Installed, each with a count). No app title.
-- **Left rail:** My list, Add, Terminal, Check again, then theme switch and Settings at the bottom
+- **Header:** search in the middle, tabs on the right (All, Missing, Installed, each with a count), then Check again. No app title.
+- **Left rail:** My list, Add, Terminal, then theme switch and Settings at the bottom
 - **Main panel:** items grouped by category in two columns, each group with a progress bar. Order: Essentials, Development, AI, Browsers, Chat and mail, Productivity, Command line
 - **Bottom panel:** Terminal
 
@@ -176,6 +177,8 @@ Follow the design file. One window, 1280 × 840 by default.
 | No link             | Plus icon, which opens the editor                                |
 | Pointing at the row | A pencil icon also appears, to edit the item, its link included  |
 | Editing             | A form with Save, Cancel and Delete. Enter saves, Escape cancels |
+
+A row can be dragged to another place or category. Option with the up and down arrows moves it inside its category.
 
 Saving adds `https://` if it's missing. Saving an empty field clears the link. "Use official link" appears when the user changed a built-in link. Anything that isn't a web address shows "Enter a web address, such as https://example.com" and isn't saved.
 
@@ -363,7 +366,7 @@ Notarization needs a paid Apple Developer account, so it is left out.
 
 ## 12. After version 1
 
-1. Reorder items and categories in the app
+1. Reorder categories in the app
 2. Install missing apps from the app
 3. Export and import the list as a Brewfile. Parse it as text and never run an imported one, because a Brewfile is Ruby code.
 4. Ready-made lists, such as "Web developer"

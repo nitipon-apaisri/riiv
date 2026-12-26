@@ -21,7 +21,6 @@ function RailButton({ label, ...props }: { label: string } & ComponentProps<'but
 }
 
 export function Rail() {
-  const checking = useStore((state) => state.checking)
   const view = useStore((state) => state.view)
   const other = useSyncExternalStore(onThemeChange, () => dark.matches) ? 'light' : 'dark'
   return (
@@ -41,13 +40,6 @@ export function Rail() {
         onClick={() => useStore.setState({ form: { kind: 'choice' } })}
       >
         <Icon name="add" size={18} />
-      </RailButton>
-      <RailButton label="Check again" onClick={() => void window.api.check()}>
-        <Icon
-          name="refresh"
-          size={18}
-          className={checking ? 'animate-spin motion-reduce:animate-none' : ''}
-        />
       </RailButton>
       <div className="flex-1" />
       <RailButton label={`Switch to ${other} theme`} onClick={() => changeLook({ theme: other })}>

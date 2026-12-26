@@ -15,7 +15,13 @@ const git: Item = {
 const added = { ...git, id: 'mine', name: 'Mine', url: '' as const, detect: { binaries: ['mine'] } }
 const saved: Saved = {
   links: { git: '', mine: 'https://example.com/' },
-  list: { ...NO_EDITS, added: [added], deleted: ['git'], categories: [{ id: 'x', label: 'X' }] },
+  list: {
+    ...NO_EDITS,
+    added: [added],
+    deleted: ['git'],
+    order: ['mine', 'git'],
+    categories: [{ id: 'x', label: 'X' }]
+  },
   theme: 'dark',
   opacity: 74,
   blur: 20,
