@@ -1,6 +1,8 @@
-import { type ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
 import { DARK_TONES, iconFile, ICONS, LIGHT_TONES } from '@shared/look'
+import { SOURCES } from '../../lib/list'
 import { changeLook, useStore } from '../../store'
+import { ItemRow } from '../ItemRow'
 import { Title } from './parts'
 
 const THEMES = ['system', 'light', 'dark'] as const
@@ -66,6 +68,55 @@ function Choices<T extends string>(props: ChoicesProps<T>) {
   )
 }
 
+type CheckProps = {
+  title: string
+  hint: string
+  checked: boolean
+  onChange: (checked: boolean) => void
+}
+/** The whole row is the label, which also shows that the checkbox has the keyboard. */
+function Check({ title, hint, checked, onChange }: CheckProps) {
+  const id = useId()
+  return (
+    <label className="-mx-2 flex items-center gap-2.5 rounded-lg p-2 hover:bg-accent">
+      <input
+        type="checkbox"
+        aria-labelledby={id}
+        aria-describedby={`${id}-hint`}
+        checked={checked}
+        onChange={(event) => onChange(event.target.checked)}
+        className="size-3.75 flex-none accent-primary"
+      />
+      <span className="flex min-w-0 flex-col">
+        <span id={id}>{title}</span>
+        <span id={`${id}-hint`} className="text-muted-foreground">
+          {hint}
+        </span>
+      </span>
+    </label>
+  )
+}
+
+/** Real rows, one for each kind of source. Only to look at. */
+function RowsPreview() {
+  const { items, statuses } = useStore()
+  const rows = Object.keys(SOURCES).flatMap(
+    (source) => items.find((item) => statuses[item.id]?.source === source) ?? []
+  )
+  if (rows.length === 0) return null
+  return (
+    <ul
+      inert
+      data-preview
+      className="mb-1 grid grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] rounded-lg border border-border p-1 [&_button]:hidden"
+    >
+      {rows.map((item) => (
+        <ItemRow key={item.id} item={item} />
+      ))}
+    </ul>
+  )
+}
+
 /** The list in small. It has its own theme and background, so it is drawn in those colors. */
 function Preview({
   theme,
@@ -103,7 +154,7 @@ function Preview({
 }
 
 export function Appearance() {
-  const { theme, light, dark, icon } = useStore((s) => s.look)
+  const { theme, light, dark, icon, badges, marks } = useStore((s) => s.look)
   return (
     <>
       <Title>Appearance</Title>
@@ -141,6 +192,22 @@ export function Appearance() {
         onChange={(id) => changeLook({ dark: id })}
         picture={(id) => <Preview theme="dark" tone={id} />}
       />
+      <section className="pb-7">
+        <h3 className="pb-2 text-[14px] font-medium">App list</h3>
+        <RowsPreview />
+        <Check
+          title="Source badge"
+          hint="Where an app came from, after its name"
+          checked={badges}
+          onChange={(on) => changeLook({ badges: on })}
+        />
+        <Check
+          title="Status on the logo"
+          hint="A mark for installed, checking and couldn’t check"
+          checked={marks}
+          onChange={(on) => changeLook({ marks: on })}
+        />
+      </section>
       <Choices
         narrow
         title="App icon"

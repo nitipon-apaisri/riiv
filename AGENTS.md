@@ -39,7 +39,7 @@ Mac desktop app (Electron + React + TypeScript) that lists apps and developer to
 ## UI
 
 - shadcn/ui and Tailwind. Colors come from the tokens in `index.css`; components contain no hex values.
-- Every status has a word or icon as well as a color, except a missing app: its row is faded, with a tooltip. Everything works from the keyboard, and icon-only buttons have an `aria-label`.
+- Every status has a word or icon as well as a color, except a missing app: its row is faded, with a tooltip. The user can also turn the mark on the logo off. Everything works from the keyboard, and icon-only buttons have an `aria-label`.
 
 ## Already solved in GitDeck
 

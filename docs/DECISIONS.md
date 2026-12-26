@@ -2,6 +2,17 @@
 
 Newest first. Each entry: the question, the decision and why, and what is not verified.
 
+## 2026-12-27: Settings for the app list
+
+Asked for by the owner. The plan is `.claude/plans/2026-12-27-list-settings.md`.
+
+- **Source badge** and **Status on the logo** can each be turned off, under App list in Appearance. Both are on by default, and are saved and exported with the look.
+- **A preview** above the two choices shows real rows from the list, one for each kind of source found on this Mac. They can't be clicked, and there are none until something is installed.
+- **With the status off,** the dot, the spinner and the exclamation mark all go, so an installed app has no visible word or icon. Another exception to the status rule in `AGENTS.md`, for users who choose it. A missing app is still faded, a failed check still gives its reason, and screen readers still get every status and source.
+- **Export and Import** have an icon and no "…". Import was not asked for, but sits right below Export.
+- **The Settings sidebar** is 224 px wide, was 176 px.
+- **App icon choices** are five to a row, not three, with the icons at the same size. They have no radio circle: the fill shows the choice. Increase Contrast brings the circle back.
+
 ## 2026-12-27: Hide, sort and export choices
 
 Asked for by the owner. Every choice below was the owner's, from the questions before the [design](https://claude.ai/artifact/6suQMxpE4ZigcScWC5MNNP).

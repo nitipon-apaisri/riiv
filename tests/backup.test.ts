@@ -29,7 +29,9 @@ const saved: Exported = {
   opacity: 74,
   blur: 20,
   zoom: 125,
-  sort: 'name'
+  sort: 'name',
+  badges: false,
+  marks: false
 }
 const file = (change: object) =>
   JSON.stringify({ ...JSON.parse(exportText([git], saved)), ...change })
@@ -47,6 +49,11 @@ test('a file from before there were backgrounds and icons gets the defaults', ()
   const old = file({ light: undefined, dark: undefined, icon: undefined, sort: undefined })
   const defaults = { light: 'cream', dark: 'graphite', icon: 'cream', sort: 'mine' }
   expect(readImport([git], old)).toEqual({ ...saved, ...defaults })
+})
+
+test('a file from before the badges and marks could be hidden shows them', () => {
+  const old = file({ badges: undefined, marks: undefined })
+  expect(readImport([git], old)).toEqual({ ...saved, badges: true, marks: true })
 })
 
 test('settings this version does not know are left out', () => {
