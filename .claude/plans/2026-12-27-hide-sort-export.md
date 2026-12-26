@@ -8,6 +8,7 @@ The look is in the [design](https://claude.ai/artifact/6suQMxpE4ZigcScWC5MNNP). 
 
 - [x] **Hide:** an eye button on the row, with no confirmation. Hidden IDs are saved with the list edits. Hidden apps are still checked, but not counted in the tabs or progress.
 - [x] **Hidden section:** collapsed at the bottom of All, with a Show button on each row. Search opens it when something in it matches.
+- [x] **Category form,** asked for later: its hidden apps under the name, each with a show button, and Show all.
 - [x] **Edge cases:** adding a hidden app again shows it. A category with only hidden apps leaves the view, but an empty one stays. Deleting a category also moves its hidden apps.
 - [x] **Sort:** a button beside Check again, which opens the Mac's own menu, with My order, Name, and Missing first (missing, couldn't check, installed). It works inside each category, is remembered, and is exported with the settings.
 - [x] **Moving apps while sorted:** dragging only changes the category, and the whole category lights up. The app goes last there in My order. Option and arrows do nothing.

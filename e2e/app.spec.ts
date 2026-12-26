@@ -810,6 +810,28 @@ test('apps can be hidden and shown again, by keyboard, and stay that way', async
   await button('Show Git').press('Enter')
   await expect(category('Hidden')).toHaveCount(0)
   await expect(page.getByRole('listitem')).toHaveCount(catalog.length)
+
+  // Also in the form of their category, which keeps a name that isn't saved yet.
+  await button('Hide Homebrew').press('Enter')
+  await button('Hide Git').press('Enter')
+  await button('Edit the category Essentials').press('Enter')
+  const name = page.getByRole('textbox', { name: 'Name' })
+  await name.fill('Basics')
+  await button('Show Homebrew').press('Enter')
+  await expect(button('Show Git')).toBeFocused()
+  await button('Show Git').press('Enter')
+  await expect(name).toBeFocused()
+  await expect(page.getByRole('dialog').getByRole('listitem')).toHaveCount(0)
+  await name.press('Enter')
+  await expect(category('Basics').getByRole('listitem')).toHaveCount(3)
+
+  await button('Hide Homebrew').press('Enter')
+  await button('Hide Git').press('Enter')
+  await button('Edit the category Basics').press('Enter')
+  await button('Show all').press('Enter')
+  await expect(name).toBeFocused()
+  await button('Cancel').press('Enter')
+  await expect(category('Basics').getByRole('listitem')).toHaveCount(3)
 })
 
 test('sorting is remembered, and leaves the own order alone', async () => {

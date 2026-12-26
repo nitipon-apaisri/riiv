@@ -3,11 +3,11 @@ import type { Problem } from '@shared/api'
 import { useStore } from '../store'
 import { Button, closeForm, Dialog, submit } from './Dialog'
 import { Icon } from './Icon'
-import { ItemIcon } from './ItemIcon'
+import { SmallIcon } from './ItemIcon'
 
 /** Lets the user leave apps out, then choose where to save. */
 export function ExportForm() {
-  const { items, categories, hidden, statuses } = useStore()
+  const { items, categories, hidden } = useStore()
   const [out, setOut] = useState(useStore.getState().leftOut)
   const [problem, setProblem] = useState<Problem | null>(null)
   // One that was left out before can be gone from the list by now.
@@ -61,7 +61,6 @@ export function ExportForm() {
                 </span>
               </label>
               {all.map((item) => {
-                const path = statuses[item.id]?.path
                 const isOut = out.includes(item.id)
                 return (
                   <label
@@ -74,10 +73,7 @@ export function ExportForm() {
                       onChange={() => toggle([item.id])}
                       className="size-3.75 flex-none accent-primary"
                     />
-                    {/* The same box as in the list, at 18 px. */}
-                    <span className="grid size-8 flex-none place-items-center [zoom:0.5625]">
-                      <ItemIcon item={item} appPath={path?.endsWith('.app') ? path : undefined} />
-                    </span>
+                    <SmallIcon item={item} />
                     <span className={`truncate ${isOut ? 'text-muted-foreground' : ''}`}>
                       {item.name}
                     </span>

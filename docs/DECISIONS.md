@@ -6,7 +6,7 @@ Newest first. Each entry: the question, the decision and why, and what is not ve
 
 Asked for by the owner. Every choice below was the owner's, from the questions before the [design](https://claude.ai/artifact/6suQMxpE4ZigcScWC5MNNP).
 
-- **Hide** keeps an app on the list but out of view. It is still checked, but not counted. Hidden apps are in a section below the list. Search finds them, and adding one again shows it.
+- **Hide** keeps an app on the list but out of view. It is still checked, but not counted. Hidden apps are in a section below the list. Search finds them, and adding one again shows it. A category's form lists its own too, under the name, one by one or all at once, and showing them there needs no Save. Its look is in a [second design](https://claude.ai/artifact/C1ngMavjoRQ1XJ4SbVhEnf).
 - **A category** with only hidden apps leaves the view. An empty one stays, to have somewhere to drop.
 - **Sorting** changes only the view. "Missing first" puts failed checks second. The choice is saved with the look, so it is exported too.
 - **The sort menu** is the Mac's own, not the one in the design, like the other menus in the app.

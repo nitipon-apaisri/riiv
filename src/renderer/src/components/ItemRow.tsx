@@ -48,18 +48,14 @@ const BADGE =
 const FADED =
   'opacity-60 group-focus-within:opacity-100 group-hover:opacity-100 contrast-more:opacity-100'
 
+const ICON_BUTTON =
+  'grid size-7 flex-none place-items-center rounded-[7px] text-muted-foreground hover:bg-secondary hover:text-foreground'
+
 function RowButton({
   label,
   ...props
 }: { label: string; 'data-hide'?: boolean } & ComponentProps<'button'>) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      className="grid size-7 flex-none place-items-center rounded-[7px] text-muted-foreground hover:bg-secondary hover:text-foreground"
-      {...props}
-    />
-  )
+  return <button type="button" aria-label={label} className={ICON_BUTTON} {...props} />
 }
 
 type Props = {
@@ -85,13 +81,32 @@ async function hide(event: MouseEvent<HTMLElement>, item: Item, hidden: boolean)
     // The row took the keyboard with it, so the next one gets it.
     if (byKeyboard) {
       const button = next?.querySelector<HTMLElement>('[data-hide]')
-      ;(button ?? document.querySelector('main'))?.focus()
+      const field = document.querySelector<HTMLElement>('dialog [data-focus]')
+      ;(button ?? field ?? document.querySelector('main'))?.focus()
     }
   } catch {
     useStore.setState({
       problem: `Couldn't ${hidden ? 'hide' : 'show'} this app. Try again.`
     })
   }
+}
+
+/** For an item in a list of hidden ones. With `quiet` it is only an icon. */
+export function ShowButton({ item, quiet = false }: { item: Item; quiet?: boolean }) {
+  return (
+    <button
+      type="button"
+      data-hide
+      aria-label={`Show ${item.name}`}
+      title={quiet ? 'Show' : undefined}
+      onClick={(event) => void hide(event, item, false)}
+      className={
+        quiet ? ICON_BUTTON : 'h-7 flex-none rounded-[7px] bg-secondary px-2.5 font-medium'
+      }
+    >
+      {quiet ? <Icon name="show" /> : 'Show'}
+    </button>
+  )
 }
 
 export function ItemRow({ item, mark, onMove, hidden = false }: Props) {
@@ -159,15 +174,7 @@ export function ItemRow({ item, mark, onMove, hidden = false }: Props) {
         </span>
       </span>
       {hidden ? (
-        <button
-          type="button"
-          data-hide
-          aria-label={`Show ${item.name}`}
-          onClick={(event) => void hide(event, item, false)}
-          className="h-7 flex-none rounded-[7px] bg-secondary px-2.5 font-medium"
-        >
-          Show
-        </button>
+        <ShowButton item={item} />
       ) : (
         <span className="flex flex-none opacity-0 group-focus-within:opacity-100 group-hover:opacity-100">
           <RowButton
