@@ -6,7 +6,7 @@ import { Header } from './components/Header'
 import { ImportForm } from './components/ImportForm'
 import { ItemForm } from './components/ItemForm'
 import { Rail } from './components/Rail'
-import { Settings } from './components/Settings'
+import { Sections, Settings } from './components/settings/Settings'
 import { groupItems, summary } from './lib/list'
 import { useStore } from './store'
 
@@ -16,7 +16,7 @@ function Page({ children }: { children: ReactNode }) {
   return (
     <main
       tabIndex={-1}
-      className="min-w-0 flex-1 overflow-y-auto rounded-xl bg-card px-3.5 pt-3 pb-5 outline-none"
+      className="min-h-0 min-w-0 flex-1 overflow-y-auto rounded-xl bg-card px-3.5 pt-3 pb-5 outline-none"
     >
       <div className={searching ? '' : 'motion-safe:animate-appear'}>{children}</div>
     </main>
@@ -24,7 +24,7 @@ function Page({ children }: { children: ReactNode }) {
 }
 
 export function App() {
-  const { items, categories, statuses, checking, tab, query, view, form, problem, moved } =
+  const { items, categories, statuses, checking, tab, query, view, section, form, problem, moved } =
     useStore()
   const groups = groupItems({ items, categories }, statuses, tab, query)
   const shown = groups.reduce((sum, group) => sum + group.items.length, 0)
@@ -47,24 +47,27 @@ export function App() {
         <p aria-live="polite" className="sr-only">
           {moved}
         </p>
-        <Page key={`${view} ${tab}`}>
-          {view === 'settings' ? (
-            <Settings />
-          ) : (
-            <>
-              <div className="columns-[380px_2] gap-6">
-                {groups.map((group) => (
-                  <Group key={group.id} group={group} />
-                ))}
-              </div>
-              {items.length > 0 && known && shown === 0 && (
-                <p className="px-2.5 text-muted-foreground">
-                  Nothing matches. Clear the search or pick another tab.
-                </p>
-              )}
-            </>
-          )}
-        </Page>
+        <div className="flex min-w-0 flex-1 gap-2 max-md:flex-col">
+          {view === 'settings' && <Sections />}
+          <Page key={`${view} ${view === 'settings' ? section : tab}`}>
+            {view === 'settings' ? (
+              <Settings />
+            ) : (
+              <>
+                <div className="columns-[380px_2] gap-6">
+                  {groups.map((group) => (
+                    <Group key={group.id} group={group} />
+                  ))}
+                </div>
+                {items.length > 0 && known && shown === 0 && (
+                  <p className="px-2.5 text-muted-foreground">
+                    Nothing matches. Clear the search or pick another tab.
+                  </p>
+                )}
+              </>
+            )}
+          </Page>
+        </div>
       </div>
       {form?.kind === 'choice' && <AddChoice />}
       {form?.kind === 'import' && <ImportForm />}

@@ -10,9 +10,13 @@ type Form =
   | { kind: 'item'; id: string | null; focus?: 'link'; problem?: Problem }
   | { kind: 'category'; id: string | null }
 
+export type Section = 'appearance' | 'window' | 'backup'
+
 type State = Snapshot &
   SavedState & {
     view: 'list' | 'settings'
+    /** The open part of Settings. */
+    section: Section
     tab: Tab
     query: string
     form: Form | null
@@ -32,6 +36,7 @@ export const useStore = create<State>()(() => ({
   // From main, so the first paint is already right.
   look: JSON.parse(new URLSearchParams(location.search).get('look')!),
   view: 'list',
+  section: 'appearance',
   form: null,
   problem: null,
   notice: '',

@@ -52,6 +52,7 @@ async function launch(count = catalog.length) {
 /** Rows change size while statuses come in, which can make a drag miss. */
 const checked = (page: Page) =>
   expect(page.getByRole('status')).toHaveText(/installed/, { timeout: 15_000 })
+const openSection = (page: Page, name: string) => page.getByRole('tab', { name }).click()
 const opened = () =>
   app.evaluate(() => (globalThis as unknown as { opened: string[] }).opened.splice(0))
 const icons = () => app.evaluate(() => (globalThis as unknown as { icons: string[] }).icons)
@@ -89,9 +90,9 @@ test('the theme is remembered', async () => {
 
   // Following the Mac again.
   await page.getByRole('button', { name: 'Settings' }).click()
-  const choice = page.getByRole('group', { name: 'Theme' })
-  await expect(choice.getByRole('button', { pressed: true })).toHaveText(/^(Light|Dark)$/)
-  await choice.getByRole('button', { name: 'System' }).click()
+  const choice = page.getByRole('radiogroup', { name: 'Theme' })
+  await expect(choice.getByRole('radio', { name: /^(Light|Dark)$/, checked: true })).toBeVisible()
+  await choice.getByRole('radio', { name: 'System' }).check()
   await expect.poll(theme).toBe(before)
 })
 
@@ -364,6 +365,9 @@ test('moving with Tab shows a fill and never a ring', async () => {
   await walk(2)
   await page.getByRole('button', { name: 'App', exact: true }).press('Enter')
   await walk(8)
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'Settings' }).press('Enter')
+  await walk(6)
 })
 
 /** What the window really looks like, read from the window itself. */
@@ -380,6 +384,7 @@ const windowLook = async (page: Page) => ({
 test('opacity and zoom are remembered, and can be reset', async () => {
   let page = await launch()
   await page.getByRole('button', { name: 'Settings' }).press('Enter')
+  await openSection(page, 'Window')
   const slider = () => page.getByRole('slider', { name: 'Window opacity' })
   for (let step = 0; step < 26; step++) await slider().press('ArrowLeft')
   // The blur says when it can't be seen.
@@ -410,6 +415,7 @@ test('opacity and zoom are remembered, and can be reset', async () => {
   page = await launch()
   await expect.poll(() => windowLook(page)).toEqual({ zoom: 125, opacity: 74 })
   await page.getByRole('button', { name: 'Settings' }).press('Enter')
+  await openSection(page, 'Window')
   await expect(slider()).toHaveValue('74')
   await expect(blur()).toHaveValue('40')
   await page.getByRole('button', { name: 'Reset to default' }).press('Enter')
@@ -422,12 +428,61 @@ test('opacity and zoom are remembered, and can be reset', async () => {
   await expect(page.getByRole('listitem')).toHaveCount(1)
 })
 
+test('the parts of Settings are reached by keyboard, also in the smallest window', async () => {
+  const page = await launch()
+  const tab = (name: string) => page.getByRole('tab', { name })
+  const title = (name: string) => page.getByRole('heading', { name, exact: true, level: 2 })
+  const close = page.getByRole('button', { name: 'Close settings' })
+  await page.getByRole('button', { name: 'Settings' }).press('Enter')
+  await expect(title('Appearance')).toBeVisible()
+  await page.keyboard.press('Tab')
+  await expect(tab('Appearance')).toBeFocused()
+  for (const [key, name] of [
+    ['ArrowDown', 'Window'],
+    ['ArrowDown', 'Backup'],
+    ['ArrowDown', 'Appearance'],
+    ['ArrowUp', 'Backup'],
+    ['ArrowUp', 'Window']
+  ] as const) {
+    await page.keyboard.press(key)
+    await expect(tab(name)).toBeFocused()
+    await expect(tab(name)).toHaveAttribute('aria-selected', 'true')
+    await expect(title(name)).toBeVisible()
+  }
+
+  // Beside the page when there is room, above it when there is not.
+  const above = async () => {
+    const [sections, content] = [
+      await tab('Window').boundingBox(),
+      await title('Window').boundingBox()
+    ]
+    return sections!.y + sections!.height <= content!.y
+  }
+  expect(await above()).toBe(false)
+  await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]!.setSize(860, 560))
+  await page.getByRole('combobox', { name: 'Zoom' }).selectOption('150%')
+  await expect.poll(above).toBe(true)
+  await expect(close).toBeInViewport({ ratio: 1 })
+  const tooWide = () =>
+    page.getByRole('main').evaluate((main) => main.scrollWidth > main.clientWidth)
+  for (const name of ['Window', 'Backup', 'Appearance']) {
+    await openSection(page, name)
+    await expect(title(name)).toBeVisible()
+    expect(await tooWide(), name).toBe(false)
+    await expect(tab(name)).toBeInViewport({ ratio: 1 })
+  }
+
+  await close.press('Enter')
+  await expect(page.getByRole('listitem')).toHaveCount(catalog.length)
+  await expect(page.getByRole('main')).toBeFocused()
+})
+
 test('the background of each theme and the app icon are remembered, by keyboard', async () => {
   let page = await launch()
   const radio = (group: string, name: string) =>
     page.getByRole('radiogroup', { name: group }).getByRole('radio', { name, exact: true })
   const theme = (name: string) =>
-    page.getByRole('group', { name: 'Theme' }).getByRole('button', { name }).press('Enter')
+    page.getByRole('radiogroup', { name: 'Theme' }).getByRole('radio', { name }).check()
   const background = () =>
     page
       .locator('body')
@@ -437,10 +492,10 @@ test('the background of each theme and the app icon are remembered, by keyboard'
   await theme('Dark')
   await expect(page.locator('html')).toHaveAttribute('data-tone', 'graphite')
   const graphite = await background()
-  // Every preview keeps its own colors, whichever theme is on.
+  // Every background's preview keeps its own colors, whichever theme is on.
   const previews = () =>
     page
-      .locator('main [data-tone], main [data-tone] *')
+      .locator('[aria-label$=background] [data-tone], [aria-label$=background] [data-tone] *')
       .evaluateAll((parts) =>
         parts.map((part) => part.ownerDocument.defaultView!.getComputedStyle(part).backgroundColor)
       )
@@ -479,8 +534,10 @@ test('an exported list comes back on a Mac without any settings', async () => {
   await button('Delete…').press('Enter')
   await button('Delete').press('Enter')
   await button('Settings').press('Enter')
-  await page.getByRole('combobox', { name: 'Zoom' }).selectOption('110%')
   await page.getByRole('radio', { name: 'Amber' }).check()
+  await openSection(page, 'Window')
+  await page.getByRole('combobox', { name: 'Zoom' }).selectOption('110%')
+  await openSection(page, 'Backup')
   await choosePath(file)
   await button('Export…').press('Enter')
   await expect(page.getByText('Saved as My list.json')).toBeVisible()
@@ -490,6 +547,7 @@ test('an exported list comes back on a Mac without any settings', async () => {
   rmSync(join(dir, 'settings.json'))
   page = await launch()
   await button('Settings').press('Enter')
+  await openSection(page, 'Backup')
   await button('Import…').press('Enter')
   await expect(button('Cancel')).toBeFocused()
 
@@ -509,9 +567,10 @@ test('an exported list comes back on a Mac without any settings', async () => {
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect.poll(() => windowLook(page)).toEqual({ zoom: 110, opacity: 100 })
   await expect(page.getByText('Imported your list')).toBeVisible()
-  await expect(page.getByRole('radio', { name: 'Amber' })).toBeChecked()
   expect(await icons()).toEqual([expect.stringMatching(/amber.*\.png$/)])
   await expect(page.getByText('Brings back 1 built-in item')).toBeVisible()
+  await openSection(page, 'Appearance')
+  await expect(page.getByRole('radio', { name: 'Amber' })).toBeChecked()
   await button('My list').press('Enter')
   await expect(button('Edit Homebrew')).toHaveCount(0)
   await button('Open the site for My Git').press('Enter')
@@ -519,6 +578,7 @@ test('an exported list comes back on a Mac without any settings', async () => {
 
   // Homebrew can't be added by hand, so this is its only way back.
   await button('Settings').press('Enter')
+  await openSection(page, 'Backup')
   await button('Restore').press('Enter')
   await expect(button('Restore')).toHaveCount(0)
   await expect(page.getByRole('main')).toBeFocused()

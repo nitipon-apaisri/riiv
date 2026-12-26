@@ -2,6 +2,16 @@
 
 Newest first. Each entry: the question, the decision and why, and what is not verified.
 
+## 2026-12-26: Settings with a sidebar
+
+Asked for by the owner, after GitDeck. The approaches are in `.claude/plans/2026-12-26-settings-layout.md`.
+
+- **A page inside the app,** not a window on top as in GitDeck. That would hide the window whose opacity, blur and background are being set. Chosen by the owner. It replaces the single column on the `Settings` board.
+- **Sections:** Appearance, Window and Backup. Backup was "My list", which is also the name of the button in the rail.
+- **Theme** is a row of cards with previews, not three buttons. Light and Dark show the background chosen for them.
+- **The sidebar is a panel of its own,** so its text keeps enough contrast when the window is see-through.
+- **Narrow windows:** under 768 px, zoom included, the sections are a row above the page.
+
 ## 2026-12-26: App icon and backgrounds
 
 Asked for by the owner, after GitDeck. The approaches are in `.claude/plans/2026-12-26-app-icon-theme-variants.md`.

@@ -200,6 +200,8 @@ Never show status by color alone. Everything must work from the keyboard, includ
 
 **Settings**
 
+A page with a sidebar: Appearance (theme, backgrounds, app icon), Window (opacity, blur, zoom, reset) and Backup (export, import, restore).
+
 - **Theme:** System, Light, Dark
 - **Light background:** Cream, White
 - **Dark background:** Graphite, Charcoal, Midnight, Pine, Black, Brown
