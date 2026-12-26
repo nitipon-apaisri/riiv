@@ -2,7 +2,7 @@ import { useState, type ComponentProps } from 'react'
 import type { Problem } from '@shared/api'
 import type { Item } from '@shared/catalog.schema'
 import { linkOf } from '@shared/link'
-import { statusLabel } from '../lib/list'
+import { SOURCES, STATES } from '../lib/list'
 import { useStore } from '../store'
 import { Icon } from './Icon'
 import { ItemIcon } from './ItemIcon'
@@ -14,16 +14,44 @@ const MARKS = { above: `${LINE} after:-top-px`, below: `${LINE} after:-bottom-px
 /** Our own type, so text or files from elsewhere can't be dropped on a category. */
 export const DRAG_TYPE = 'application/x-mac-in-time-item'
 
-function RowButton({
-  label,
-  className = '',
-  ...props
-}: { label: string } & ComponentProps<'button'>) {
+/** At the top right of the logo. A missing app has none. */
+function Mark({ state, isNew }: { state: 'installed' | 'error' | 'checking'; isNew: boolean }) {
+  const look = {
+    // The fade is for a change, not for a row that comes back from a search.
+    installed: `-top-px -right-px size-2.5 bg-ring ${isNew ? 'motion-safe:animate-fade' : ''}`,
+    error: '-top-0.75 -right-0.75 size-3.5 bg-muted-foreground text-background',
+    checking: '-top-0.75 -right-0.75 size-3.5 text-ring'
+  }[state]
+  return (
+    <span title={STATES[state]} className={`absolute grid place-items-center rounded-full ${look}`}>
+      {state === 'error' && <Icon name="alert" strokeWidth={2.8} className="size-2.5" />}
+      {state === 'checking' && (
+        <Icon name="checking" strokeWidth={2.4} className="size-3.25 motion-safe:animate-spin" />
+      )}
+      <span className="sr-only">{STATES[state]}</span>
+    </span>
+  )
+}
+/** Cuts room for the mark out of the logo, so no logo color touches it, on any background. */
+const CUT = {
+  installed: '[mask:radial-gradient(circle_at_28px_4px,transparent_7px,black_7.5px)]',
+  error: '[mask:radial-gradient(circle_at_28px_4px,transparent_9px,black_9.5px)]',
+  checking: '[mask:radial-gradient(circle_at_28px_4px,transparent_9px,black_9.5px)]',
+  missing: ''
+}
+
+const BADGE =
+  'relative h-4.5 flex-none items-center rounded-md bg-secondary px-1.25 text-[11px] font-medium text-muted-foreground'
+/** Less strong until the row is used. Increase Contrast shows a word instead. */
+const FADED =
+  'opacity-60 group-focus-within:opacity-100 group-hover:opacity-100 contrast-more:opacity-100'
+
+function RowButton({ label, ...props }: { label: string } & ComponentProps<'button'>) {
   return (
     <button
       type="button"
       aria-label={label}
-      className={`grid size-7 flex-none place-items-center rounded-[7px] text-muted-foreground hover:bg-secondary hover:text-foreground ${className}`}
+      className="grid size-7 flex-none place-items-center rounded-[7px] text-muted-foreground hover:bg-secondary hover:text-foreground"
       {...props}
     />
   )
@@ -41,7 +69,6 @@ export function ItemRow({ item, mark, onMove }: Props) {
   const status = useStore((s) => s.statuses[item.id])
   const link = useStore((s) => linkOf(item, s.links))
   const state = status?.state ?? 'checking'
-  // The check mark draws itself for a change, not for a row that comes back from a search.
   const [first] = useState(state)
   const appPath = status?.path?.endsWith('.app') ? status.path : undefined
   const edit = (form: { focus?: 'link'; problem?: Problem } = {}) =>
@@ -66,65 +93,69 @@ export function ItemRow({ item, mark, onMove }: Props) {
         event.preventDefault()
         onMove(event.key === 'ArrowUp' ? -1 : 1)
       }}
-      className={`${mark ? MARKS[mark] : ''} group flex min-h-12 items-center gap-3.5 rounded-[9px] pr-1.5 pl-2.5 hover:bg-accent`}
+      title={state === 'missing' ? STATES.missing : undefined}
+      className={`${mark ? MARKS[mark] : ''} group flex min-h-12 items-center gap-3 rounded-[9px] pr-1.5 pl-2 hover:bg-accent`}
     >
-      <ItemIcon item={item} appPath={appPath} />
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate font-medium">
-          {item.name}
-          {status?.version && (
-            <span className="ml-2 text-[12px] font-normal text-muted-foreground">
-              {status.version}
+      <span className={`relative flex-none ${state === 'missing' ? FADED : ''}`}>
+        <span className={`grid size-8 place-items-center ${CUT[state]}`}>
+          <ItemIcon item={item} appPath={appPath} />
+        </span>
+        {state !== 'missing' && <Mark state={state} isNew={first !== 'installed'} />}
+      </span>
+      <span className={`flex min-w-0 flex-1 flex-col ${state === 'missing' ? FADED : ''}`}>
+        <span className="flex items-center gap-1.75">
+          <span className="truncate font-medium">{item.name}</span>
+          {status?.source && (
+            <span title={SOURCES[status.source]} className={`flex ${BADGE}`}>
+              <Icon
+                name={status.source}
+                strokeWidth={1.7}
+                className={`size-3 ${status.source === 'system' ? 'fill-current stroke-0' : ''}`}
+              />
+              <span className="sr-only">{SOURCES[status.source]}</span>
             </span>
+          )}
+          {state === 'missing' && (
+            <>
+              <span className="relative contrast-more:hidden">
+                <span className="sr-only">{STATES.missing}</span>
+              </span>
+              <span className={`hidden contrast-more:flex ${BADGE}`}>Missing</span>
+            </>
           )}
         </span>
         <span className="truncate text-[12px] leading-4 text-muted-foreground">
           {status?.error ?? item.description}
         </span>
       </span>
-      <span className="flex flex-none items-center gap-2 text-[12px] text-muted-foreground">
+      <span className="flex flex-none opacity-0 group-focus-within:opacity-100 group-hover:opacity-100">
         <RowButton
           id={`edit-${item.id}`}
           label={`Edit ${item.name}`}
           title="Edit (⌥↑ and ⌥↓ move it)"
           aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
           onClick={() => edit()}
-          className="opacity-0 group-focus-within:opacity-100 group-hover:opacity-100"
         >
           <Icon name="pencil" />
         </RowButton>
-        {statusLabel(status)}
-        <Icon
-          name={state}
-          strokeWidth={1.7}
-          className={
-            state === 'installed'
-              ? `text-ring ${first === 'installed' ? '' : 'motion-safe:animate-draw'}`
-              : state === 'checking'
-                ? 'text-ring motion-safe:animate-spin'
-                : ''
-          }
-        />
+        {link ? (
+          <RowButton
+            label={`Open the site for ${item.name}`}
+            title={link}
+            onClick={() => void open()}
+          >
+            <Icon name="open" />
+          </RowButton>
+        ) : (
+          <RowButton
+            label={`Add a link for ${item.name}`}
+            title="Add link"
+            onClick={() => edit({ focus: 'link' })}
+          >
+            <Icon name="plus" />
+          </RowButton>
+        )}
       </span>
-      {link ? (
-        <RowButton
-          label={`Open the site for ${item.name}`}
-          title={link}
-          onClick={() => void open()}
-          className="-ml-2"
-        >
-          <Icon name="open" />
-        </RowButton>
-      ) : (
-        <RowButton
-          label={`Add a link for ${item.name}`}
-          title="Add link"
-          onClick={() => edit({ focus: 'link' })}
-          className="-ml-2"
-        >
-          <Icon name="plus" />
-        </RowButton>
-      )}
     </li>
   )
 }

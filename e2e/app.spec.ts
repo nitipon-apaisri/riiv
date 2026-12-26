@@ -9,7 +9,14 @@ import {
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { _electron, expect, test, type ElectronApplication, type Page } from '@playwright/test'
+import {
+  _electron,
+  expect,
+  test,
+  type ElectronApplication,
+  type Locator,
+  type Page
+} from '@playwright/test'
 import catalog from '../catalog/catalog.json'
 
 // Every test gets its own empty data folder, so none of them touch the real settings.
@@ -74,6 +81,58 @@ test('the list fills in, and search and tabs narrow it', async () => {
   const installed = page.getByRole('button', { name: /^Installed \d+$/ })
   await installed.click()
   await expect(rows).toHaveCount(Number((await installed.innerText()).split(' ')[1]))
+})
+
+test('a missing app is faded until it is used, and its buttons wait for that too', async () => {
+  const added = {
+    id: 'nowhere',
+    name: 'Nowhere',
+    description: 'Not on any Mac',
+    category: 'essentials',
+    url: '',
+    detect: { binaries: ['mac-in-time-no-such-tool'] }
+  }
+  writeFileSync(join(dir, 'settings.json'), JSON.stringify({ list: { added: [added] } }))
+  const page = await launch(catalog.length + 1)
+  await checked(page)
+  const row = page.getByRole('listitem').filter({ hasText: 'Nowhere' })
+  const git = page.getByRole('listitem').filter({ hasText: 'Version control' })
+  /** What is drawn of an element, with the fade of everything around it. */
+  const shown = (locator: Locator) =>
+    locator.evaluate((element) => {
+      const view = element.ownerDocument.defaultView!
+      let opacity = 1
+      for (let e: typeof element | null = element; e; e = e.parentElement) {
+        opacity *= Number(view.getComputedStyle(e).opacity)
+      }
+      return opacity
+    })
+  const name = row.getByText('Nowhere', { exact: true })
+  const add = row.getByRole('button', { name: 'Add a link for Nowhere' })
+  const word = row.getByText('Missing', { exact: true })
+
+  await page.mouse.move(0, 0)
+  await expect(row).toHaveAttribute('title', 'Not installed')
+  await expect(git).not.toHaveAttribute('title')
+  await expect.poll(() => shown(name)).toBe(0.6)
+  await expect.poll(() => shown(git.getByText('Git', { exact: true }))).toBe(1)
+  await expect.poll(() => shown(add)).toBe(0)
+  await expect(word).toBeHidden()
+
+  await row.hover()
+  await expect.poll(() => shown(name)).toBe(1)
+  await expect.poll(() => shown(add)).toBe(1)
+  await page.mouse.move(0, 0)
+  await expect.poll(() => shown(add)).toBe(0)
+  await add.focus()
+  await expect.poll(() => shown(name)).toBe(1)
+  await expect.poll(() => shown(add)).toBe(1)
+  await add.blur()
+
+  // Increase Contrast in the Mac's settings.
+  await page.emulateMedia({ contrast: 'more' })
+  await expect.poll(() => shown(name)).toBe(1)
+  await expect(word).toBeVisible()
 })
 
 test('the theme is remembered', async () => {

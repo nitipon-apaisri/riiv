@@ -68,13 +68,32 @@ export function Dialog({
 
 export function Button({
   primary = false,
+  danger = false,
   className = '',
   ...props
-}: { primary?: boolean } & ComponentProps<'button'>) {
-  const look = primary
-    ? 'bg-primary focus-visible:brightness-115 px-3.5 font-semibold text-primary-foreground'
-    : 'px-2.5 font-medium hover:bg-secondary'
+}: { primary?: boolean; danger?: boolean } & ComponentProps<'button'>) {
+  const main = 'px-3.5 font-semibold focus-visible:brightness-115'
+  const look = danger
+    ? `${main} bg-destructive text-destructive-foreground`
+    : primary
+      ? `${main} bg-primary text-primary-foreground`
+      : 'px-2.5 font-medium hover:bg-secondary'
   return <button type="button" className={`h-8 rounded-lg ${look} ${className}`} {...props} />
+}
+
+/** Opens the step that asks. */
+export function DeleteButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-label="Delete…"
+      title="Delete…"
+      onClick={onClick}
+      className="-ml-2 grid size-8 place-items-center rounded-lg text-destructive hover:bg-destructive/15 focus-visible:text-destructive!"
+    >
+      <Icon name="trash" />
+    </button>
+  )
 }
 
 /** A label, its control and what is wrong with it. */

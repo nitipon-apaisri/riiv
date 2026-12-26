@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { Problem } from '@shared/api'
 import type { Category } from '@shared/list'
 import { useStore } from '../store'
-import { Button, closeForm, Dialog, Field, Select, submit } from './Dialog'
+import { Button, closeForm, DeleteButton, Dialog, Field, Select, submit } from './Dialog'
 
 /** Adds a category, or renames or deletes one. */
 export function CategoryForm({ category }: { category?: Category }) {
@@ -51,7 +51,7 @@ export function CategoryForm({ category }: { category?: Category }) {
             <Button autoFocus={count === 0} onClick={() => closeForm()}>
               Cancel
             </Button>
-            <Button primary type="submit">
+            <Button danger type="submit">
               Delete
             </Button>
           </div>
@@ -84,9 +84,7 @@ export function CategoryForm({ category }: { category?: Category }) {
           )}
         </Field>
         <div className="flex gap-1.5 pt-1">
-          {category && others.length > 0 && (
-            <Button onClick={() => setDeleting(true)}>Delete…</Button>
-          )}
+          {category && others.length > 0 && <DeleteButton onClick={() => setDeleting(true)} />}
           <span className="flex-1" />
           <Button onClick={() => closeForm()}>Cancel</Button>
           <Button primary type="submit">

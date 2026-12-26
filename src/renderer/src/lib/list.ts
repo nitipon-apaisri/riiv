@@ -51,22 +51,17 @@ export function summary(items: Item[], statuses: Statuses, shown: number): strin
   return parts.join(', ')
 }
 
-const SOURCES = {
+/** Where an installed app came from. */
+export const SOURCES = {
   homebrew: 'Homebrew',
   appstore: 'App Store',
   manual: 'Added by hand',
   system: 'Apple'
 }
 
-export function statusLabel(status: Status | undefined): string {
-  switch (status?.state) {
-    case 'installed':
-      return status.source ? SOURCES[status.source] : 'Installed'
-    case 'missing':
-      return 'Missing'
-    case 'error':
-      return "Couldn't check"
-    default:
-      return 'Checking'
-  }
+export const STATES = {
+  installed: 'Installed',
+  missing: 'Not installed',
+  error: "Couldn't check",
+  checking: 'Checking'
 }

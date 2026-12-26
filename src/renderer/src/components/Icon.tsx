@@ -1,10 +1,10 @@
 /** Line icons from docs/ui-boards/App.dc.html. */
 const PATHS = {
   search: 'M7 2.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9M10.5 10.5L14 14',
-  installed: 'M8 1.5a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13M5 8.2l2.1 2.1L11 6',
-  missing: 'M8 1.5a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13',
   checking: 'M14.5 8A6.5 6.5 0 1 1 8 1.5',
   error: 'M8 1.5a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13M8 4.8v3.8M8 11.1v.1',
+  /** A bare exclamation mark, for on top of a logo. */
+  alert: 'M8 2.5V9M8 13.2v.1',
   open: 'M9.5 2.5h4v4M13.5 2.5L7.5 8.5M11.5 9.5v3a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h3',
   plus: 'M8 3v10M3 8h10',
   appearance: 'M8 2a6 6 0 1 0 0 12a6 6 0 1 0 0-12M8 2v12M8 5h5.2M8 8h6M8 11h5.2',
@@ -14,13 +14,23 @@ const PATHS = {
   close: 'M4 4l8 8M12 4l-8 8',
   add: 'M9 3.5v11M3.5 9h11',
   chevron: 'M4.5 6.5L8 10l3.5-3.5',
+  trash:
+    'M2.5 4.5h11M6 4.5V3a.8.8 0 0 1 .8-.8h2.4a.8.8 0 0 1 .8.8v1.5M4 4.5l.6 8.2a1 1 0 0 0 1 .9h4.8a1 1 0 0 0 1-.9l.6-8.2M6.7 7.2V11M9.3 7.2V11',
   pencil: 'M10.8 2.9l2.3 2.3L5.5 12.8l-3 .7.7-3zM9.2 4.5l2.3 2.3',
   list: 'M2.5 5l1.3 1.3L6 4M2.5 12l1.3 1.3L6 11M9 5.2h6.5M9 12.2h6.5',
   refresh: 'M15 9a6 6 0 1 1-1.8-4.3L15 6.5M15 3v3.5h-3.5',
   settings:
     'M2.5 5.5h6M12.5 5.5h3M2.5 12.5h3M9.5 12.5h6M10.5 3.5a2 2 0 1 0 0 4a2 2 0 1 0 0-4M7.5 10.5a2 2 0 1 0 0 4a2 2 0 1 0 0-4',
   sun: 'M9 5.6a3.4 3.4 0 1 0 0 6.8a3.4 3.4 0 1 0 0-6.8M9 1.5v1.2M9 15.3v1.2M1.5 9h1.2M15.3 9h1.2M3.7 3.7l.8.8M13.5 13.5l.8.8M3.7 14.3l.8-.8M13.5 4.5l.8-.8',
-  moon: 'M15 10.7A6.5 6.5 0 1 1 7.3 3a5.2 5.2 0 0 0 7.7 7.7z'
+  moon: 'M15 10.7A6.5 6.5 0 1 1 7.3 3a5.2 5.2 0 0 0 7.7 7.7z',
+  // Where an app came from. The names are those of `Status['source']`.
+  homebrew:
+    'M4 6.2h6.2v6.3A1.2 1.2 0 0 1 9 13.7H5.2A1.2 1.2 0 0 1 4 12.5zM10.2 7.6h1.3a1.3 1.3 0 0 1 1.3 1.3v1.4a1.3 1.3 0 0 1-1.3 1.3h-1.3M4 6.2A1.7 1.7 0 0 1 4.6 3a2.7 2.7 0 0 1 4.8-.2A1.8 1.8 0 0 1 10.2 6.2',
+  appstore: 'M8.9 2.8L4 12.8M7.1 2.8L12 12.8M2.5 9.8h7M12 9.8h1.5',
+  manual: 'M8 2.5v7M5 6.8l3 3 3-3M2.8 10.8v1.5A1.2 1.2 0 0 0 4 13.5h8a1.2 1.2 0 0 0 1.2-1.2v-1.5',
+  /** Apple's logo, which is filled. */
+  system:
+    ''
 }
 
 type Props = {
@@ -44,8 +54,7 @@ export function Icon({ name, size = 16, strokeWidth = 1.5, className = '' }: Pro
       strokeLinejoin="round"
       className={`flex-none ${className}`}
     >
-      {/* Length 1, for the drawing in index.css. */}
-      <path d={PATHS[name]} pathLength={1} />
+      <path d={PATHS[name]} />
     </svg>
   )
 }

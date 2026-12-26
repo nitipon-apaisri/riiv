@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { countTabs, groupItems, statusLabel, summary } from '../src/renderer/src/lib/list'
+import { countTabs, groupItems, summary } from '../src/renderer/src/lib/list'
 import type { Item } from '../src/shared/catalog.schema'
 import { CATEGORIES } from '../src/shared/list'
 import type { Status } from '../src/shared/types'
@@ -68,17 +68,4 @@ test('progress counts the whole group, not only the rows shown', () => {
     installed: 1,
     total: 2
   })
-})
-
-test.each([
-  [undefined, 'Checking'],
-  [{ state: 'missing' }, 'Missing'],
-  [{ state: 'error', error: 'x' }, "Couldn't check"],
-  [{ state: 'installed' }, 'Installed'],
-  [{ state: 'installed', source: 'homebrew' }, 'Homebrew'],
-  [{ state: 'installed', source: 'appstore' }, 'App Store'],
-  [{ state: 'installed', source: 'manual' }, 'Added by hand'],
-  [{ state: 'installed', source: 'system' }, 'Apple']
-] as [Status | undefined, string][])('%o reads as %s', (status, label) => {
-  expect(statusLabel(status)).toBe(label)
 })
