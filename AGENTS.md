@@ -10,7 +10,9 @@ Mac desktop app (Electron + React + TypeScript) that lists apps and developer to
 
 ## Workflow
 
-- One milestone at a time. Write its step-by-step plan and wait for the user's OK before editing code. Finish when every "Done when" box is checked with evidence, tick them in `PLAN.md`, then stop.
+- **Plan, review, approve** comes before every change, not only milestones: write the plan, let the user review it, and start once they approve. A direct instruction for one specific action is its own approval. Reading and running checks need none.
+- Save each plan as `.claude/plans/YYYY-MM-DD-<topic>.md`, with a status line (waiting for review, approved, done) and a checkbox per step. Tick the boxes as the work goes.
+- One milestone at a time. Finish when every "Done when" box is checked with evidence, tick them in `PLAN.md`, then stop.
 - When something is ambiguous, take the default in `PLAN.md` and log the call in `docs/DECISIONS.md`.
 - Say plainly what was not checked, such as anything that needs a display, a clean Mac or an App Store app.
 - `pnpm dev`, `pnpm build` and `pnpm package` need `src/main/index.ts`, `src/preload/index.ts` and `src/renderer/index.html`, which arrive in M2.
@@ -49,7 +51,8 @@ Mac desktop app (Electron + React + TypeScript) that lists apps and developer to
 
 ## Git
 
-- Branch from `main`, one branch per milestone or change: `m1-detection`, `feat/<slug>`, `fix/<slug>`, `chore/<slug>`.
+- Work flows feature branch → `develop` → `stage` (testing) → `main` (release). These three take merges only, never direct commits.
+- Branch from `develop`, one branch per milestone or change: `m1-detection`, `feat/<slug>`, `fix/<slug>`, `chore/<slug>`.
 - Commit, merge and push only when the user asks. Merge with `--no-ff` and the message `🔀 (merge): <what the branch did>`.
 - One logical change per commit, as `{emoji} ({type}): {imperative message}`:
   ✨ feat, 🐛 bug, ⚡️ improve, 💄 ui, ♻️ refactor, 🔧 config, ➕ ➖ ⬆️ deps, 📝 docs, ✅ test, 🚨 lint, 🔥 remove, 🔒 security, 🔖 release.

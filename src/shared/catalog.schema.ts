@@ -6,7 +6,7 @@ export const itemSchema = z.strictObject({
   id: z.string().regex(/^[a-z0-9-]+$/),
   name: z.string().min(1),
   description: z.string().min(1),
-  category: z.enum(['essentials', 'development', 'cli', 'browsers', 'productivity']),
+  category: z.enum(['essentials', 'development', 'ai', 'cli', 'browsers', 'chat', 'productivity']),
   /** Official site, "" if unknown. */
   url: z.union([z.literal(''), z.url({ protocol: /^https?$/ })]),
   /** File name in catalog/icons. */
