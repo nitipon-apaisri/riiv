@@ -1,5 +1,5 @@
 import { type ComponentProps, type CSSProperties, type ReactNode } from 'react'
-import { MIN_OPACITY, ZOOMS, type Look } from '@shared/look'
+import { DEFAULT_BLUR, MAX_BLUR, MIN_OPACITY, ZOOMS, type Look } from '@shared/look'
 import { changeLook, useStore } from '../store'
 import { Select } from './Dialog'
 
@@ -21,6 +21,28 @@ function Row({ title, hint, children }: { title: string; hint?: string; children
   )
 }
 
+type SliderProps = {
+  label: string
+  min: number
+  max: number
+  value: number
+  onChange: (value: number) => void
+}
+function Slider({ label, min, max, value, onChange }: SliderProps) {
+  return (
+    <input
+      type="range"
+      aria-label={label}
+      min={min}
+      max={max}
+      value={value}
+      onChange={(event) => onChange(event.target.valueAsNumber)}
+      style={{ '--fill': `${((value - min) / (max - min)) * 100}%` } as CSSProperties}
+      className="w-60 flex-none"
+    />
+  )
+}
+
 function ActionButton(props: ComponentProps<'button'>) {
   return (
     <button
@@ -32,7 +54,7 @@ function ActionButton(props: ComponentProps<'button'>) {
 }
 
 export function Settings() {
-  const { theme, opacity, zoom } = useStore((s) => s.look)
+  const { theme, opacity, blur, zoom } = useStore((s) => s.look)
   const deleted = useStore((s) => s.deleted)
   const notice = useStore((s) => s.notice)
 
@@ -77,19 +99,24 @@ export function Settings() {
         </div>
       </Row>
       <Row title={`Window opacity: ${opacity}`} hint="Fades the background, not the text">
-        <input
-          type="range"
-          aria-label="Window opacity"
+        <Slider
+          label="Window opacity"
           min={MIN_OPACITY}
           max={100}
           value={opacity}
-          onChange={(event) => changeLook({ opacity: event.target.valueAsNumber })}
-          style={
-            {
-              '--fill': `${((opacity - MIN_OPACITY) / (100 - MIN_OPACITY)) * 100}%`
-            } as CSSProperties
-          }
-          className="w-60 flex-none"
+          onChange={(value) => changeLook({ opacity: value })}
+        />
+      </Row>
+      <Row
+        title={`Window blur radius: ${blur}`}
+        hint={opacity === 100 ? 'Lower the opacity to see the blur' : 'Softens what shows through'}
+      >
+        <Slider
+          label="Window blur radius"
+          min={0}
+          max={MAX_BLUR}
+          value={blur}
+          onChange={(value) => changeLook({ blur: value })}
         />
       </Row>
       <Row title="Zoom" hint="Makes everything in the app larger or smaller">
@@ -109,7 +136,7 @@ export function Settings() {
         </div>
       </Row>
       <div className="self-end pt-4">
-        <ActionButton onClick={() => changeLook({ opacity: 100, zoom: 100 })}>
+        <ActionButton onClick={() => changeLook({ opacity: 100, blur: DEFAULT_BLUR, zoom: 100 })}>
           Reset to default
         </ActionButton>
       </div>

@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import type { Problem, SavedState, Snapshot } from '@shared/api'
-import type { Look } from '@shared/look'
+import { DEFAULT_BLUR, type Look } from '@shared/look'
 import type { Tab } from './lib/list'
 
 /** The form that is open. A null ID adds a new one. */
@@ -27,7 +27,7 @@ export const useStore = create<State>()(() => ({
   categories: [],
   links: {},
   deleted: 0,
-  look: { theme: 'system', opacity: 100, zoom: 100 },
+  look: { theme: 'system', opacity: 100, blur: DEFAULT_BLUR, zoom: 100 },
   view: 'list',
   form: null,
   problem: null,

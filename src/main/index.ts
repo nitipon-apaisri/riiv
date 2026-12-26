@@ -1,10 +1,11 @@
 import { join } from 'node:path'
 import { app, BrowserWindow, Menu, nativeTheme } from 'electron'
+import type { Look } from '../shared/look'
 import { registerIpc } from './ipc'
 import { openStore } from './store'
-import { buttonPosition } from './window'
+import { buttonPosition, setBlur } from './window'
 
-function createWindow(zoom: number, onFocus: () => void): void {
+function createWindow(look: Look, onFocus: () => void): void {
   const win = new BrowserWindow({
     width: 1280,
     height: 840,
@@ -15,15 +16,16 @@ function createWindow(zoom: number, onFocus: () => void): void {
     // Lets the opacity setting show what is behind. The page paints the background.
     transparent: true,
     titleBarStyle: 'hiddenInset',
-    trafficLightPosition: buttonPosition(zoom),
+    trafficLightPosition: buttonPosition(look.zoom),
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
-      zoomFactor: zoom / 100
+      zoomFactor: look.zoom / 100
     }
   })
+  setBlur(win, look)
   win.once('ready-to-show', () => win.show())
   win.on('focus', onFocus)
 
@@ -66,10 +68,10 @@ if (!app.requestSingleInstanceLock()) {
         { role: 'windowMenu' }
       ])
     )
-    createWindow(store.get().zoom, checker.focus)
+    createWindow(store.get(), checker.focus)
     app.on('activate', () => {
       if (BrowserWindow.getAllWindows().length === 0) {
-        createWindow(store.get().zoom, checker.focus)
+        createWindow(store.get(), checker.focus)
       }
     })
   })

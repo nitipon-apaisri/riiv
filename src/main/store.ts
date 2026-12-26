@@ -9,14 +9,15 @@ import {
 import { join } from 'node:path'
 import { z } from 'zod'
 import { editsSchema } from '../shared/list'
-import { lookSchema } from '../shared/look'
+import { DEFAULT_BLUR, lookSchema } from '../shared/look'
 
-const { theme, opacity, zoom } = lookSchema.shape
+const { theme, opacity, blur, zoom } = lookSchema.shape
 export const savedShape = {
   links: z.record(z.string(), z.string()).default({}),
   list: editsSchema.prefault({}),
   theme: theme.catch('system'),
   opacity: opacity.catch(100),
+  blur: blur.catch(DEFAULT_BLUR),
   zoom: zoom.catch(100)
 }
 export type Saved = z.infer<z.ZodObject<typeof savedShape>>

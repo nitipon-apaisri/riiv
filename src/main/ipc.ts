@@ -18,7 +18,7 @@ import { run } from './detect/run'
 import * as edits from './edits'
 import { LINK_ERROR, webAddress } from './links'
 import type { openStore } from './store'
-import { setZoom } from './window'
+import { setBlur, setZoom } from './window'
 
 const idSchema = z.string()
 
@@ -55,14 +55,17 @@ export function registerIpc(store: ReturnType<typeof openStore>): ReturnType<typ
     deleted: store.get().list.deleted.filter((id) => builtIn.some((item) => item.id === id)).length
   })
   const savedState = (): SavedState => {
-    const { theme, opacity, zoom } = store.get()
-    return { ...listState(), look: { theme, opacity, zoom } }
+    const { theme, opacity, blur, zoom } = store.get()
+    return { ...listState(), look: { theme, opacity, blur, zoom } }
   }
-  /** Theme and zoom. The interface applies the opacity itself. */
+  /** The interface applies the opacity itself. */
   function showLook(): void {
     const { theme, zoom } = store.get()
     nativeTheme.themeSource = theme
-    for (const win of BrowserWindow.getAllWindows()) setZoom(win, zoom)
+    for (const win of BrowserWindow.getAllWindows()) {
+      setZoom(win, zoom)
+      setBlur(win, store.get())
+    }
   }
   type Edited = Exclude<ReturnType<typeof edits.saveItem>, Problem>
   function save(edited: Edited): ListState {

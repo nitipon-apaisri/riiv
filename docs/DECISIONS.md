@@ -4,7 +4,10 @@ Newest first. Each entry: the question, the decision and why, and what is not ve
 
 ## 2026-12-26: Settings, export and import
 
-- **Left out:** window blur, because it needs a private Apple function. The terminal waits for M4.
+- **Blur:** left out at first, then added when the owner asked for it. A small add-on, `native/blur.m`, calls the private function `CGSSetWindowBackgroundBlurRadius`. If a macOS update removes the function or the add-on can't load, the window is see-through without blur. It has no effect at 100% opacity, and Settings says so.
+- **Building the add-on:** `scripts/build-native.mjs` compiles it with Apple's `clang` before every build, so building needs the Command Line Tools. Using the app doesn't.
+- **Round corners:** the add-on also gives the window an almost clear background color. Without it the blur filled the square corners outside the round ones.
+- **Left out:** the terminal waits for M4.
 - **Theme:** Light and Dark now stay as chosen, in Settings and from the rail. Following the Mac is its own choice, System, so the M3 rule about switching back is gone.
 - **Opacity:** the window is always see-through (`transparent: true`) and the page paints the background. Electron's documentation says such a window has no shadow on macOS and can't be resized. Tried on macOS 27 with Electron 45: it has both, and at 100% it looks the same except for the hairline around the edge.
 - **Panels when see-through:** denser than on the boards, dark ones at 70% `#2B2C30` and light ones at 62% white. With the boards' values, small text over a white wallpaper had a contrast of about 2:1. Now all text in the panels has at least 4.5:1 at 50% opacity.

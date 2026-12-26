@@ -13,7 +13,7 @@ Design: https://claude.ai/artifact/U6V9RumoSoReARjMHRxH6A. Why it exists, and th
 - Lets the user add, edit, move and delete items and categories
 - Opens each item's official site from an icon, with a link the user can add, change or clear
 - Includes a real terminal in the bottom panel
-- Has light and dark themes, plus window opacity and zoom settings
+- Has light and dark themes, plus window opacity, blur and zoom settings
 - Exports the list, links and appearance to a file, and imports it again after a reset
 
 **Version 1 does not do this**
@@ -60,7 +60,7 @@ src/
   preload/         index.ts        typed, minimal API
   renderer/        React UI
   shared/          types.ts  catalog.schema.ts
-native/            blur.mm         window blur add-on
+native/            blur.m          window blur add-on
 catalog/           catalog.json  icons/
 ```
 
@@ -108,7 +108,7 @@ type Saved = {
   }
   theme: 'system' | 'light' | 'dark'
   opacity: number // 50 to 100, default 100
-  blur: number // 0 to 64, default 49, not built yet
+  blur: number // 0 to 64, default 49
   zoom: 80 | 90 | 100 | 110 | 125 | 150
   terminalOpen: boolean
 }
@@ -343,7 +343,7 @@ Finish and check each one before starting the next.
 - [ ] Done when `brew install ripgrep` typed there flips ripgrep to installed without pressing Check again
 - [ ] Done when a `sudo` password prompt works and `vim` displays correctly
 
-**M5: Settings.** Opacity, zoom, reset, export and import. Blur comes later.
+**M5: Settings.** Opacity, blur, zoom, reset, export and import.
 
 - [x] Done when every setting survives a restart and the text is readable at 50% opacity over a white and a black wallpaper
 

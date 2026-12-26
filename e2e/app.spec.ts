@@ -43,6 +43,9 @@ async function launch(count = catalog.length) {
   await expect(page.getByRole('listitem')).toHaveCount(count)
   return page
 }
+/** Rows change size while statuses come in, which can make a drag miss. */
+const checked = (page: Page) =>
+  expect(page.getByRole('status')).toHaveText(/installed/, { timeout: 15_000 })
 const opened = () =>
   app.evaluate(() => (globalThis as unknown as { opened: string[] }).opened.splice(0))
 
@@ -295,6 +298,7 @@ test('an app can be dragged to another category', async () => {
   let page = await launch()
   const category = (name: string) => page.getByRole('region', { name, exact: true })
   // Both are in view: Playwright picks up the wrong row when it has to scroll halfway.
+  await checked(page)
   const git = category('Essentials').getByText('Git', { exact: true })
   await git.dragTo(category('Productivity'), { targetPosition: { x: 50, y: 10 } })
   await expect(category('Productivity').getByText('Git', { exact: true })).toBeVisible()
@@ -311,6 +315,7 @@ test('a move that cannot be saved is reported', async () => {
     ipcMain.removeHandler('moveItem')
     ipcMain.handle('moveItem', () => Promise.reject(new Error('disk full')))
   })
+  await checked(page)
   const git = page.getByRole('listitem').filter({ hasText: 'Version control' })
   const target = page.getByRole('region', { name: 'Productivity' })
   await git.dragTo(target, { targetPosition: { x: 50, y: 10 } })
@@ -370,6 +375,12 @@ test('opacity and zoom are remembered, and can be reset', async () => {
   await page.getByRole('button', { name: 'Settings' }).press('Enter')
   const slider = () => page.getByRole('slider', { name: 'Window opacity' })
   for (let step = 0; step < 26; step++) await slider().press('ArrowLeft')
+  // The blur says when it can't be seen.
+  const blur = () => page.getByRole('slider', { name: 'Window blur radius' })
+  const hint = page.getByText('Lower the opacity to see the blur')
+  await expect(hint).toHaveCount(0)
+  await expect(blur()).toHaveValue('49')
+  for (let step = 0; step < 9; step++) await blur().press('ArrowLeft')
   await page.getByRole('combobox', { name: 'Zoom' }).selectOption('125%')
   await expect.poll(() => windowLook(page)).toEqual({ zoom: 125, opacity: 74 })
 
@@ -385,8 +396,11 @@ test('opacity and zoom are remembered, and can be reset', async () => {
   await expect.poll(() => windowLook(page)).toEqual({ zoom: 125, opacity: 74 })
   await page.getByRole('button', { name: 'Settings' }).press('Enter')
   await expect(slider()).toHaveValue('74')
+  await expect(blur()).toHaveValue('40')
   await page.getByRole('button', { name: 'Reset to default' }).press('Enter')
   await expect.poll(() => windowLook(page)).toEqual({ zoom: 100, opacity: 100 })
+  await expect(blur()).toHaveValue('49')
+  await expect(page.getByText('Lower the opacity to see the blur')).toBeVisible()
 
   // Searching goes back to the list.
   await page.getByRole('searchbox').fill('ripgrep')

@@ -18,6 +18,7 @@ const saved: Saved = {
   list: { ...NO_EDITS, added: [added], deleted: ['git'], categories: [{ id: 'x', label: 'X' }] },
   theme: 'dark',
   opacity: 74,
+  blur: 20,
   zoom: 125
 }
 const file = (change: object) => JSON.stringify({ ...JSON.parse(exportText(saved)), ...change })
@@ -25,6 +26,10 @@ const withList = (change: object) => file({ list: { ...saved.list, ...change } }
 
 test('what is exported can be imported', () => {
   expect(readImport([git], exportText(saved))).toEqual(saved)
+})
+
+test('a file from before there was a blur setting gets the default', () => {
+  expect(readImport([git], file({ blur: undefined }))).toEqual({ ...saved, blur: 49 })
 })
 
 test('settings this version does not know are left out', () => {
