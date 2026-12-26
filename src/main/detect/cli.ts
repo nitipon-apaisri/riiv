@@ -1,15 +1,12 @@
-import { constants } from 'node:fs'
+import { constants, statSync } from 'node:fs'
 import { access, stat } from 'node:fs/promises'
 import { isAbsolute, join } from 'node:path'
 import type { Run } from './run'
 
 const MARK = '__PATH__'
 
-/**
- * On a Mac without the Command Line Tools these are stubs in /usr/bin that open Apple's install
- * popup when run. Nothing in detection may run them.
- */
-const STUBS = new Set(['git', 'python3', 'clang', 'make'])
+/** Stubs whatever the check below says, in case a macOS version stops sharing the file. */
+const STUBS = ['git', 'python3', 'clang', 'make'].map((name) => `/usr/bin/${name}`)
 
 /** Where tools usually go, for when the shell's PATH lacks a folder or can't be read. */
 export const toolDirs = (home: string): string[] => [
@@ -37,8 +34,17 @@ export async function readShellPath(run: Run, usual: string[]): Promise<ShellPat
     : { dirs: usual, error: "Couldn't read the shell's PATH" }
 }
 
-export const isStub = (path: string): boolean =>
-  path.startsWith('/usr/bin/') && STUBS.has(path.slice('/usr/bin/'.length))
+/**
+ * On a Mac without the Command Line Tools, `git`, `swift` and about 75 more in /usr/bin are stubs
+ * that open Apple's install popup when run. Nothing in detection may run them. They are all one
+ * file with many names, so a stub is anything that is the same file as git.
+ */
+export function isStub(path: string): boolean {
+  if (STUBS.includes(path)) return true
+  const git = statSync('/usr/bin/git', { throwIfNoEntry: false })
+  const file = statSync(path, { throwIfNoEntry: false })
+  return !!git && git.ino === file?.ino && git.dev === file.dev
+}
 
 /** Every place `name` can be run from, in PATH order. Looks at the files, never runs them. */
 export async function findBinary(name: string, dirs: string[]): Promise<string[]> {

@@ -167,8 +167,8 @@ test('Homebrew itself has no source', async () => {
   expect(await detect({ paths: [path] }, 'homebrew')).toEqual({ state: 'installed', path })
 })
 
-// macOS itself puts these four in /usr/bin, so the real folder is used here.
-test.each(['git', 'python3', 'clang', 'make'])(
+// macOS itself puts these in /usr/bin, so the real folder is used here.
+test.each(['git', 'python3', 'clang', 'make', 'swift', 'gcc', 'pip3'])(
   '/usr/bin/%s counts only with the Command Line Tools, and is never run',
   async (name) => {
     expect(await detect({ binaries: [name] })).toEqual({ state: 'missing' })
