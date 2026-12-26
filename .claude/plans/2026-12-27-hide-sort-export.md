@@ -1,6 +1,6 @@
 # Hide, sort and export choices
 
-**Status:** approved on 2026-12-27, built and committed. Not merged yet
+**Status:** approved on 2026-12-27. Done
 
 The look is in the [design](https://claude.ai/artifact/6suQMxpE4ZigcScWC5MNNP). Branch: `feat/hide-sort-export`, from `develop`. The owner tries it before it is committed.
 
