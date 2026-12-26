@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mac In Time, dark</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#2a1a0e}
+a{color:#d4621a}a:hover{color:#f4ae52}
+.win{--tx:#fef3e2;--t2:#dccab3;--isl:rgba(254,243,226,.075);--hov:rgba(254,243,226,.08);--ctl:rgba(254,243,226,.15);--line:rgba(254,243,226,.15);--act:#f4ae52;--done:#f4ae52;color:var(--tx)}
+.win[data-theme=light]{--tx:#2a1a0e;--t2:#634833;--isl:rgba(255,255,255,.58);--hov:rgba(42,26,14,.06);--ctl:rgba(42,26,14,.1);--line:rgba(42,26,14,.15);--act:#d4621a;--done:#d4621a}
+.win[data-theme=light][data-glass=true]{--isl:rgba(255,255,255,.4)}
+.win:is([data-tone=graphite],[data-tone=charcoal],[data-tone=midnight],[data-tone=pine],[data-tone=black]){--tx:#f6f3ee;--isl:rgba(255,255,255,.065);--hov:rgba(255,255,255,.07);--ctl:rgba(255,255,255,.14);--line:rgba(255,255,255,.13)}
+.win[data-tone=graphite]{--t2:#c8cbd1}.win[data-tone=charcoal]{--t2:#d0c8bf}.win[data-tone=midnight]{--t2:#b6c1d1}.win[data-tone=pine]{--t2:#b5c7c0}.win[data-tone=black]{--t2:#bcbcbf;--isl:rgba(255,255,255,.09)}
+.win button,.win input,.win select{font:inherit;color:inherit}
+.win button{background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.win button:disabled{cursor:default}
+.win input::placeholder{color:var(--t2);opacity:1}
+.win :focus-visible{outline:2px solid var(--act);outline-offset:2px}
+.win input[type=range]{-webkit-appearance:none;appearance:none;width:240px;height:4px;margin:10px 0;border-radius:2px;background:linear-gradient(var(--act),var(--act)) 0 0/50% 100% no-repeat,var(--ctl);cursor:pointer}
+.win input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(42,26,14,.2),0 2px 5px rgba(42,26,14,.35)}
+.win input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(42,26,14,.2),0 2px 5px rgba(42,26,14,.35)}
+.win option{color:#2a1a0e;background:#fef3e2}
+.island{background:var(--isl);border-radius:12px}
+.rail button:hover,.row:hover{background:var(--hov)}.rail [aria-pressed=true],.tab[aria-pressed=true]{background:var(--ctl)}
+.tab{color:var(--t2)}.tab[aria-pressed=true]{color:var(--tx)}
+.win .tool{width:28px;height:28px;flex:none;border-radius:7px;display:grid;place-items:center;color:var(--t2)}.win .tool:hover{background:var(--ctl);color:var(--tx)}
+.row .pen{opacity:0}.row:hover .pen,.row:focus-within .pen{opacity:1}
+.ic{color:var(--t2)}[data-s=ok] .ic{color:var(--done)}[data-s=run] .ic{color:var(--act)}
+[data-s=run] .ic{animation:spin 1s linear infinite;transform-origin:50% 50%}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ai{background:center/contain no-repeat}
+[data-i=homebrew]{background-image:url(/_blob/7cf09868b6b420b2cd06f29496351332)}
+[data-i=clt]{background-image:url(/_blob/75cfc79afc8ed6e94cde480c28b28f14)}
+[data-theme=light] [data-i=clt]{background-image:url(/_blob/2a7ecc6f090eaf025b7031e58e378b42)}
+[data-i=git]{background-image:url(/_blob/9420a2d3fd832a47df42e21891ebdf5c)}
+[data-i=vscode]{background-image:url(/_blob/0d207d3bea27082f3105bb80bde51fc6)}
+[data-i=docker]{background-image:url(/_blob/38176acbc6e3e48a89ac4ce3f9026527)}
+[data-i=node]{background-image:url(/_blob/2a172713a94e468373d8b0075057f42a)}
+[data-i=gh]{background-image:url(/_blob/f8b3cbc68fc6ea82bedb7743e626e98e)}
+[data-theme=light] [data-i=gh]{background-image:url(/_blob/51379017cc476247f8df3cde843da5bb)}
+[data-i=chrome]{background-image:url(/_blob/2a968f71ed21132a80fc129252f1b6c8)}
+[data-i=slack]{background-image:url(/_blob/796291323a36e3a589a42ea8f73ebacb)}
+[data-i=raycast]{background-image:url(/_blob/abeb0adf03050861fd31cf81f99308cd)}
+[data-i=obsidian]{background-image:url(/_blob/986b013af5309b5581cd4cf5c1e9ab44)}
+@media (prefers-reduced-motion: reduce){[data-s=run] .ic{animation:none}}
+</style>
+</helmet>
+<div style="position: relative; height: 100vh; box-sizing: border-box; overflow: hidden; padding: {{ pad }}; display: flex; background: #d4621a; font-family: Inter, system-ui, sans-serif; font-size: 13px; line-height: 18px">
+<sc-if value="{{ isDay }}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" viewBox="0 0 1360 920" preserveAspectRatio="xMidYMid slice" style="position: absolute; inset: 0; width: 100%; height: 100%">
+<rect width="1360" height="920" fill="#f4ae52"></rect>
+<circle cx="965" cy="250" r="128" fill="#fef3e2"></circle>
+<path d="M0 420Q180 330 380 392T760 372T1090 402T1360 330V920H0Z" fill="#e8893a"></path>
+<path d="M0 540Q210 420 430 500Q610 566 800 478Q1040 370 1360 520V920H0Z" fill="#d4621a"></path>
+<path d="M800 478Q1040 370 1360 520V640Q1120 520 940 560Q850 540 800 478Z" fill="#8f3f13"></path>
+<path d="M0 690Q260 560 520 660T980 660T1360 610V920H0Z" fill="#a54a14"></path>
+<path d="M0 700Q260 560 520 660Q400 700 330 780Q180 740 0 800Z" fill="#f4ae52"></path>
+<path d="M0 830Q340 720 700 800T1360 760V920H0Z" fill="#2a1a0e"></path>
+</svg></sc-if>
+<sc-if value="{{ isNight }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" viewBox="0 0 1360 920" preserveAspectRatio="xMidYMid slice" style="position: absolute; inset: 0; width: 100%; height: 100%">
+<rect width="1360" height="920" fill="#4b5566"></rect>
+<circle cx="965" cy="250" r="128" fill="#f4ae52"></circle>
+<path d="M0 420Q180 330 380 392T760 372T1090 402T1360 330V920H0Z" fill="#3c4554"></path>
+<path d="M0 540Q210 420 430 500Q610 566 800 478Q1040 370 1360 520V920H0Z" fill="#2e3643"></path>
+<path d="M800 478Q1040 370 1360 520V640Q1120 520 940 560Q850 540 800 478Z" fill="#1d232d"></path>
+<path d="M0 690Q260 560 520 660T980 660T1360 610V920H0Z" fill="#252c37"></path>
+<path d="M0 700Q260 560 520 660Q400 700 330 780Q180 740 0 800Z" fill="#5a6577"></path>
+<path d="M0 830Q340 720 700 800T1360 760V920H0Z" fill="#12161d"></path>
+</svg></sc-if>
+<div class="win" data-theme="{{ theme }}" data-glass="{{ isGlass }}" data-tone="{{ tone }}" style="position: relative; flex: 1; min-width: 0; display: flex; overflow: hidden; border-radius: {{ radius }}; box-shadow: {{ shadow }}; background: {{ winBg }}; -webkit-backdrop-filter: {{ winBlur }}; backdrop-filter: {{ winBlur }}">
+<div style="flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; zoom: {{ zoomNum }}">
+<header style="flex: none; min-height: 52px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 8px 12px 8px 16px; box-sizing: border-box">
+<div aria-hidden="true" style="flex: 1 1 0; display: flex; gap: 8px"><span style="width: 12px; height: 12px; border-radius: 50%; background: #f0685e"></span><span style="width: 12px; height: 12px; border-radius: 50%; background: #f4bd4e"></span><span style="width: 12px; height: 12px; border-radius: 50%; background: #60c454"></span></div>
+<label class="island" style="flex: 0 1 380px; height: 34px; box-sizing: border-box; padding: 0 12px; border-radius: 10px; display: flex; align-items: center; gap: 9px; color: var(--t2)"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"></circle><path d="M10.5 10.5L14 14"></path></svg><input type="search" aria-label="Search my list" placeholder="Search apps and tools" value="{{ q }}" onChange="{{ search }}" style="flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--tx)"></label>
+<div style="flex: 1 1 0; display: flex; justify-content: flex-end"><div class="island" style="display: flex; gap: 2px; padding: 3px; border-radius: 10px"><sc-for list="{{ filters }}" as="t" hint-placeholder-count="3"><button class="tab" aria-pressed="{{ t.on }}" onClick="{{ t.pick }}" style="height: 28px; padding: 0 12px; border-radius: 7px; font-size: 12px; font-weight: 500; white-space: nowrap">{{ t.label }}</button></sc-for></div></div>
+</header>
+<div style="flex: 1; min-height: 0; display: flex; padding: 0 8px 8px 0">
+<nav class="rail" aria-label="Main" style="width: 50px; flex: none; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 4px 0 2px">
+<button aria-label="My list" aria-pressed="{{ isList }}" onClick="{{ openList }}" style="width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 5l1.3 1.3L6 4M2.5 12l1.3 1.3L6 11M9 5.2h6.5M9 12.2h6.5"></path></svg></button>
+<button aria-label="Terminal" title="Terminal" aria-pressed="{{ termOpen }}" onClick="{{ toggleTerm }}" style="width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5l4 4-4 4M9.5 13.2h5"></path></svg></button>
+<button data-s="{{ checkState }}" onClick="{{ checkAgain }}" aria-label="Check again" title="Check again" style="width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center"><svg class="ic" aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color: inherit"><path d="M15 9a6 6 0 1 1-1.800-4.300L15 6.500M15 3v3.500h-3.500"></path></svg></button>
+<button aria-label="{{ themeAction }}" onClick="{{ flipTheme }}" style="margin-top: auto; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="{{ themeIcon }}"></path></svg></button>
+<button aria-label="Settings" aria-pressed="{{ isSettings }}" onClick="{{ openSettings }}" style="width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2.5 5.5h6M12.5 5.5h3M2.5 12.5h3M9.5 12.5h6"></path><circle cx="10.5" cy="5.5" r="2"></circle><circle cx="7.5" cy="12.5" r="2"></circle></svg></button>
+</nav>
+<div style="flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 8px">
+<main class="island" style="flex: 1; min-height: 0; overflow-y: auto; padding: 20px 14px">
+<sc-if value="{{ isList }}" hint-placeholder-val="{{ true }}">
+<div style="columns: 380px 2; column-gap: 24px">
+<sc-for list="{{ groups }}" as="g" hint-placeholder-count="5">
+<section style="break-inside: avoid; padding-bottom: 20px">
+<div style="display: flex; align-items: center; gap: 12px; padding: 0 10px 8px"><h2 style="margin: 0; font-size: 13px; line-height: 18px; font-weight: 600">{{ g.label }}</h2><span aria-hidden="true" style="flex: 1; height: 3px; border-radius: 2px; background: var(--ctl); overflow: hidden"><span style="display: block; height: 3px; width: {{ g.pct }}; background: var(--done)"></span></span><span style="font-size: 12px; color: var(--t2); font-variant-numeric: tabular-nums">{{ g.done }}/{{ g.of }}</span></div>
+<sc-for list="{{ g.rows }}" as="r" hint-placeholder-count="3">
+<div class="row" data-s="{{ r.s }}" style="min-height: 48px; padding: 0 6px 0 10px; border-radius: 9px; display: flex; align-items: center; gap: 14px">
+<sc-if value="{{ r.logo }}" hint-placeholder-val="{{ true }}"><span class="ai" aria-hidden="true" data-i="{{ r.id }}" style="width: 28px; height: 28px; flex: none"></span></sc-if>
+<sc-if value="{{ r.glyph }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none; color: var(--t2)"><path d="{{ r.glyph }}"></path></svg></sc-if>
+<sc-if value="{{ r.notEdit }}" hint-placeholder-val="{{ true }}"><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 500">{{ r.n }}</span><span style="font-size: 12px; line-height: 16px; color: var(--t2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ r.d }}</span></span></sc-if>
+<sc-if value="{{ r.isEdit }}" hint-placeholder-val="{{ false }}"><div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; padding: 8px 4px 8px 0">
+<div style="display: flex; align-items: center; gap: 6px"><input type="url" ref="{{ setField }}" aria-label="Official link for {{ r.n }}" placeholder="https://" value="{{ r.draft }}" onChange="{{ r.typeLink }}" onKeyDown="{{ r.linkKey }}" style="flex: 1; min-width: 0; height: 32px; box-sizing: border-box; padding: 0 10px; border-radius: 8px; border: 1px solid var(--act); background: var(--hov)"><button onClick="{{ r.save }}" style="height: 32px; padding: 0 14px; border-radius: 8px; background: #f4ae52; color: #2a1a0e; font-weight: 600">Save</button><button onClick="{{ r.cancel }}" style="height: 32px; padding: 0 10px; border-radius: 8px; font-weight: 500">Cancel</button></div>
+<sc-if value="{{ r.err }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 12px; line-height: 16px">{{ r.err }}</span></sc-if>
+</div></sc-if>
+<sc-if value="{{ r.notEdit }}" hint-placeholder-val="{{ true }}"><div style="flex: none; display: flex; align-items: center; gap: 8px"><button class="tool pen" onClick="{{ r.openEdit }}" aria-label="Edit link for {{ r.n }}" title="Edit link"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.8 2.900l2.300 2.300L5.500 12.800l-3 .700.700-3zM9.200 4.500l2.300 2.300"></path></svg></button><span style="font-size: 12px; color: var(--t2)">{{ r.label }}</span><svg class="ic" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ r.icon }}"></path></svg></div></sc-if>
+<sc-if value="{{ r.hasLink }}" hint-placeholder-val="{{ true }}"><a class="tool" href="{{ r.link }}" target="_blank" rel="noopener" aria-label="Open the official site for {{ r.n }}" title="{{ r.link }}" style="margin-left: -8px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.500 2.500h4v4M13.500 2.500L7.500 8.500M11.500 9.500v3a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h3"></path></svg></a></sc-if>
+<sc-if value="{{ r.noLink }}" hint-placeholder-val="{{ false }}"><button class="tool" onClick="{{ r.openEdit }}" aria-label="Add a link for {{ r.n }}" title="Add link" style="margin-left: -8px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v10M3 8h10"></path></svg></button></sc-if>
+</div>
+</sc-for>
+</section>
+</sc-for>
+</div>
+<sc-if value="{{ none }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 0 10px; color: var(--t2)">Nothing matches. Clear the search or pick another tab.</p></sc-if>
+</sc-if>
+<sc-if value="{{ isSettings }}" hint-placeholder-val="{{ false }}">
+<div style="max-width: 720px; margin: 0 auto; padding: 8px 12px; display: flex; flex-direction: column">
+<h1 style="margin: 0 0 12px; font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -0.015em">Appearance</h1>
+<div style="min-height: 68px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; border-bottom: 1px solid var(--line)">
+<span style="font-size: 14px">Theme</span>
+<div role="group" aria-label="Theme" style="display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--hov)"><sc-for list="{{ themes }}" as="t" hint-placeholder-count="3"><button class="tab" aria-pressed="{{ t.on }}" onClick="{{ t.pick }}" style="height: 30px; padding: 0 16px; border-radius: 7px; font-weight: 500">{{ t.label }}</button></sc-for></div>
+</div>
+<label style="min-height: 68px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; border-bottom: 1px solid var(--line)">
+<span style="font-size: 14px">Window opacity: <span style="font-variant-numeric: tabular-nums">{{ opacity }}</span></span>
+<input type="range" min="50" max="100" step="1" value="{{ opacity }}" onChange="{{ setOpacity }}" style="background-size: {{ opacityFill }}">
+</label>
+<label style="min-height: 68px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; border-bottom: 1px solid var(--line)">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px">Window blur radius: <span style="font-variant-numeric: tabular-nums">{{ blur }}</span></span><sc-if value="{{ isSolid }}" hint-placeholder-val="{{ false }}"><span style="color: var(--t2)">Lower the opacity to see the blur</span></sc-if></span>
+<input type="range" min="0" max="64" step="1" value="{{ blur }}" onChange="{{ setBlur }}" style="background-size: {{ blurFill }}">
+</label>
+<label style="min-height: 76px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; border-bottom: 1px solid var(--line)">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px">Zoom</span><span style="color: var(--t2)">Makes everything in the app larger or smaller</span></span>
+<select value="{{ zoom }}" onChange="{{ setZoom }}" style="width: 240px; height: 36px; box-sizing: border-box; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--hov)"><option value="80">80%</option><option value="90">90%</option><option value="100">100%</option><option value="110">110%</option><option value="125">125%</option><option value="150">150%</option></select>
+</label>
+<button onClick="{{ resetLook }}" style="align-self: flex-end; margin-top: 16px; height: 32px; padding: 0 14px; border-radius: 8px; background: var(--ctl); font-weight: 500">Reset to default</button>
+</div>
+</sc-if>
+</main>
+<sc-if value="{{ termOpen }}" hint-placeholder-val="{{ true }}"><section class="island" aria-label="Terminal" style="flex: none; height: 224px; box-sizing: border-box; padding: 8px 8px 0 0; display: flex; flex-direction: column">
+<div style="flex: none; height: 32px; padding-left: 24px; display: flex; align-items: center; gap: 2px"><h2 style="margin: 0 auto 0 0; font-size: 13px; line-height: 18px; font-weight: 600">Terminal</h2><button class="tool" onClick="{{ clearTerm }}" aria-label="Clear terminal" title="Clear"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.500a6.500 6.500 0 1 0 0 13a6.500 6.500 0 1 0 0-13M3.500 3.500l9 9"></path></svg></button><button class="tool" onClick="{{ toggleTerm }}" aria-label="Hide terminal" title="Hide"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.500 8h9"></path></svg></button></div>
+<div ref="{{ setTerm }}" style="flex: 1; min-height: 0; overflow-y: auto; padding: 4px 16px 14px 24px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 13px; line-height: 21px">
+<div role="log" aria-label="Terminal output"><sc-for list="{{ lines }}" as="l" hint-placeholder-count="2"><div style="white-space: pre-wrap; overflow-wrap: anywhere">{{ l.t }}</div></sc-for></div>
+<sc-if value="{{ idle }}" hint-placeholder-val="{{ true }}"><label style="display: flex; gap: 8px"><span style="flex: none"><span style="color: var(--act)">~</span> %</span><input type="text" aria-label="Terminal command" autocomplete="off" autocapitalize="off" spellcheck="false" value="{{ cmd }}" onChange="{{ typeCmd }}" onKeyDown="{{ cmdKey }}" style="flex: 1; min-width: 0; height: 21px; padding: 0; border: 0; outline: 0; background: none; caret-color: var(--act)"></label></sc-if>
+</div>
+</section></sc-if>
+</div>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"tone":{"editor":"enum","options":["graphite","charcoal","midnight","pine","black","brown"],"default":"graphite"},"opacity":{"editor":"range","min":50,"max":100,"step":1,"default":100},"blur":{"editor":"range","min":0,"max":64,"step":1,"default":49},"edit":{"editor":null,"default":""},"view":{"editor":null,"default":"list"},"desk":{"editor":null,"default":false},"wall":{"editor":null,"default":"day"},"$preview":{"width":1280,"height":840}}'>
+class Component extends DCLogic {
+  state = { f: 'all', q: '', found: {}, checking: false, termOpen: true, zoom: 100, links: {}, draft: null, err: '', cmd: '', busy: false,
+    lines: ['~ % which git', '/opt/homebrew/bin/git'] };
+  setTerm = (el) => { this.term = el; };
+  setField = (el) => { this.field = el; };
+  componentDidUpdate() {
+    if (this.term && this.shown !== this.state.lines) { this.shown = this.state.lines; this.term.scrollTop = this.term.scrollHeight; }
+    if (this.wantFocus && this.field) { this.wantFocus = false; this.field.focus(); }
+  }
+  componentWillUnmount() { clearTimeout(this.timer); clearTimeout(this.scan); }
+  data() {
+    const b = '/opt/homebrew/bin/', a = '/Applications/';
+    return [
+      ['homebrew', 'Homebrew', 'Package manager for the Mac', 'Essentials', 'brew', b + 'brew', 'Installed', 'https://brew.sh'],
+      ['clt', 'Command Line Tools', 'Compilers and headers from Apple', 'Essentials', 'xcode-select', '/Library/Developer/CommandLineTools', 'Apple', 'https://developer.apple.com/xcode/resources/'],
+      ['git', 'Git', 'Version control', 'Essentials', 'git', b + 'git', 'Homebrew', 'https://git-scm.com'],
+      ['vscode', 'Visual Studio Code', 'Code editor', 'Development', 'visual-studio-code', a + 'Visual Studio Code.app', 'Added by hand', 'https://code.visualstudio.com'],
+      ['docker', 'Docker Desktop', 'Run containers locally', 'Development', 'docker-desktop', a + 'Docker.app', '', 'https://www.docker.com/products/docker-desktop'],
+      ['tableplus', 'TablePlus', 'Database client', 'Development', 'tableplus', a + 'TablePlus.app', '', 'https://tableplus.com'],
+      ['node', 'Node.js', 'JavaScript runtime', 'Command line', 'node', b + 'node', '', 'https://nodejs.org'],
+      ['gh', 'GitHub CLI', 'Pull requests and issues from the shell', 'Command line', 'gh', b + 'gh', '', 'https://cli.github.com'],
+      ['rg', 'ripgrep', 'Fast text search', 'Command line', 'ripgrep', b + 'rg', '', 'https://github.com/BurntSushi/ripgrep'],
+      ['chrome', 'Google Chrome', 'Web browser', 'Browsers', 'google-chrome', a + 'Google Chrome.app', 'Added by hand', 'https://www.google.com/chrome/'],
+      ['slack', 'Slack', 'Team chat', 'Productivity', 'slack', a + 'Slack.app', 'App Store', 'https://slack.com'],
+      ['raycast', 'Raycast', 'Launcher and shortcuts', 'Productivity', 'raycast', a + 'Raycast.app', '', 'https://raycast.com'],
+      ['rectangle', 'Rectangle', 'Snap windows with the keyboard', 'Productivity', 'rectangle', a + 'Rectangle.app', '', 'https://rectangleapp.com'],
+      ['obsidian', 'Obsidian', 'Notes in plain Markdown', 'Productivity', 'obsidian', a + 'Obsidian.app', '', 'https://obsidian.md']
+    ].map(([id, n, d, c, token, path, src, url]) => ({ id, n, d, c, token, path, src, url }));
+  }
+  check(extra) {
+    clearTimeout(this.scan);
+    this.setState({ ...extra, checking: true });
+    this.scan = setTimeout(() => this.setState({ checking: false, found: { ...this.state.found, ...this.pending } }), 700);
+  }
+  enter() {
+    const text = this.state.cmd.trim(), lines = [...this.state.lines, '~ % ' + text], w = text.split(/\s+/);
+    if (this.state.busy) return;
+    if (!text) { this.setState({ lines, cmd: '' }); return; }
+    if (text === 'clear') { this.setState({ lines: [], cmd: '' }); return; }
+    if (w[0] === 'brew' && w[1] === 'install') {
+      const want = w.slice(2).filter((t) => !t.startsWith('-')), hit = this.data().filter((x) => want.includes(x.token));
+      if (!hit.length) { this.setState({ lines: [...lines, want.length ? 'No available formula or cask with the name "' + want[0] + '".' : 'Usage: brew install [--cask] name'], cmd: '' }); return; }
+      this.setState({ lines: [...lines, ...hit.map((x) => '==> Installing ' + x.token)], cmd: '', busy: true });
+      this.timer = setTimeout(() => {
+        this.pending = { ...this.pending, ...Object.fromEntries(hit.map((x) => [x.id, true])) };
+        this.check({ busy: false, lines: [...this.state.lines, ...hit.map((x) => x.token + ' was successfully installed!')] });
+      }, 1200);
+      return;
+    }
+    if (w[0] === 'which' && w[1]) {
+      const x = this.data().find((y) => y.path.endsWith('/bin/' + w[1]));
+      this.setState({ lines: [...lines, x && (x.src || this.state.found[x.id]) ? x.path : w[1] + ' not found'], cmd: '' });
+      return;
+    }
+    this.setState({ lines: [...lines, 'zsh: command not found: ' + w[0]], cmd: '' });
+  }
+  save(id) {
+    let v = (this.state.draft ?? '').trim();
+    if (v && !/^[a-z][a-z0-9+.-]*:/i.test(v)) v = 'https://' + v;
+    if (v) {
+      let ok = false;
+      try { const u = new URL(v); ok = /^https?:$/.test(u.protocol) && u.hostname.includes('.'); } catch (e) { ok = false; }
+      if (!ok) { this.setState({ err: 'Enter a web address, such as https://example.com' }); return; }
+    }
+    this.setState({ links: { ...this.state.links, [id]: v }, edit: '', draft: null, err: '' });
+  }
+  renderVals() {
+    const S = this.state, P = this.props, set = (o) => () => this.setState(o);
+    const view = S.view ?? P.view ?? 'list', desk = P.desk === true || P.desk === 'true';
+    const opacity = Number(S.opacity ?? P.opacity ?? 100), blur = Number(S.blur ?? P.blur ?? 49);
+    const choice = S.theme ?? P.theme ?? 'dark';
+    const theme = choice === 'system' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : choice;
+    const grounds = { brown: '42,26,14', graphite: '28,29,32', charcoal: '29,26,24', midnight: '16,24,38', pine: '15,29,25', black: '0,0,0' };
+    const tone = theme === 'dark' ? (grounds[P.tone] ? P.tone : 'graphite') : 'light';
+    const other = theme === 'dark' ? 'light' : 'dark', editing = S.edit ?? P.edit ?? '';
+    const glyphs = {
+      tableplus: 'M5 7.5c0-2 4-3.5 9-3.5s9 1.5 9 3.5-4 3.5-9 3.5-9-1.5-9-3.5M5 7.5v13c0 2 4 3.5 9 3.5s9-1.5 9-3.5v-13M5 14c0 2 4 3.5 9 3.5s9-1.5 9-3.5',
+      rg: 'M4 7h12M4 13h6M4 19h5M17.5 12.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9M20.8 20.3L24 23.5',
+      rectangle: 'M6 5h16a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2M14 5v18M14 14h10'
+    };
+    const ring = 'M8 1.5a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13';
+    const icons = { ok: ring + 'M5 8.2l2.1 2.1L11 6', miss: ring, run: 'M14.5 8A6.5 6.5 0 1 1 8 1.5' };
+    const all = this.data().map((x) => {
+      const ok = !!(x.src || S.found[x.id]), s = S.checking ? 'run' : ok ? 'ok' : 'miss', link = S.links[x.id] ?? x.url, isEdit = editing === x.id;
+      return { ...x, ok, s, icon: icons[s], logo: !glyphs[x.id], glyph: glyphs[x.id] || '', link, hasLink: !!link && !isEdit, noLink: !link && !isEdit,
+        isEdit, notEdit: !isEdit, label: S.checking ? 'Checking' : ok ? x.src || 'Homebrew' : 'Missing', draft: S.draft ?? link, err: isEdit ? S.err : '',
+        openEdit: () => { this.wantFocus = true; this.setState({ edit: x.id, draft: link, err: '' }); }, save: () => this.save(x.id),
+        typeLink: (e) => this.setState({ draft: e.target.value, err: '' }), cancel: set({ edit: '', draft: null, err: '' }),
+        linkKey: (e) => { if (e.key === 'Enter') this.save(x.id); if (e.key === 'Escape') this.setState({ edit: '', draft: null, err: '' }); } };
+    });
+    const q = S.q.trim().toLowerCase();
+    const rows = all.filter((r) => (S.f === 'all' || (S.f === 'ok') === r.ok) && (!q || (r.n + ' ' + r.d).toLowerCase().includes(q)));
+    const nOk = all.filter((r) => r.ok).length, total = all.length;
+    const groups = ['Essentials', 'Development', 'Command line', 'Browsers', 'Productivity'].map((n) => {
+      const xs = all.filter((r) => r.c === n), d = xs.filter((r) => r.ok).length;
+      return { label: n, done: d, of: xs.length, pct: Math.round(d / xs.length * 100) + '%', rows: rows.filter((r) => r.c === n) };
+    }).filter((g) => g.rows.length);
+    return {
+      groups, none: !rows.length, q: S.q, search: (e) => this.setState({ q: e.target.value, view: 'list' }),
+      filters: [['all', 'All', total], ['miss', 'Missing', total - nOk], ['ok', 'Installed', nOk]].map(([k, l, n]) => ({ label: l + ' ' + n, on: view === 'list' && S.f === k, pick: set({ f: k, view: 'list' }) })),
+      isDay: P.wall !== 'night', isNight: P.wall === 'night', theme, tone, opacity, blur, zoom: String(S.zoom), zoomNum: S.zoom / 100, isSolid: opacity === 100, isGlass: opacity < 100,
+      opacityFill: (opacity - 50) * 2 + '% 100%, auto', blurFill: blur / 64 * 100 + '% 100%, auto',
+      isList: view === 'list', isSettings: view === 'settings', openList: set({ view: 'list' }), openSettings: set({ view: 'settings' }),
+      checkState: S.checking ? 'run' : 'idle', checkAgain: () => this.check({}),
+      termOpen: S.termOpen, toggleTerm: set({ termOpen: !S.termOpen }), clearTerm: set({ lines: [] }), setTerm: this.setTerm, setField: this.setField,
+      lines: S.lines.map((t) => ({ t })), cmd: S.cmd, idle: !S.busy, typeCmd: (e) => this.setState({ cmd: e.target.value }), cmdKey: (e) => { if (e.key === 'Enter') this.enter(); },
+      flipTheme: set({ theme: other }), themeAction: 'Switch to ' + other + ' theme',
+      themeIcon: theme === 'dark' ? 'M9 5.6a3.4 3.4 0 1 0 0 6.8a3.4 3.4 0 1 0 0-6.8M9 1.5v1.2M9 15.3v1.2M1.5 9h1.2M15.3 9h1.2M3.7 3.7l.8.8M13.5 13.5l.8.8M3.7 14.3l.8-.8M13.5 4.5l.8-.8' : 'M15 10.7A6.5 6.5 0 1 1 7.3 3a5.2 5.2 0 0 0 7.7 7.7z',
+      themes: [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']].map(([k, n]) => ({ label: n, on: choice === k, pick: set({ theme: k }) })),
+      setOpacity: (e) => this.setState({ opacity: Number(e.target.value) }), setBlur: (e) => this.setState({ blur: Number(e.target.value) }),
+      setZoom: (e) => this.setState({ zoom: Number(e.target.value) }), resetLook: set({ opacity: 100, blur: 49, zoom: 100 }),
+      winBg: 'rgba(' + (grounds[tone] || '254,243,226') + ',' + opacity / 100 + ')', winBlur: opacity < 100 && blur ? 'blur(' + blur + 'px)' : 'none',
+      pad: desk ? '40px' : '0px', radius: desk ? '14px' : '0px', shadow: desk ? '0 0 0 1px rgba(42,26,14,.35), 0 30px 70px -20px rgba(42,26,14,.75)' : 'none'
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+appId: com.macintime.app
+productName: Mac In Time
+directories:
+  output: dist
+files:
+  - out/**
+  - package.json
+# node-pty loads a native addon and spawn-helper: both must live outside app.asar.
+asarUnpack:
+  - node_modules/node-pty/**
+# node-pty ships Node-API prebuilds for macOS, so there is nothing to rebuild for Electron.
+npmRebuild: false
+mac:
+  category: public.app-category.utilities
+  icon: build/icon.icns
+  minimumSystemVersion: '15.0'
+  # Ad-hoc signed ('-'): enough for this Mac, not for others. M6 replaces these two lines with a
+  # Developer ID, the hardened runtime and notarization.
+  identity: '-'
+  hardenedRuntime: false
+  target:
+    - target: dmg
+      arch: [arm64]

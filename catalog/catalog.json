@@ -1,0 +1,186 @@
+[
+  {
+    "id": "homebrew",
+    "name": "Homebrew",
+    "description": "Package manager for the Mac",
+    "category": "essentials",
+    "url": "https://brew.sh",
+    "detect": {
+      "paths": ["/opt/homebrew/bin/brew", "/usr/local/bin/brew"]
+    }
+  },
+  {
+    "id": "clt",
+    "name": "Command Line Tools",
+    "description": "Compilers and headers from Apple",
+    "category": "essentials",
+    "url": "https://developer.apple.com/xcode/resources/",
+    "detect": {
+      "paths": ["/Library/Developer/CommandLineTools", "/Applications/Xcode.app/Contents/Developer"]
+    }
+  },
+  {
+    "id": "git",
+    "name": "Git",
+    "description": "Version control",
+    "category": "essentials",
+    "url": "https://git-scm.com",
+    "detect": {
+      "brew": {
+        "type": "formula",
+        "token": "git"
+      },
+      "binaries": ["git"]
+    }
+  },
+  {
+    "id": "vscode",
+    "name": "Visual Studio Code",
+    "description": "Code editor",
+    "category": "development",
+    "url": "https://code.visualstudio.com",
+    "detect": {
+      "brew": {
+        "type": "cask",
+        "token": "visual-studio-code"
+      },
+      "bundleIds": ["com.microsoft.VSCode"]
+    }
+  },
+  {
+    "id": "docker",
+    "name": "Docker Desktop",
+    "description": "Run containers locally",
+    "category": "development",
+    "url": "https://www.docker.com/products/docker-desktop",
+    "detect": {
+      "brew": {
+        "type": "cask",
+        "token": "docker-desktop"
+      },
+      "bundleIds": ["com.docker.docker"]
+    }
+  },
+  {
+    "id": "tableplus",
+    "name": "TablePlus",
+    "description": "Database client",
+    "category": "development",
+    "url": "https://tableplus.com",
+    "detect": {
+      "brew": {
+        "type": "cask",
+        "token": "tableplus"
+      }
+    }
+  },
+  {
+    "id": "node",
+    "name": "Node.js",
+    "description": "JavaScript runtime",
+    "category": "cli",
+    "url": "https://nodejs.org",
+    "detect": {
+      "brew": {
+        "type": "formula",
+        "token": "node"
+      },
+      "binaries": ["node"]
+    }
+  },
+  {
+    "id": "gh",
+    "name": "GitHub CLI",
+    "description": "Pull requests and issues from the shell",
+    "category": "cli",
+    "url": "https://cli.github.com",
+    "detect": {
+      "brew": {
+        "type": "formula",
+        "token": "gh"
+      },
+      "binaries": ["gh"]
+    }
+  },
+  {
+    "id": "ripgrep",
+    "name": "ripgrep",
+    "description": "Fast text search",
+    "category": "cli",
+    "url": "https://github.com/BurntSushi/ripgrep",
+    "detect": {
+      "brew": {
+        "type": "formula",
+        "token": "ripgrep"
+      },
+      "binaries": ["rg"]
+    }
+  },
+  {
+    "id": "chrome",
+    "name": "Google Chrome",
+    "description": "Web browser",
+    "category": "browsers",
+    "url": "https://www.google.com/chrome/",
+    "detect": {
+      "brew": {
+        "type": "cask",
+        "token": "google-chrome"
+      },
+      "bundleIds": ["com.google.Chrome"]
+    }
+  },
+  {
+    "id": "slack",
+    "name": "Slack",
+    "description": "Team chat",
+    "category": "productivity",
+    "url": "https://slack.com",
+    "detect": {
+      "brew": {
+        "type": "cask",
+        "token": "slack"
+      }
+    }
+  },
+  {
+    "id": "raycast",
+    "name": "Raycast",
+    "description": "Launcher and shortcuts",
+    "category": "productivity",
+    "url": "https://raycast.com",
+    "detect": {
+      "brew": {
+        "type": "cask",
+        "token": "raycast"
+      },
+      "bundleIds": ["com.raycast.macos"]
+    }
+  },
+  {
+    "id": "rectangle",
+    "name": "Rectangle",
+    "description": "Snap windows with the keyboard",
+    "category": "productivity",
+    "url": "https://rectangleapp.com",
+    "detect": {
+      "brew": {
+        "type": "cask",
+        "token": "rectangle"
+      }
+    }
+  },
+  {
+    "id": "obsidian",
+    "name": "Obsidian",
+    "description": "Notes in plain Markdown",
+    "category": "productivity",
+    "url": "https://obsidian.md",
+    "detect": {
+      "brew": {
+        "type": "cask",
+        "token": "obsidian"
+      }
+    }
+  }
+]

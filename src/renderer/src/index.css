@@ -1,0 +1,54 @@
+@import 'tailwindcss';
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/500.css';
+
+/* Theme is `data-theme` on <html>, always "light" or "dark": System is resolved before it is set. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* Design tokens, from docs/ui-boards/App.dc.html. The only place with hex values. */
+:root {
+  --window: #1c1d20; /* Graphite. Still open, see PLAN.md section 2. */
+  --text: #f6f3ee;
+  --text-muted: #c8cbd1;
+  --panel: rgb(255 255 255 / 6.5%);
+  --hover: rgb(255 255 255 / 7%);
+  --control: rgb(255 255 255 / 14%);
+  --line: rgb(255 255 255 / 13%);
+  --mark: #f4ae52; /* checks, progress and focus ring */
+  --primary: #f4ae52;
+  --on-primary: #2a1a0e;
+}
+
+[data-theme='light'] {
+  --window: #fef3e2;
+  --text: #2a1a0e;
+  --text-muted: #634833;
+  --panel: rgb(255 255 255 / 58%);
+  --hover: rgb(42 26 14 / 6%);
+  --control: rgb(42 26 14 / 10%);
+  --line: rgb(42 26 14 / 15%);
+  --mark: #d4621a;
+}
+
+/* shadcn's color names, pointed at the tokens above. */
+@theme inline {
+  --color-background: var(--window);
+  --color-foreground: var(--text);
+  --color-card: var(--panel);
+  --color-card-foreground: var(--text);
+  --color-muted-foreground: var(--text-muted);
+  --color-secondary: var(--control);
+  --color-secondary-foreground: var(--text);
+  --color-accent: var(--hover);
+  --color-accent-foreground: var(--text);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--on-primary);
+  --color-border: var(--line);
+  --color-input: var(--line);
+  --color-ring: var(--mark);
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}

@@ -1,0 +1,16 @@
+node_modules/
+out/
+dist/
+*.log
+.DS_Store
+.env
+.env.*
+.vite/
+*.pem
+*.key
+*.p12
+*.p8
+.claude/settings.local.json
+*.tsbuildinfo
+test-results/
+graphify-out/

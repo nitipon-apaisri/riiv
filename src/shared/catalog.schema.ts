@@ -1,0 +1,36 @@
+import { z } from 'zod'
+
+const names = z.array(z.string().min(1)).min(1).optional()
+
+export const itemSchema = z.strictObject({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  name: z.string().min(1),
+  description: z.string().min(1),
+  category: z.enum(['essentials', 'development', 'cli', 'browsers', 'productivity']),
+  /** Official site, "" if unknown. */
+  url: z.union([z.literal(''), z.url({ protocol: /^https?$/ })]),
+  /** File name in catalog/icons. */
+  icon: z.string().optional(),
+  detect: z
+    .strictObject({
+      brew: z
+        .strictObject({ type: z.enum(['formula', 'cask']), token: z.string().min(1) })
+        .optional(),
+      /** GUI apps. */
+      bundleIds: names,
+      /** Command-line tools. */
+      binaries: names,
+      /** Files or folders, `~` allowed, such as "~/.nvm/nvm.sh". */
+      paths: names
+    })
+    .refine((d) => Object.values(d).some(Boolean), 'Needs at least one check')
+})
+
+export const catalogSchema = z
+  .array(itemSchema)
+  .refine(
+    (items) => new Set(items.map((i) => i.id)).size === items.length,
+    'Item ids must be unique'
+  )
+
+export type Item = z.infer<typeof itemSchema>
