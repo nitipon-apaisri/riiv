@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, type ComponentProps, type ReactNode } from 'react'
 import type { ListState, Problem } from '@shared/api'
+import { glide } from '../glide'
 import { useStore } from '../store'
 import { Icon } from './Icon'
 
@@ -7,7 +8,7 @@ import { Icon } from './Icon'
 export function closeForm(saved: Partial<ListState> = {}): void {
   // The browser puts the keyboard back where it was, but only on a real close.
   document.querySelector('dialog')?.close()
-  useStore.setState({ ...saved, form: null, problem: null })
+  glide(() => useStore.setState({ ...saved, form: null, problem: null }))
 }
 
 /** Closes the form when the change is saved, or gives back what is wrong. */
@@ -55,7 +56,7 @@ export function Dialog({
       aria-describedby={describedBy}
       // For Escape. After closeForm the event comes late, when another form can be open.
       onClose={(event) => event.currentTarget.isConnected && closeForm()}
-      className="m-auto w-105 rounded-xl bg-popover p-5 text-foreground shadow-2xl backdrop:bg-black/40"
+      className="m-auto motion-safe:animate-appear w-105 rounded-xl bg-popover p-5 text-foreground shadow-2xl backdrop:bg-black/40"
     >
       <h2 id={titleId} className="pb-4 text-[15px] font-semibold wrap-anywhere">
         {title}

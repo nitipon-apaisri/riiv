@@ -90,9 +90,24 @@ export function saveItem(builtIn: Item[], saved: Saved, input: unknown): Saved |
   return links ? { list, links } : { error: LINK_ERROR, field: 'link' }
 }
 
-export function moveItem(builtIn: Item[], saved: Saved, id: string, category: string): Saved {
+/** Puts an item before another one, or last when `before` is null. Without it, the order stays. */
+export function moveItem(
+  builtIn: Item[],
+  saved: Saved,
+  id: string,
+  category: string,
+  before?: string | null
+): Saved {
   requireCategory(builtIn, saved.list, category)
-  return { ...saved, list: withChange(builtIn, saved.list, id, { category }) }
+  const list = withChange(builtIn, saved.list, id, { category })
+  if (before === undefined) return { ...saved, list }
+  // Deleted items keep their place, for when they are restored.
+  const all = mergeList(builtIn, { ...list, deleted: [] }).items
+  const order = all.map((item) => item.id).filter((other) => other !== id)
+  const place = before === null ? order.length : order.indexOf(before)
+  if (place < 0) throw new Error('No such item')
+  order.splice(place, 0, id)
+  return { ...saved, list: { ...list, order } }
 }
 
 /** A built-in item is only hidden, so adding it again brings it back with its changes. */
@@ -108,7 +123,9 @@ export function deleteItem(builtIn: Item[], saved: Saved, id: string): Saved {
   const links = { ...saved.links }
   delete changed[id]
   delete links[id]
-  return { list: { ...list, changed, added: list.added.filter((item) => item.id !== id) }, links }
+  const added = list.added.filter((item) => item.id !== id)
+  const order = list.order && { order: list.order.filter((other) => other !== id) }
+  return { list: { ...list, changed, added, ...order }, links }
 }
 
 /** Brings back every deleted built-in item. */

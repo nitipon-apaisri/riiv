@@ -18,6 +18,8 @@ type State = Snapshot &
     form: Form | null
     /** Something that went wrong outside a form. */
     problem: string | null
+    /** Where a row went, for screen readers. */
+    moved: string
     /** What just went well, shown in Settings. */
     notice: string
   }
@@ -32,6 +34,7 @@ export const useStore = create<State>()(() => ({
   form: null,
   problem: null,
   notice: '',
+  moved: '',
   checking: true,
   statuses: {},
   tab: 'all',

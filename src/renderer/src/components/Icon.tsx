@@ -40,7 +40,8 @@ export function Icon({ name, size = 16, strokeWidth = 1.5, className = '' }: Pro
       strokeLinejoin="round"
       className={`flex-none ${className}`}
     >
-      <path d={PATHS[name]} />
+      {/* Length 1, for the drawing in index.css. */}
+      <path d={PATHS[name]} pathLength={1} />
     </svg>
   )
 }

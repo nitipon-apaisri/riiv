@@ -124,8 +124,16 @@ export function registerIpc(store: ReturnType<typeof openStore>): ReturnType<typ
       if (state.items.length > before) checker.request()
       return state
     },
-    moveItem: async (id, category) =>
-      save(edits.moveItem(builtIn, store.get(), idSchema.parse(id), idSchema.parse(category))),
+    moveItem: async (id, category, before) =>
+      save(
+        edits.moveItem(
+          builtIn,
+          store.get(),
+          idSchema.parse(id),
+          idSchema.parse(category),
+          idSchema.nullable().parse(before)
+        )
+      ),
     deleteItem: async (id) => save(edits.deleteItem(builtIn, store.get(), idSchema.parse(id))),
     restoreItems: async () => {
       const state = save(edits.restoreItems(store.get()))

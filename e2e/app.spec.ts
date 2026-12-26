@@ -386,9 +386,17 @@ test('opacity and zoom are remembered, and can be reset', async () => {
 
   // The search field stays clear of the window buttons in the smallest window at the largest zoom.
   await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]!.setSize(860, 560))
-  await page.getByRole('combobox', { name: 'Zoom' }).selectOption('150%')
   const search = page.getByRole('searchbox').locator('..')
+  await page.getByRole('combobox', { name: 'Zoom' }).selectOption('100%')
+  await expect
+    .poll(async () => {
+      const { x, width } = (await search.boundingBox())!
+      return Math.abs(x + width / 2 - 430)
+    })
+    .toBeLessThan(6)
+  await page.getByRole('combobox', { name: 'Zoom' }).selectOption('150%')
   await expect.poll(async () => (await search.boundingBox())!.x).toBeGreaterThan(80)
+  await expect(page.getByRole('button', { name: 'Check again' })).toBeInViewport({ ratio: 1 })
   await page.getByRole('combobox', { name: 'Zoom' }).selectOption('125%')
   await app.close()
 
@@ -461,4 +469,120 @@ test('an exported list comes back on a Mac without any settings', async () => {
   await expect(page.getByRole('main')).toBeFocused()
   await button('My list').press('Enter')
   await expect(page.getByRole('listitem')).toHaveCount(catalog.length)
+})
+
+/** Notes the length of everything that moves from here on, except the endless "checking" spin. */
+const watchMotion = (page: Page) =>
+  page.locator('html').evaluate((html) => {
+    const view = html.ownerDocument.defaultView!
+    const seen: number[] = []
+    Object.assign(view, { seen })
+    const look = () => {
+      for (const animation of html.ownerDocument.getAnimations()) {
+        const { duration, iterations } = animation.effect!.getComputedTiming()
+        if (iterations !== Infinity) seen.push(Number(duration))
+      }
+      view.requestAnimationFrame(look)
+    }
+    look()
+  })
+const motion = (page: Page) =>
+  page
+    .locator('html')
+    .evaluate((html) =>
+      (html.ownerDocument.defaultView as unknown as { seen: number[] }).seen.splice(0)
+    )
+
+test('changes move, briefly, and not at all with Reduce Motion', async () => {
+  const page = await launch()
+  await checked(page)
+  await watchMotion(page)
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  const steps: Record<string, () => Promise<void>> = {
+    'opening a form': () => button('Edit Git').press('Enter'),
+    'moving an app': async () => {
+      await page.getByRole('combobox', { name: 'Category' }).selectOption('AI')
+      await page.waitForTimeout(300)
+      await motion(page)
+      await button('Save').press('Enter')
+      await expect(page.getByRole('dialog')).toHaveCount(0)
+    },
+    'moving it back': async () => {
+      await button('Edit Git').press('Enter')
+      await page.getByRole('combobox', { name: 'Category' }).selectOption('Essentials')
+      await button('Save').press('Enter')
+      await expect(page.getByRole('dialog')).toHaveCount(0)
+    },
+    settings: () => button('Settings').press('Enter'),
+    'another tab': () => page.getByRole('button', { name: /^Installed/ }).press('Enter')
+  }
+  for (const [name, step] of Object.entries(steps)) {
+    await step()
+    await page.waitForTimeout(300)
+    const seen = await motion(page)
+    expect(seen.length, name).toBeGreaterThan(0)
+    expect(Math.max(...seen), name).toBeLessThanOrEqual(200)
+  }
+
+  // Typing shows its results at once.
+  await button('Settings').press('Enter')
+  await page.waitForTimeout(300)
+  await motion(page)
+  await page.getByRole('searchbox').fill('git')
+  await page.waitForTimeout(300)
+  expect(await motion(page)).toEqual([])
+  await button('My list').click()
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.waitForTimeout(300)
+  await motion(page)
+  for (const [name, step] of Object.entries(steps)) {
+    await step()
+    await page.waitForTimeout(100)
+    expect(await motion(page), name).toEqual([])
+  }
+})
+
+test('apps can be put in another order, by dragging and by keyboard', async () => {
+  let page = await launch()
+  await checked(page)
+  const rows = (name: string) =>
+    page
+      .getByRole('region', { name, exact: true })
+      .getByRole('listitem')
+      .evaluateAll((all) => all.map((row) => row.dataset['glide']))
+  const row = (text: string) => page.getByRole('listitem').filter({ hasText: text })
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  expect(await rows('Essentials')).toEqual(['homebrew', 'clt', 'git'])
+
+  // Onto the upper half of the first row, then onto the lower half of the last one.
+  const git = row('Version control')
+  const homebrew = row('Package manager for the Mac')
+  await git.dragTo(homebrew, { targetPosition: { x: 100, y: 8 } })
+  await expect.poll(() => rows('Essentials')).toEqual(['git', 'homebrew', 'clt'])
+  await homebrew.dragTo(row('Compilers and headers'), { targetPosition: { x: 100, y: 40 } })
+  await expect.poll(() => rows('Essentials')).toEqual(['git', 'clt', 'homebrew'])
+
+  // Straight to a place in another category.
+  await git.dragTo(row('Screenshots with notes'), { targetPosition: { x: 100, y: 8 } })
+  await expect
+    .poll(async () => (await rows('Productivity')).slice(0, 3))
+    .toEqual(['raycast', 'git', 'shottr'])
+
+  // The keyboard stays on the row, and stops at the end.
+  await button('Edit Git').press('Alt+ArrowUp')
+  await expect.poll(async () => (await rows('Productivity'))[0]).toBe('git')
+  await expect(button('Edit Git')).toBeFocused()
+  await expect(page.getByText('Git is now 1 of 15 in Productivity')).toBeAttached()
+  await page.keyboard.press('Alt+ArrowUp')
+  await page.keyboard.press('Alt+ArrowDown')
+  await expect
+    .poll(async () => (await rows('Productivity')).slice(0, 2))
+    .toEqual(['raycast', 'git'])
+  await expect(button('Edit Git')).toBeFocused()
+  await app.close()
+
+  page = await launch()
+  expect(await rows('Essentials')).toEqual(['clt', 'homebrew'])
+  expect((await rows('Productivity')).slice(0, 3)).toEqual(['raycast', 'git', 'shottr'])
 })
