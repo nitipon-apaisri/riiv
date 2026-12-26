@@ -1,11 +1,11 @@
 import { useEffect, useId, useRef, type ComponentProps, type ReactNode } from 'react'
-import type { ListState, Problem } from '@shared/api'
+import type { Problem } from '@shared/api'
 import { glide } from '../glide'
-import { useStore } from '../store'
+import { useStore, type State } from '../store'
 import { Icon } from './Icon'
 
 /** Closes the form, and shows the saved list if there is one. */
-export function closeForm(saved: Partial<ListState> = {}): void {
+export function closeForm(saved: Partial<State> = {}): void {
   // The browser puts the keyboard back where it was, but only on a real close.
   document.querySelector('dialog')?.close()
   glide(() => useStore.setState({ ...saved, form: null, problem: null }))
@@ -14,7 +14,7 @@ export function closeForm(saved: Partial<ListState> = {}): void {
 /** Closes the form when the change is saved, or gives back what is wrong. */
 export async function submit(
   /** Null when the user cancelled, which leaves the form open. */
-  request: Promise<ListState | Problem | null>
+  request: Promise<Partial<State> | Problem | null>
 ): Promise<Problem | null> {
   const result = await request.catch(() => ({ error: "Couldn't save this. Try again." }))
   if (!result) return null
@@ -26,11 +26,14 @@ export async function submit(
 /** Shows the open form. The browser keeps the keyboard inside and puts it back afterwards. */
 export function Dialog({
   title,
+  note,
   itemId,
   describedBy,
   children
 }: {
   title: string
+  /** Small, at the right of the title. */
+  note?: string
   itemId?: string
   describedBy?: string
   children: ReactNode
@@ -58,9 +61,12 @@ export function Dialog({
       onClose={(event) => event.currentTarget.isConnected && closeForm()}
       className="m-auto motion-safe:animate-appear w-105 rounded-xl bg-popover p-5 text-foreground shadow-2xl backdrop:bg-black/40"
     >
-      <h2 id={titleId} className="pb-4 text-[15px] font-semibold wrap-anywhere">
-        {title}
-      </h2>
+      <div className="flex items-baseline gap-2 pb-4">
+        <h2 id={titleId} className="flex-1 text-[15px] font-semibold wrap-anywhere">
+          {title}
+        </h2>
+        {note && <span className="text-[12px] text-muted-foreground tabular-nums">{note}</span>}
+      </div>
       {children}
     </dialog>
   )
@@ -99,17 +105,20 @@ export function DeleteButton({ onClick }: { onClick: () => void }) {
 /** A label, its control and what is wrong with it. */
 export function Field({
   label,
+  hideLabel = false,
   error,
   children
 }: {
   label: string
+  /** For a form with one field. Screen readers still get the label. */
+  hideLabel?: boolean
   error?: string
   children: (control: ComponentProps<'input'> & ComponentProps<'select'>) => ReactNode
 }) {
   const id = useId()
   return (
-    <div className="flex flex-col gap-1 pb-3">
-      <label htmlFor={id} className="text-[12px] text-muted-foreground">
+    <div className="relative flex flex-col gap-1 pb-3">
+      <label htmlFor={id} className={hideLabel ? 'sr-only' : 'text-[12px] text-muted-foreground'}>
         {label}
       </label>
       {children({

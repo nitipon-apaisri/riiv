@@ -1,9 +1,11 @@
 import { z } from 'zod'
 import type { Problem } from '../shared/api'
 import type { Item } from '../shared/catalog.schema'
+import { mergeList } from '../shared/list'
 import { lookOf } from '../shared/look'
+import { deleteItem } from './edits'
 import { webAddress } from './links'
-import { savedShape, type Saved } from './store'
+import { savedShape, type Exported } from './store'
 
 const MARK = { app: 'mac-in-time', version: 1 } as const
 /** Far above any real list. */
@@ -27,13 +29,29 @@ const fileSchema = z.object({
   )
 })
 
-export function exportText(saved: Saved): string {
-  const { links, list } = saved
+/** A built-in item comes with the app, so it can only be left out by marking it as deleted. */
+function leaveOut(builtIn: Item[], saved: Exported, ids: string[]): Exported {
+  let next = { links: saved.links, list: saved.list }
+  for (const { id } of mergeList(builtIn, saved.list).items) {
+    if (!ids.includes(id)) continue
+    next = deleteItem(builtIn, next, id)
+    // What the user typed for it stays out too.
+    const changed = { ...next.list.changed }
+    const links = { ...next.links }
+    delete changed[id]
+    delete links[id]
+    next = { list: { ...next.list, changed }, links }
+  }
+  return { ...saved, ...next }
+}
+
+export function exportText(builtIn: Item[], saved: Exported, leftOut: string[] = []): string {
+  const { links, list } = leaveOut(builtIn, saved, leftOut)
   return JSON.stringify({ ...MARK, links, list, ...lookOf(saved) }, null, 2)
 }
 
 /** Reads an exported file. It can come from anywhere, so nothing in it is trusted. */
-export function readImport(builtIn: Item[], text: string): Saved | Problem {
+export function readImport(builtIn: Item[], text: string): Exported | Problem {
   if (text.length > MAX_SIZE) return { error: DAMAGED }
   let json: unknown
   try {

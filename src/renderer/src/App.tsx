@@ -2,12 +2,14 @@ import { useState, type ReactNode } from 'react'
 import { AddChoice } from './components/AddChoice'
 import { CategoryForm } from './components/CategoryForm'
 import { Group } from './components/Group'
+import { ExportForm } from './components/ExportForm'
 import { Header } from './components/Header'
+import { Hidden } from './components/Hidden'
 import { ImportForm } from './components/ImportForm'
 import { ItemForm } from './components/ItemForm'
 import { Rail } from './components/Rail'
 import { Sections, Settings } from './components/settings/Settings'
-import { groupItems, summary } from './lib/list'
+import { groupItems, hiddenItems, inView, summary } from './lib/list'
 import { useStore } from './store'
 
 /** A new one for every tab, so it starts at its top and fades in. Search results don't fade. */
@@ -24,9 +26,24 @@ function Page({ children }: { children: ReactNode }) {
 }
 
 export function App() {
-  const { items, categories, statuses, checking, tab, query, view, section, form, problem, moved } =
-    useStore()
-  const groups = groupItems({ items, categories }, statuses, tab, query)
+  const {
+    items,
+    categories,
+    hidden,
+    look,
+    statuses,
+    checking,
+    tab,
+    query,
+    view,
+    section,
+    form,
+    problem,
+    moved
+  } = useStore()
+  const list = { items, categories, hidden }
+  const groups = groupItems(list, statuses, tab, query, look.sort)
+  const outOfView = tab === 'all' ? hiddenItems(list, statuses, query, look.sort) : []
   const shown = groups.reduce((sum, group) => sum + group.items.length, 0)
   // Before the first check ends, the other tabs are empty because nothing is known yet.
   const known = tab === 'all' || Object.keys(statuses).length > 0
@@ -42,7 +59,7 @@ export function App() {
         <Rail />
         {/* Outside the page, which is a new one for every tab, or it would not be read out. */}
         <p role="status" className="sr-only">
-          {checking ? 'Checking' : summary(items, statuses, shown)}
+          {checking ? 'Checking' : summary(inView(list), statuses, shown)}
         </p>
         <p aria-live="polite" className="sr-only">
           {moved}
@@ -55,11 +72,12 @@ export function App() {
             ) : (
               <>
                 <div className="columns-[380px_2] gap-6">
-                  {groups.map((group) => (
-                    <Group key={group.id} group={group} />
+                  {groups.map((group, index) => (
+                    <Group key={group.id} groups={groups} index={index} />
                   ))}
                 </div>
-                {items.length > 0 && known && shown === 0 && (
+                {outOfView.length > 0 && <Hidden items={outOfView} searching={!!query.trim()} />}
+                {items.length > 0 && known && shown + outOfView.length === 0 && (
                   <p className="px-2.5 text-muted-foreground">
                     Nothing matches. Clear the search or pick another tab.
                   </p>
@@ -71,6 +89,7 @@ export function App() {
       </div>
       {form?.kind === 'choice' && <AddChoice />}
       {form?.kind === 'import' && <ImportForm />}
+      {form?.kind === 'export' && <ExportForm />}
       {form?.kind === 'item' && (
         <ItemForm
           item={items.find((item) => item.id === form.id)}

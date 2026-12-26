@@ -14,7 +14,9 @@ const DEFAULTS = {
   icon: 'cream',
   opacity: 100,
   blur: 49,
-  zoom: 100
+  zoom: 100,
+  sort: 'mine',
+  leftOut: []
 }
 
 let dir: string
@@ -37,6 +39,7 @@ test('starts with defaults, and reads back what it saved', () => {
   store.set({ list })
   store.set({ light: 'white', dark: 'pine', icon: 'eclipse' })
   store.set({ opacity: 74, blur: 20, zoom: 125 })
+  store.set({ sort: 'missing', leftOut: ['git'] })
   expect(openStore(join(dir, 'new-folder')).get()).toEqual({
     links: { git: '' },
     list,
@@ -46,7 +49,9 @@ test('starts with defaults, and reads back what it saved', () => {
     icon: 'eclipse',
     opacity: 74,
     blur: 20,
-    zoom: 125
+    zoom: 125,
+    sort: 'missing',
+    leftOut: ['git']
   })
   expect(readdirSync(join(dir, 'new-folder'))).toEqual(['settings.json'])
 })

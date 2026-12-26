@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest'
 import { exportText, readImport } from '../src/main/backup'
 import type { Item } from '../src/shared/catalog.schema'
-import { NO_EDITS } from '../src/shared/list'
-import type { Saved } from '../src/main/store'
+import { mergeList, NO_EDITS } from '../src/shared/list'
+import type { Exported } from '../src/main/store'
 
 const git: Item = {
   id: 'git',
@@ -13,7 +13,7 @@ const git: Item = {
   detect: { binaries: ['git'] }
 }
 const added = { ...git, id: 'mine', name: 'Mine', url: '' as const, detect: { binaries: ['mine'] } }
-const saved: Saved = {
+const saved: Exported = {
   links: { git: '', mine: 'https://example.com/' },
   list: {
     ...NO_EDITS,
@@ -28,13 +28,15 @@ const saved: Saved = {
   icon: 'eclipse',
   opacity: 74,
   blur: 20,
-  zoom: 125
+  zoom: 125,
+  sort: 'name'
 }
-const file = (change: object) => JSON.stringify({ ...JSON.parse(exportText(saved)), ...change })
+const file = (change: object) =>
+  JSON.stringify({ ...JSON.parse(exportText([git], saved)), ...change })
 const withList = (change: object) => file({ list: { ...saved.list, ...change } })
 
 test('what is exported can be imported', () => {
-  expect(readImport([git], exportText(saved))).toEqual(saved)
+  expect(readImport([git], exportText([git], saved))).toEqual(saved)
 })
 
 test('a file from before there was a blur setting gets the default', () => {
@@ -42,8 +44,8 @@ test('a file from before there was a blur setting gets the default', () => {
 })
 
 test('a file from before there were backgrounds and icons gets the defaults', () => {
-  const old = file({ light: undefined, dark: undefined, icon: undefined })
-  const defaults = { light: 'cream', dark: 'graphite', icon: 'cream' }
+  const old = file({ light: undefined, dark: undefined, icon: undefined, sort: undefined })
+  const defaults = { light: 'cream', dark: 'graphite', icon: 'cream', sort: 'mine' }
   expect(readImport([git], old)).toEqual({ ...saved, ...defaults })
 })
 
@@ -85,4 +87,37 @@ test('a file from a newer version says so', () => {
   expect(readImport([git], file({ version: 2 }))).toEqual({
     error: 'This list comes from a newer version of Mac In Time. Update the app first.'
   })
+})
+
+test('an app that is left out leaves nothing the user typed in the file', () => {
+  const zip = { ...added, id: 'zip', name: 'Zip', detect: { binaries: ['zip'] } }
+  const full: Exported = {
+    ...saved,
+    links: { git: 'https://secret.example/', mine: 'https://secret.example/', zip: '' },
+    list: {
+      ...NO_EDITS,
+      added: [{ ...added, description: 'secret' }, zip],
+      changed: { git: { name: 'secret', category: 'x' }, mine: { name: 'secret' } },
+      hidden: ['git', 'mine', 'zip'],
+      order: ['mine', 'zip', 'git'],
+      categories: [
+        { id: 'essentials', label: 'Essentials' },
+        { id: 'x', label: 'X' }
+      ]
+    }
+  }
+  const text = exportText([git], full, ['git', 'mine', 'gone'])
+  expect(text).not.toMatch(/secret|"mine"/)
+  const read = readImport([git], text)
+  if ('error' in read) throw new Error(read.error)
+  expect(read.list).toMatchObject({ added: [zip], deleted: ['git'], hidden: ['zip'] })
+  expect(read.links).toEqual({ zip: '' })
+  expect(mergeList([git], read.list).categories.map((c) => c.id)).toEqual(['essentials', 'x'])
+  // Leaving nothing out changes nothing.
+  expect(readImport([git], exportText([git], full))).toEqual(full)
+})
+
+test('an export never says what was left out of the last one', () => {
+  const onThisMac = { ...saved, leftOut: ['git'] }
+  expect(exportText([git], onThisMac)).not.toContain('leftOut')
 })

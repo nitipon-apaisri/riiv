@@ -192,14 +192,14 @@
 
 /*
  * No focus ring: what has the keyboard gets a stronger fill. Outside the layers, so it wins over a
- * control's own fill. The main and red buttons brighten instead, and a radio button marks its label.
+ * control's own fill. The main and red buttons brighten instead, and a radio button or checkbox marks its label.
  */
 :focus-visible {
   outline: none;
 }
 button:not(.bg-primary, .bg-destructive):focus-visible,
 select:focus-visible,
-label:has([type='radio']:focus-visible) {
+label:has([type='radio']:focus-visible, [type='checkbox']:focus-visible) {
   background-color: color-mix(in srgb, var(--text) 20%, transparent);
   color: var(--text);
 }

@@ -9,6 +9,8 @@ export type Snapshot = { checking: boolean; statuses: Record<string, Status> }
 
 export type ListState = List & {
   links: Links
+  /** IDs of the items that are out of view. */
+  hidden: string[]
   /** How many built-in items the user deleted. */
   deleted: number
 }
@@ -29,7 +31,8 @@ export type ItemInput = {
 
 /** Everything the interface can ask of the main process. */
 export type Api = {
-  load(): Promise<SavedState & { snapshot: Snapshot }>
+  /** `leftOut` holds the IDs that were not in the last export. */
+  load(): Promise<SavedState & { snapshot: Snapshot; leftOut: string[] }>
   onSnapshot(listener: (snapshot: Snapshot) => void): void
   check(): Promise<void>
   /** The installed app's own icon, as a data URL. Null when there is none. */
@@ -42,15 +45,19 @@ export type Api = {
   saveItem(input: ItemInput): Promise<ListState | Problem>
   /** Puts it before another item, or last when `before` is null. */
   moveItem(id: string, category: string, before: string | null): Promise<ListState>
+  /** Takes it out of view, or back into it. */
+  hideItem(id: string, hidden: boolean): Promise<ListState>
   deleteItem(id: string): Promise<ListState>
   /** Brings back every built-in item the user deleted. */
   restoreItems(): Promise<ListState>
   /** A null ID adds one. */
   saveCategory(input: { id: string | null; label: string }): Promise<ListState | Problem>
+  /** Puts it before another category, or last when `before` is null. */
+  moveCategory(id: string, before: string | null): Promise<ListState>
   /** Its items go to `moveTo`, null when it has none. */
   deleteCategory(id: string, moveTo: string | null): Promise<ListState>
-  /** Lets the user choose where to save. Null when they cancel. */
-  exportList(): Promise<{ name: string } | Problem | null>
+  /** Lets the user choose where to save, without some items. Null when they cancel. */
+  exportList(leftOut: string[]): Promise<{ name: string } | Problem | null>
   /** Lets the user choose a file, which replaces everything. Null when they cancel. */
   importList(): Promise<SavedState | Problem | null>
 }

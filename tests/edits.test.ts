@@ -3,6 +3,8 @@ import catalog from '../catalog/catalog.json'
 import {
   deleteCategory,
   deleteItem,
+  hideItem,
+  moveCategory,
   moveItem,
   restoreItems,
   saveCategory,
@@ -229,4 +231,35 @@ test('restoring brings back every deleted built-in item, with its changes', () =
   saved = deleteItem(builtIn, saved, 'git')
   expect(items(saved)).toEqual([])
   expect(restoreItems(saved)).toEqual(moved)
+})
+
+test('hiding an app, and showing it again', () => {
+  const hidden = hideItem(builtIn, hideItem(builtIn, start, 'git', true), 'git', true)
+  expect(hidden.list.hidden).toEqual(['git'])
+  expect(items(hidden)).toHaveLength(2)
+  expect(hideItem(builtIn, hidden, 'git', false)).toEqual(start)
+  expect(() => hideItem(builtIn, start, 'nope', true)).toThrow('No such item')
+})
+
+test('adding a hidden app again shows it', () => {
+  const mine = ok(saveItem(builtIn, start, obsidian))
+  const id = find(mine, 'Obsidian')!.id
+  const hidden = hideItem(builtIn, mine, id, true)
+  const back = ok(saveItem(builtIn, hidden, { ...obsidian, description: '', link: '' }))
+  expect(back).toEqual(mine)
+  expect(saveItem(builtIn, back, obsidian)).toMatchObject({ field: 'detect' })
+})
+
+test('a deleted app is not hidden when it is restored', () => {
+  const deleted = deleteItem(builtIn, hideItem(builtIn, start, 'git', true), 'git')
+  expect(restoreItems(deleted)).toEqual(start)
+})
+
+test('putting a category before another one, or last', () => {
+  const order = (saved: Saved) => mergeList(builtIn, saved.list).categories.map((c) => c.id)
+  const first = moveCategory(builtIn, start, 'cli', 'essentials')
+  expect(order(first).slice(0, 2)).toEqual(['cli', 'essentials'])
+  expect(order(moveCategory(builtIn, first, 'cli', null))).toEqual(CATEGORIES.map((c) => c.id))
+  expect(() => moveCategory(builtIn, start, 'nope', null)).toThrow('No such category')
+  expect(() => moveCategory(builtIn, start, 'cli', 'nope')).toThrow('No such category')
 })

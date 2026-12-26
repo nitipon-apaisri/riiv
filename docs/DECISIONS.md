@@ -2,6 +2,21 @@
 
 Newest first. Each entry: the question, the decision and why, and what is not verified.
 
+## 2026-12-27: Hide, sort and export choices
+
+Asked for by the owner. Every choice below was the owner's, from the questions before the [design](https://claude.ai/artifact/6suQMxpE4ZigcScWC5MNNP).
+
+- **Hide** keeps an app on the list but out of view. It is still checked, but not counted. Hidden apps are in a section below the list. Search finds them, and adding one again shows it. A category's form lists its own too, under the name, one by one or all at once, and showing them there needs no Save. Its look is in a [second design](https://claude.ai/artifact/C1ngMavjoRQ1XJ4SbVhEnf).
+- **A category** with only hidden apps leaves the view. An empty one stays, to have somewhere to drop.
+- **Sorting** changes only the view. The choices are Sequence, which is the own order, Name, and Not installed: missing apps first, then failed checks, then installed ones. The choice is saved with the look, so it is exported too.
+- **The sort menu** is the Mac's own, not the one in the design, like the other menus in the app.
+- **Dragging while sorted** changes only the category. The app goes last there in the user's own order.
+- **Categories** can be put in any order, by the heading or with Option and the arrows on the pencil.
+- **Export** asks what to leave out. An added app leaves nothing in the file. A built-in one comes with the app, so its ID is marked as deleted, without the user's name, description or link for it.
+- **What was left out** is remembered in `settings.json` after a successful export, and never written to the exported file.
+
+Known limit: a build from before this change sets the newer `settings.json` aside as damaged, because the list is checked strictly.
+
 ## 2026-12-27: Cleaner rows
 
 Asked for by the owner. The look is in the [design](https://claude.ai/artifact/6suQMxpE4ZigcScWC5MNNP), which replaces the row on the boards.

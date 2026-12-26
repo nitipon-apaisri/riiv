@@ -1,5 +1,6 @@
 import { useEffect, useReducer } from 'react'
 import type { Item } from '@shared/catalog.schema'
+import { useStore } from '../store'
 
 const LOGOS = import.meta.glob<string>('../../../../catalog/icons/*.svg', {
   eager: true,
@@ -53,6 +54,22 @@ export function ItemIcon({ item, appPath }: { item: Item; appPath?: string }) {
       className="grid size-7 place-items-center rounded-[7px] bg-secondary text-[14px] font-semibold text-muted-foreground"
     >
       {item.name[0]!.toUpperCase()}
+    </span>
+  )
+}
+
+/** The same icon in a list in a form, at 18 px unless another zoom is given. */
+export function SmallIcon({
+  item,
+  className = '[zoom:0.5625]'
+}: {
+  item: Item
+  className?: string
+}) {
+  const path = useStore((s) => s.statuses[item.id]?.path)
+  return (
+    <span className={`grid size-8 flex-none place-items-center ${className}`}>
+      <ItemIcon item={item} appPath={path?.endsWith('.app') ? path : undefined} />
     </span>
   )
 }
