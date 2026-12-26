@@ -9,8 +9,10 @@
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 /* Design tokens, from docs/ui-boards/App.dc.html. The only place with hex values. */
+/* `color-scheme` is for what the browser draws, such as the scrollbar. */
 :root {
-  --window: #1c1d20; /* Graphite. Still open, see PLAN.md section 2. */
+  color-scheme: dark;
+  --window: #1c1d20; /* Graphite */
   --text: #f6f3ee;
   --text-muted: #c8cbd1;
   --panel: rgb(255 255 255 / 6.5%);
@@ -23,6 +25,7 @@
 }
 
 [data-theme='light'] {
+  color-scheme: light;
   --window: #fef3e2;
   --text: #2a1a0e;
   --text-muted: #634833;
@@ -51,4 +54,41 @@
   --color-ring: var(--mark);
   --font-sans: 'Inter', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+@layer base {
+  body {
+    background: var(--window);
+    color: var(--text);
+    font: 13px/18px var(--font-sans);
+    cursor: default;
+    user-select: none;
+  }
+  /* Chromium picks the thumb from the panel's own color, near-white even in dark, so it vanished. */
+  * {
+    scrollbar-color: color-mix(in srgb, var(--text-muted) 55%, transparent) transparent;
+  }
+  :focus-visible {
+    outline: 2px solid var(--mark);
+    outline-offset: 2px;
+  }
+  progress {
+    appearance: none;
+  }
+  progress::-webkit-progress-bar {
+    border-radius: 2px;
+    background: var(--control);
+  }
+  progress::-webkit-progress-value {
+    border-radius: 2px;
+    background: var(--mark);
+  }
+}
+
+/* The header moves the window, like a title bar. */
+@utility drag {
+  -webkit-app-region: drag;
+}
+@utility no-drag {
+  -webkit-app-region: no-drag;
 }

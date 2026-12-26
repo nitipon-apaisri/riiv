@@ -15,8 +15,7 @@ Mac desktop app (Electron + React + TypeScript) that lists apps and developer to
 - One milestone at a time. Finish when every "Done when" box is checked with evidence, tick them in `PLAN.md`, then stop.
 - When something is ambiguous, take the default in `PLAN.md` and log the call in `docs/DECISIONS.md`.
 - Say plainly what was not checked, such as anything that needs a display, a clean Mac or an App Store app.
-- `pnpm dev`, `pnpm build` and `pnpm package` need `src/main/index.ts`, `src/preload/index.ts` and `src/renderer/index.html`, which arrive in M2.
-- Before reporting work done: `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, and `pnpm build` from M2 on.
+- Before reporting work done: `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test` and `pnpm e2e`, which also builds. Run `pnpm lint` before or after a build, not during one: electron-vite's temporary config file trips it.
 
 ## Code
 
@@ -25,7 +24,7 @@ Mac desktop app (Electron + React + TypeScript) that lists apps and developer to
 - `electron` is imported only in files that need it. `src/main/detect/`, the link check and `src/shared/` stay free of it, so Vitest and scripts can run them.
 - Main, preload and shared use relative imports. The renderer may use `@/` and `@shared/`.
 - Keep `"type": "module"` out of `package.json`: a sandboxed preload must be CommonJS.
-- Playwright files go in `e2e/`. Vitest reads only `tests/`.
+- Playwright files go in `e2e/`. Vitest reads only `tests/`. Launch with `colorScheme: null`, or Playwright pins the light theme.
 
 ## Guardrails
 

@@ -158,7 +158,7 @@ Follow the design file. One window, 1280 × 840 by default.
 
 - **Header:** search in the middle, tabs on the right (All, Missing, Installed, each with a count). No app title.
 - **Left rail:** My list, Terminal, Check again, then theme switch and Settings at the bottom
-- **Main panel:** items grouped by category in two columns, each group with a progress bar
+- **Main panel:** items grouped by category in two columns, each group with a progress bar. Order: Essentials, Development, AI, Browsers, Chat and mail, Productivity, Command line
 - **Bottom panel:** Terminal
 
 **Item row:** icon, name, description, status, and the link icon at the far right.
@@ -307,7 +307,7 @@ Homebrew (https://brew.sh), Command Line Tools (https://developer.apple.com/xcod
 | `redis`       | Redis         | `redis-server`       | `redis`                 | https://redis.io/                                                                       |
 | `mongodb`     | MongoDB 7     | `mongod`             | `mongodb-community@7.0` | https://www.mongodb.com/try/download/community                                          |
 
-**Icons:** for an installed app, use its real icon from `app.getFileIcon`. For a missing one, use the bundled svgl file. When svgl has none, show a plain tile with the first letter. Check each company's logo rules before a public release.
+**Icons:** for an installed app, use its real icon. For a missing one, use the bundled svgl file. When svgl has none, show a plain tile with the first letter. Check each company's logo rules before a public release.
 
 Confirm each bundle ID against the real app before adding it. Don't guess them.
 
@@ -322,7 +322,7 @@ Finish and check each one before starting the next.
 
 **M2: The list.** Window, header, rail, groups, search, tabs, both themes, Check again.
 
-- [ ] Done when the window appears within 1 second and all statuses resolve within 5 seconds
+- [x] Done when the window appears within 1 second and all statuses resolve within 5 seconds
 
 **M3: Links.** Open, add, edit, clear and save.
 

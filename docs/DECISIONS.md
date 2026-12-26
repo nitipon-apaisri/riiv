@@ -2,6 +2,20 @@
 
 Newest first. Each entry: the question, the decision and why, and what is not verified.
 
+## 2026-12-26: M2, the window and the list
+
+- **Group order:** Command line is last, not fourth as in the design document. It has 30 of the 77 items and a group stays in one column, so this evens out the columns. Chosen by the owner.
+- **App icons:** `nativeImage.createThumbnailFromPath`, not `app.getFileIcon` as the plan said. On macOS 27 with Electron 45, `getFileIcon` gave every app the same blank icon, and its `large` size crashed.
+- **Logos:** 40 items have one from [svgl](https://svgl.app/). The other 37 show their first letter until installed, and tools without a logo always do. Accepted by the owner for now. The logos belong to their companies: check their rules before the first public release.
+- **Version:** shown after the name, which the boards don't have.
+- **Failed check:** the reason takes the place of the description, so it can be read without a tooltip.
+- **My list:** also clears the search and goes back to All, because it is the only view so far. Look at it again in M5.
+- **Theme:** lasts until the app quits. Saving it comes with M3.
+
+Measured in the packaged app on this Mac: first paint after about 0.5 s and all statuses after about 1.3 s. The very first launch of a new build took about 3 to 4 s, over the 1 s limit, probably macOS checking the new app.
+
+Not verified: the window buttons' position, the Dock icon and VoiceOver, which need a person at the screen.
+
 ## 2026-12-26: The real list and M1
 
 From the approved design, `docs/superpowers/specs/2026-12-26-mac-in-time-design.md`, which has the reasons.
@@ -22,7 +36,7 @@ Not verified: that Apple's install popup stays away on a Mac without the Command
 
 Which app icon to use: **two overlapping circles, amber `#F4AE52` and orange `#D4621A`, on a cream `#FEF3E2` tile**. Chosen over three other directions in the [logo file](https://claude.ai/artifact/26TWcjm8LHpRthPN5YvLFX). The packaged app uses `build/icon.icns`, set in `electron-builder.yml`. `docs/app-icon/` holds the SVG source and the PNG sizes, so change those first and then replace the copy in `build/`.
 
-Not verified: the icon in Finder and the Dock. `pnpm package` can't run until M2 adds the main process, so check it then.
+Checked in M2: macOS shows it for the packaged app.
 
 ## 2026-12-26: Dark theme
 
@@ -41,7 +55,3 @@ Set up from `PLAN.md`, following GitDeck (`../git-deck`) where the plan is silen
 - **`Item` type:** inferred from the Zod schema in `src/shared/catalog.schema.ts`, so the type and the check can't drift apart. `Status` and `Saved` come with the milestones that use them.
 - **Command Line Tools paths:** the catalog lists both folders `xcode-select -p` normally prints, the standalone tools and full Xcode. `PLAN.md` section 6 step 2 is still the real check.
 - **Links to check by hand:** https://brew.sh and https://developer.apple.com/xcode/resources/ both answered 200 on 2026-12-26.
-
-### Still open
-
-- **Icons.** `catalog/icons/` doesn't exist yet and no item sets `icon`. Needed in M2.
