@@ -9,8 +9,11 @@ export const itemSchema = z.strictObject({
   category: z.enum(['essentials', 'development', 'ai', 'cli', 'browsers', 'chat', 'productivity']),
   /** Official site, "" if unknown. */
   url: z.union([z.literal(''), z.url({ protocol: /^https?$/ })]),
-  /** File name in catalog/icons. */
-  icon: z.string().optional(),
+  /** Logo in catalog/icons. A `name-dark.svg` beside `name.svg` is used in the dark theme. */
+  icon: z
+    .string()
+    .regex(/^[a-z0-9-]+\.svg$/)
+    .optional(),
   detect: z
     .strictObject({
       brew: z

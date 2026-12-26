@@ -5,6 +5,7 @@
     "description": "Package manager for the Mac",
     "category": "essentials",
     "url": "https://brew.sh",
+    "icon": "homebrew.svg",
     "detect": {
       "paths": ["/opt/homebrew/bin/brew", "/usr/local/bin/brew"]
     }
@@ -15,6 +16,7 @@
     "description": "Compilers and headers from Apple",
     "category": "essentials",
     "url": "https://developer.apple.com/xcode/resources/",
+    "icon": "apple.svg",
     "detect": {
       "paths": ["/Library/Developer/CommandLineTools", "/Applications/Xcode.app/Contents/Developer"]
     }
@@ -25,6 +27,7 @@
     "description": "Version control",
     "category": "essentials",
     "url": "https://git-scm.com",
+    "icon": "git.svg",
     "detect": {
       "brew": {
         "type": "formula",
@@ -39,6 +42,7 @@
     "description": "Code editor",
     "category": "development",
     "url": "https://code.visualstudio.com/",
+    "icon": "vscode.svg",
     "detect": {
       "brew": {
         "type": "cask",
@@ -53,6 +57,7 @@
     "description": "Code editor with AI",
     "category": "development",
     "url": "https://cursor.com",
+    "icon": "cursor.svg",
     "detect": {
       "bundleIds": ["com.todesktop.230313mzl4w4u92"]
     }
@@ -77,6 +82,7 @@
     "description": "Installs and updates JetBrains apps",
     "category": "development",
     "url": "https://www.jetbrains.com/toolbox-app/",
+    "icon": "jetbrains.svg",
     "detect": {
       "brew": {
         "type": "cask",
@@ -91,6 +97,7 @@
     "description": "Run containers locally",
     "category": "development",
     "url": "https://www.docker.com/products/docker-desktop",
+    "icon": "docker.svg",
     "detect": {
       "brew": {
         "type": "cask",
@@ -105,6 +112,7 @@
     "description": "Terminal",
     "category": "development",
     "url": "https://www.warp.dev/terminal",
+    "icon": "warp.svg",
     "detect": {
       "brew": {
         "type": "cask",
@@ -133,6 +141,7 @@
     "description": "API client",
     "category": "development",
     "url": "https://www.postman.com/",
+    "icon": "postman.svg",
     "detect": {
       "brew": {
         "type": "cask",
@@ -147,6 +156,7 @@
     "description": "Browse Redis data",
     "category": "development",
     "url": "https://redis.io/insight/",
+    "icon": "redis.svg",
     "detect": {
       "brew": {
         "type": "cask",
@@ -161,6 +171,7 @@
     "description": "Browse MongoDB data",
     "category": "development",
     "url": "https://www.mongodb.com/products/compass",
+    "icon": "mongodb.svg",
     "detect": {
       "brew": {
         "type": "cask",
@@ -247,6 +258,7 @@
     "description": "Window for Homebrew packages",
     "category": "development",
     "url": "https://github.com/Homebrew/BrewUI",
+    "icon": "homebrew.svg",
     "detect": {
       "brew": {
         "type": "cask",
@@ -261,6 +273,7 @@
     "description": "AI assistant",
     "category": "ai",
     "url": "https://claude.com/download",
+    "icon": "claude.svg",
     "detect": {
       "brew": {
         "type": "cask",
@@ -275,6 +288,7 @@
     "description": "AI assistant from Google",
     "category": "ai",
     "url": "https://gemini.google/",
+    "icon": "gemini.svg",
     "detect": {
       "brew": {
         "type": "cask",
@@ -351,6 +365,7 @@
     "description": "JavaScript runtime",
     "category": "cli",
     "url": "https://nodejs.org/",
+    "icon": "node.svg",
     "detect": {
       "brew": {
         "type": "formula",
@@ -365,6 +380,7 @@
     "description": "JavaScript package manager",
     "category": "cli",
     "url": "https://pnpm.io/",
+    "icon": "pnpm.svg",
     "detect": {
       "brew": {
         "type": "formula",
@@ -379,6 +395,7 @@
     "description": "JavaScript runtime and package manager",
     "category": "cli",
     "url": "https://bun.com/",
+    "icon": "bun.svg",
     "detect": {
       "brew": {
         "type": "formula",
@@ -393,6 +410,7 @@
     "description": "Python package manager",
     "category": "cli",
     "url": "https://docs.astral.sh/uv/",
+    "icon": "uv.svg",
     "detect": {
       "brew": {
         "type": "formula",
@@ -407,6 +425,7 @@
     "description": "Go language",
     "category": "cli",
     "url": "https://go.dev/",
+    "icon": "go.svg",
     "detect": {
       "brew": {
         "type": "formula",
@@ -421,6 +440,7 @@
     "description": "Coding agent in the terminal",
     "category": "cli",
     "url": "https://claude.com/product/claude-code",
+    "icon": "claude-code.svg",
     "detect": {
       "brew": {
         "type": "cask",
@@ -435,6 +455,7 @@
     "description": "Coding agent in the terminal",
     "category": "cli",
     "url": "https://opencode.ai",
+    "icon": "opencode.svg",
     "detect": {
       "brew": {
         "type": "formula",
@@ -449,6 +470,7 @@
     "description": "Pull requests and issues from the shell",
     "category": "cli",
     "url": "https://cli.github.com/",
+    "icon": "github.svg",
     "detect": {
       "brew": {
         "type": "formula",
@@ -463,6 +485,7 @@
     "description": "Text editor in the terminal",
     "category": "cli",
     "url": "https://neovim.io/",
+    "icon": "neovim.svg",
     "detect": {
       "brew": {
         "type": "formula",
@@ -561,6 +584,7 @@
     "description": "Control AWS from the shell",
     "category": "cli",
     "url": "https://aws.amazon.com/cli/",
+    "icon": "aws.svg",
     "detect": {
       "brew": {
         "type": "formula",
@@ -575,6 +599,7 @@
     "description": "Infrastructure as code",
     "category": "cli",
     "url": "https://www.terraform.io",
+    "icon": "terraform.svg",
     "detect": {
       "brew": {
         "type": "formula",
@@ -589,6 +614,7 @@
     "description": "Run Supabase locally",
     "category": "cli",
     "url": "https://supabase.com",
+    "icon": "supabase.svg",
     "detect": {
       "brew": {
         "type": "formula",
@@ -603,6 +629,7 @@
     "description": "Deploy to Railway",
     "category": "cli",
     "url": "https://railway.com/",
+    "icon": "railway.svg",
     "detect": {
       "brew": {
         "type": "formula",
@@ -617,6 +644,7 @@
     "description": "Test Stripe payments and webhooks",
     "category": "cli",
     "url": "https://docs.stripe.com/stripe-cli",
+    "icon": "stripe.svg",
     "detect": {
       "brew": {
         "type": "formula",
@@ -645,6 +673,7 @@
     "description": "Cloudflare Tunnel client",
     "category": "cli",
     "url": "https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/",
+    "icon": "cloudflare.svg",
     "detect": {
       "brew": {
         "type": "formula",
@@ -659,6 +688,7 @@
     "description": "Public address for a local server",
     "category": "cli",
     "url": "https://ngrok.com/",
+    "icon": "ngrok.svg",
     "detect": {
       "brew": {
         "type": "cask",
@@ -715,6 +745,7 @@
     "description": "SQL database",
     "category": "cli",
     "url": "https://www.postgresql.org/",
+    "icon": "postgresql.svg",
     "detect": {
       "brew": {
         "type": "formula",
@@ -729,6 +760,7 @@
     "description": "In-memory database",
     "category": "cli",
     "url": "https://redis.io/",
+    "icon": "redis.svg",
     "detect": {
       "brew": {
         "type": "formula",
@@ -743,6 +775,7 @@
     "description": "Document database",
     "category": "cli",
     "url": "https://www.mongodb.com/try/download/community",
+    "icon": "mongodb.svg",
     "detect": {
       "brew": {
         "type": "formula",
@@ -757,6 +790,7 @@
     "description": "Web browser with ad blocking",
     "category": "browsers",
     "url": "https://brave.com/",
+    "icon": "brave.svg",
     "detect": {
       "brew": {
         "type": "cask",
@@ -771,6 +805,7 @@
     "description": "Web browser",
     "category": "browsers",
     "url": "https://www.google.com/chrome/",
+    "icon": "chrome.svg",
     "detect": {
       "brew": {
         "type": "cask",
@@ -795,6 +830,7 @@
     "description": "Chat and meetings",
     "category": "chat",
     "url": "https://www.microsoft.com/en/microsoft-teams/group-chat-software/",
+    "icon": "teams.svg",
     "detect": {
       "brew": {
         "type": "cask",
@@ -823,6 +859,7 @@
     "description": "Voice and text chat",
     "category": "chat",
     "url": "https://discord.com/",
+    "icon": "discord.svg",
     "detect": {
       "brew": {
         "type": "cask",
@@ -847,6 +884,7 @@
     "description": "Launcher and shortcuts",
     "category": "productivity",
     "url": "https://raycast.com/",
+    "icon": "raycast.svg",
     "detect": {
       "brew": {
         "type": "cask",
@@ -875,6 +913,7 @@
     "description": "Interface design",
     "category": "productivity",
     "url": "https://www.figma.com/",
+    "icon": "figma.svg",
     "detect": {
       "brew": {
         "type": "cask",
@@ -1021,6 +1060,7 @@
     "description": "Games",
     "category": "productivity",
     "url": "https://store.steampowered.com/about/",
+    "icon": "steam.svg",
     "detect": {
       "brew": {
         "type": "cask",

@@ -7,7 +7,7 @@ model: opus
 
 You verify a finished milestone. You do not fix anything and you do not edit files.
 
-1. Run `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, `gitleaks detect --no-banner --redact`, and `pnpm build` from M2 on.
+1. Run `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, `gitleaks detect --no-banner --redact`, then `pnpm e2e`, which also builds.
 2. Check every "Done when" line of the milestone as literally as you can. One that needs a display, a clean Mac, an App Store app or a password is "not verified": say what it needs.
 3. Check the code against every line of "Code" and "Guardrails" in `AGENTS.md`.
 

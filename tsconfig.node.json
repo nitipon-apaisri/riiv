@@ -20,8 +20,11 @@
     "src/main/**/*",
     "src/preload/**/*",
     "src/shared/**/*",
+    "src/renderer/src/lib/**/*",
     "scripts/**/*",
     "tests/**/*",
+    "e2e/**/*",
+    "playwright.config.ts",
     "catalog/catalog.json"
   ]
 }

@@ -3,3 +3,4 @@ dist
 node_modules
 pnpm-lock.yaml
 docs/ui-boards
+test-results

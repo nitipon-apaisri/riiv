@@ -4,7 +4,7 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import globals from 'globals'
 
 export default tseslint.config(
-  { ignores: ['out', 'dist', 'node_modules', 'docs'] },
+  { ignores: ['out', 'dist', 'node_modules', 'docs', 'test-results'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
@@ -14,7 +14,7 @@ export default tseslint.config(
     rules: { ...reactHooks.configs.recommended.rules }
   },
   {
-    files: ['src/main/**', 'src/preload/**', 'tests/**', '*.config.*'],
+    files: ['src/main/**', 'src/preload/**', 'tests/**', 'e2e/**', 'scripts/**', '*.config.*'],
     languageOptions: { globals: globals.node }
   }
 )

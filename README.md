@@ -2,7 +2,7 @@
 
 A Mac desktop app for setting up a machine after a factory reset. It lists the apps and developer tools I want, checks which ones are already installed (however they were installed), and links to each one's official site. You install things yourself, from the site or in the built-in terminal.
 
-**Status:** detection works from the command line (`pnpm detect`). There is no app to open yet. Milestones are in [PLAN.md](PLAN.md#10-milestones).
+**Status:** the app shows the list and what is installed. Links, the terminal and settings come next. Milestones are in [PLAN.md](PLAN.md#10-milestones).
 
 ## After a reset
 
@@ -22,14 +22,16 @@ Needs macOS 15 or later, Node 22.12 or later, pnpm, and gitleaks (`brew install 
 ```sh
 pnpm install
 pnpm test
+pnpm dev      # opens the app
+pnpm e2e      # builds it and tests it in a real window
 pnpm detect   # prints what is installed on this Mac
 ```
 
-`pnpm dev` starts working in M2, when the window exists.
+`pnpm package` makes the DMG in `dist/`.
 
 ## Add an item to the list
 
-Edit `catalog/catalog.json`, then run `pnpm test`. It checks the file against `src/shared/catalog.schema.ts`. Read a bundle ID from the real app:
+Edit `catalog/catalog.json`, then run `pnpm test`. It checks the file against `src/shared/catalog.schema.ts`. A logo is optional: put `name.svg` in `catalog/icons/`, and `name-dark.svg` beside it if the dark theme needs its own. Read a bundle ID from the real app:
 
 ```sh
 plutil -extract CFBundleIdentifier raw -o - "/Applications/Slack.app/Contents/Info.plist"
