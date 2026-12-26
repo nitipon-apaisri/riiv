@@ -23,6 +23,9 @@ const saved: Saved = {
     categories: [{ id: 'x', label: 'X' }]
   },
   theme: 'dark',
+  light: 'white',
+  dark: 'pine',
+  icon: 'eclipse',
   opacity: 74,
   blur: 20,
   zoom: 125
@@ -36,6 +39,12 @@ test('what is exported can be imported', () => {
 
 test('a file from before there was a blur setting gets the default', () => {
   expect(readImport([git], file({ blur: undefined }))).toEqual({ ...saved, blur: 49 })
+})
+
+test('a file from before there were backgrounds and icons gets the defaults', () => {
+  const old = file({ light: undefined, dark: undefined, icon: undefined })
+  const defaults = { light: 'cream', dark: 'graphite', icon: 'cream' }
+  expect(readImport([git], old)).toEqual({ ...saved, ...defaults })
 })
 
 test('settings this version does not know are left out', () => {

@@ -1,5 +1,15 @@
 import { type ComponentProps, type CSSProperties, type ReactNode } from 'react'
-import { DEFAULT_BLUR, MAX_BLUR, MIN_OPACITY, ZOOMS, type Look } from '@shared/look'
+import {
+  DARK_TONES,
+  DEFAULT_BLUR,
+  iconFile,
+  ICONS,
+  LIGHT_TONES,
+  MAX_BLUR,
+  MIN_OPACITY,
+  ZOOMS,
+  type Look
+} from '@shared/look'
 import { changeLook, useStore } from '../store'
 import { Select } from './Dialog'
 
@@ -8,6 +18,80 @@ const THEMES = [
   ['light', 'Light'],
   ['dark', 'Dark']
 ] as const
+
+const PICTURES = import.meta.glob<string>(
+  [
+    '../../../../docs/app-icon/icon.png',
+    '../../../../docs/app-icon/variants/*.png',
+    '!../../../../docs/app-icon/variants/preview.png'
+  ],
+  { eager: true, query: '?url', import: 'default' }
+)
+
+/** 'three-circles' reads as "Three circles". */
+const nameOf = (id: string): string => id[0]!.toUpperCase() + id.slice(1).replace('-', ' ')
+
+type ChoicesProps<T extends string> = {
+  label: string
+  ids: readonly T[]
+  value: T
+  onChange: (id: T) => void
+  sample: (id: T) => ReactNode
+}
+function Choices<T extends string>({ label, ids, value, onChange, sample }: ChoicesProps<T>) {
+  return (
+    <div
+      role="radiogroup"
+      aria-label={label}
+      className="grid w-105 max-w-[65%] flex-none grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] gap-1"
+    >
+      {ids.map((id) => (
+        <label
+          key={id}
+          className="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-accent has-checked:bg-secondary has-[[data-tone]]:flex-wrap has-[[data-tone]]:py-2"
+        >
+          <input
+            type="radio"
+            name={label}
+            checked={id === value}
+            onChange={() => onChange(id)}
+            className="accent-primary"
+          />
+          {sample(id)}
+          {nameOf(id)}
+        </label>
+      ))}
+    </div>
+  )
+}
+/** The list in small. It has its own theme and background, so it is drawn in those colors. */
+function Preview({ theme, tone }: { theme: 'light' | 'dark'; tone: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      data-theme={theme}
+      data-tone={tone}
+      className="order-first flex h-17 w-full gap-1.5 rounded-md border border-border bg-background p-1.5"
+    >
+      <span className="flex flex-col gap-1 pt-1">
+        <span className="size-1.5 rounded-full bg-foreground" />
+        <span className="size-1.5 rounded-full bg-muted-foreground" />
+      </span>
+      <span className="flex flex-1 flex-col justify-between rounded-sm bg-card p-1.5">
+        <span className="flex items-center gap-1.5">
+          <span className="h-1 w-1/3 rounded-full bg-foreground" />
+          <span className="h-0.5 flex-1 rounded-full bg-ring" />
+        </span>
+        {['w-1/2', 'w-2/3', 'w-2/5'].map((width) => (
+          <span key={width} className="flex items-center justify-between">
+            <span className={`h-1 rounded-full bg-muted-foreground ${width}`} />
+            <span className="size-1.5 rounded-full bg-ring" />
+          </span>
+        ))}
+      </span>
+    </span>
+  )
+}
 
 function Row({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   return (
@@ -54,7 +138,7 @@ function ActionButton(props: ComponentProps<'button'>) {
 }
 
 export function Settings() {
-  const { theme, opacity, blur, zoom } = useStore((s) => s.look)
+  const { theme, light, dark, icon, opacity, blur, zoom } = useStore((s) => s.look)
   const deleted = useStore((s) => s.deleted)
   const notice = useStore((s) => s.notice)
 
@@ -97,6 +181,39 @@ export function Settings() {
             </button>
           ))}
         </div>
+      </Row>
+      <Row title="Light background">
+        <Choices
+          label="Light background"
+          ids={LIGHT_TONES}
+          value={light}
+          onChange={(id) => changeLook({ light: id })}
+          sample={(id) => <Preview theme="light" tone={id} />}
+        />
+      </Row>
+      <Row title="Dark background">
+        <Choices
+          label="Dark background"
+          ids={DARK_TONES}
+          value={dark}
+          onChange={(id) => changeLook({ dark: id })}
+          sample={(id) => <Preview theme="dark" tone={id} />}
+        />
+      </Row>
+      <Row title="App icon" hint="In the Dock while the app is open. Finder keeps the original.">
+        <Choices
+          label="App icon"
+          ids={ICONS}
+          value={icon}
+          onChange={(id) => changeLook({ icon: id })}
+          sample={(id) => (
+            <img
+              src={PICTURES[`../../../../docs/app-icon/${iconFile(id)}`]}
+              alt=""
+              className="size-9 flex-none"
+            />
+          )}
+        />
       </Row>
       <Row title={`Window opacity: ${opacity}`} hint="Fades the background, not the text">
         <Slider

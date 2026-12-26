@@ -1,7 +1,7 @@
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
-import type { BrowserWindow } from 'electron'
-import type { Look } from '../shared/look'
+import { app, type BrowserWindow } from 'electron'
+import { iconFile, type AppIcon, type Look } from '../shared/look'
 
 /** Keeps the red, yellow and green buttons in the middle of the header, which zoom resizes. */
 export const buttonPosition = (zoom: number): { x: number; y: number } => ({
@@ -12,6 +12,23 @@ export const buttonPosition = (zoom: number): { x: number; y: number } => ({
 export function setZoom(win: BrowserWindow, zoom: number): void {
   win.webContents.setZoomFactor(zoom / 100)
   win.setWindowButtonPosition(buttonPosition(zoom))
+}
+
+const ICONS = import.meta.glob<string>(
+  [
+    '../../docs/app-icon/icon.png',
+    '../../docs/app-icon/variants/*.png',
+    '!../../docs/app-icon/variants/preview.png'
+  ],
+  { eager: true, query: '?asset', import: 'default' }
+)
+/** Only while the app runs: macOS shows the app file's own icon everywhere else. */
+export function setDockIcon(icon: AppIcon): void {
+  try {
+    app.dock?.setIcon(ICONS[`../../docs/app-icon/${iconFile(icon)}`]!)
+  } catch (error) {
+    console.error('No Dock icon', error)
+  }
 }
 
 type Native = { setBlur(handle: Buffer, radius: number): boolean }

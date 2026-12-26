@@ -38,6 +38,12 @@ async function launch(count = catalog.length) {
     Object.assign(globalThis, { opened })
     shell.openExternal = async (url) => void opened.push(url)
   })
+  // The same for the Dock icon.
+  await app.evaluate(({ app }) => {
+    const icons: unknown[] = []
+    Object.assign(globalThis, { icons })
+    app.dock!.setIcon = (icon) => void icons.push(icon)
+  })
   const page = await app.firstWindow()
   page.on('console', (m) => ['error', 'warning'].includes(m.type()) && problems.push(m.text()))
   await expect(page.getByRole('listitem')).toHaveCount(count)
@@ -48,6 +54,7 @@ const checked = (page: Page) =>
   expect(page.getByRole('status')).toHaveText(/installed/, { timeout: 15_000 })
 const opened = () =>
   app.evaluate(() => (globalThis as unknown as { opened: string[] }).opened.splice(0))
+const icons = () => app.evaluate(() => (globalThis as unknown as { icons: string[] }).icons)
 
 test('the list fills in, and search and tabs narrow it', async () => {
   const page = await launch()
@@ -415,6 +422,51 @@ test('opacity and zoom are remembered, and can be reset', async () => {
   await expect(page.getByRole('listitem')).toHaveCount(1)
 })
 
+test('the background of each theme and the app icon are remembered, by keyboard', async () => {
+  let page = await launch()
+  const radio = (group: string, name: string) =>
+    page.getByRole('radiogroup', { name: group }).getByRole('radio', { name, exact: true })
+  const theme = (name: string) =>
+    page.getByRole('group', { name: 'Theme' }).getByRole('button', { name }).press('Enter')
+  const background = () =>
+    page
+      .locator('body')
+      .evaluate((body) => body.ownerDocument.defaultView!.getComputedStyle(body).backgroundColor)
+
+  await page.getByRole('button', { name: 'Settings' }).press('Enter')
+  await theme('Dark')
+  await expect(page.locator('html')).toHaveAttribute('data-tone', 'graphite')
+  const graphite = await background()
+  // Every preview keeps its own colors, whichever theme is on.
+  const previews = () =>
+    page
+      .locator('main [data-tone], main [data-tone] *')
+      .evaluateAll((parts) =>
+        parts.map((part) => part.ownerDocument.defaultView!.getComputedStyle(part).backgroundColor)
+      )
+  const inDark = await previews()
+  await radio('Dark background', 'Graphite').press('ArrowRight')
+  await expect(radio('Dark background', 'Charcoal')).toBeChecked()
+  await expect.poll(background).not.toBe(graphite)
+  await radio('Light background', 'Cream').press('ArrowRight')
+  await expect(page.locator('html')).toHaveAttribute('data-tone', 'charcoal')
+  await theme('Light')
+  await expect(page.locator('html')).toHaveAttribute('data-tone', 'white')
+  expect(await previews()).toEqual(inDark)
+
+  await radio('App icon', 'Cream').press('ArrowLeft')
+  await expect(radio('App icon', 'Two squares')).toBeChecked()
+  await expect.poll(icons).toEqual([expect.stringMatching(/two-squares.*\.png$/)])
+  await app.close()
+
+  page = await launch()
+  await expect(page.locator('html')).toHaveAttribute('data-tone', 'white')
+  await page.getByRole('button', { name: 'Settings' }).press('Enter')
+  await expect(radio('Light background', 'White')).toBeChecked()
+  await expect(radio('Dark background', 'Charcoal')).toBeChecked()
+  await expect(radio('App icon', 'Two squares')).toBeChecked()
+})
+
 test('an exported list comes back on a Mac without any settings', async () => {
   const file = join(dir, 'My list.json')
   let page = await launch()
@@ -428,6 +480,7 @@ test('an exported list comes back on a Mac without any settings', async () => {
   await button('Delete').press('Enter')
   await button('Settings').press('Enter')
   await page.getByRole('combobox', { name: 'Zoom' }).selectOption('110%')
+  await page.getByRole('radio', { name: 'Amber' }).check()
   await choosePath(file)
   await button('Export…').press('Enter')
   await expect(page.getByText('Saved as My list.json')).toBeVisible()
@@ -456,6 +509,8 @@ test('an exported list comes back on a Mac without any settings', async () => {
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect.poll(() => windowLook(page)).toEqual({ zoom: 110, opacity: 100 })
   await expect(page.getByText('Imported your list')).toBeVisible()
+  await expect(page.getByRole('radio', { name: 'Amber' })).toBeChecked()
+  expect(await icons()).toEqual([expect.stringMatching(/amber.*\.png$/)])
   await expect(page.getByText('Brings back 1 built-in item')).toBeVisible()
   await button('My list').press('Enter')
   await expect(button('Edit Homebrew')).toHaveCount(0)

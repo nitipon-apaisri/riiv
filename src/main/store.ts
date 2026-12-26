@@ -11,11 +11,14 @@ import { z } from 'zod'
 import { editsSchema } from '../shared/list'
 import { DEFAULT_BLUR, lookSchema } from '../shared/look'
 
-const { theme, opacity, blur, zoom } = lookSchema.shape
+const { theme, light, dark, icon, opacity, blur, zoom } = lookSchema.shape
 export const savedShape = {
   links: z.record(z.string(), z.string()).default({}),
   list: editsSchema.prefault({}),
   theme: theme.catch('system'),
+  light: light.catch('cream'),
+  dark: dark.catch('graphite'),
+  icon: icon.catch('cream'),
   opacity: opacity.catch(100),
   blur: blur.catch(DEFAULT_BLUR),
   zoom: zoom.catch(100)

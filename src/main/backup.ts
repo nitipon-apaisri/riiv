@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import type { Problem } from '../shared/api'
 import type { Item } from '../shared/catalog.schema'
+import { lookOf } from '../shared/look'
 import { webAddress } from './links'
 import { savedShape, type Saved } from './store'
 
@@ -26,8 +27,9 @@ const fileSchema = z.object({
   )
 })
 
-export function exportText({ links, list, theme, opacity, blur, zoom }: Saved): string {
-  return JSON.stringify({ ...MARK, links, list, theme, opacity, blur, zoom }, null, 2)
+export function exportText(saved: Saved): string {
+  const { links, list } = saved
+  return JSON.stringify({ ...MARK, links, list, ...lookOf(saved) }, null, 2)
 }
 
 /** Reads an exported file. It can come from anywhere, so nothing in it is trusted. */
@@ -45,6 +47,5 @@ export function readImport(builtIn: Item[], text: string): Saved | Problem {
   if (!data) return { error: DAMAGED }
   const ids = [...builtIn, ...data.list.added].map((item) => item.id)
   if (new Set(ids).size !== ids.length) return { error: DAMAGED }
-  const { links, list, theme, opacity, blur, zoom } = data
-  return { links, list, theme, opacity, blur, zoom }
+  return { links: data.links, list: data.list, ...lookOf(data) }
 }
