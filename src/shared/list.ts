@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { itemSchema, type Item } from './catalog.schema'
 
-const categorySchema = z.strictObject({ id: z.string().min(1), label: z.string().min(1) })
+const categorySchema = z.strictObject({ id: z.string().min(1), label: z.string().min(1).max(100) })
 export type Category = z.infer<typeof categorySchema>
 
 /** The built-in ones, in screen order. Command line is last because it is the longest. */
@@ -17,7 +17,8 @@ export const CATEGORIES: Category[] = [
 
 /** What the user changed. Only the differences, so updates to the built-in list still arrive. */
 export const editsSchema = z.strictObject({
-  added: z.array(itemSchema).default([]),
+  /** Their links are in `links`, like every link the user typed. */
+  added: z.array(itemSchema.extend({ url: z.literal('') })).default([]),
   changed: z
     .record(
       z.string(),
@@ -27,7 +28,11 @@ export const editsSchema = z.strictObject({
   /** Built-in items only. */
   deleted: z.array(z.string()).default([]),
   /** Missing until the user changes one. */
-  categories: z.array(categorySchema).optional()
+  categories: z
+    .array(categorySchema)
+    .min(1)
+    .refine((all) => new Set(all.map((category) => category.id)).size === all.length)
+    .optional()
 })
 export type Edits = z.infer<typeof editsSchema>
 export const NO_EDITS: Edits = { added: [], changed: {}, deleted: [] }

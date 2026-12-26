@@ -8,6 +8,8 @@ files:
 # node-pty loads a native addon and spawn-helper: both must live outside app.asar.
 asarUnpack:
   - node_modules/node-pty/**
+  # The window blur add-on, for the same reason.
+  - out/native/**
 # node-pty ships Node-API prebuilds for macOS, so there is nothing to rebuild for Electron.
 npmRebuild: false
 mac:

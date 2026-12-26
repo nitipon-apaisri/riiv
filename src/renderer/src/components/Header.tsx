@@ -9,12 +9,12 @@ const TABS: [Tab, string][] = [
 ]
 
 export function Header() {
-  const { items, statuses, tab, query } = useStore()
+  const { items, statuses, tab, query, view } = useStore()
   const counts = countTabs(items, statuses)
   return (
     <header className="drag flex h-13 flex-none items-center gap-4 pr-3 pl-20">
-      {/* Balances the tabs and the window buttons, so the search sits in the middle. */}
-      <div className="-ml-16 flex-1" />
+      {/* Balances the tabs, so the search sits in the middle. Never narrower than the window buttons. */}
+      <div className="-ml-16 min-w-16 flex-1" />
       <label className="no-drag flex h-8.5 w-95 min-w-40 items-center gap-2.25 rounded-[10px] bg-card px-3 text-muted-foreground">
         <Icon name="search" className="size-3.5" />
         <input
@@ -22,7 +22,7 @@ export function Header() {
           aria-label="Search my list"
           placeholder="Search apps and tools"
           value={query}
-          onChange={(event) => useStore.setState({ query: event.target.value })}
+          onChange={(event) => useStore.setState({ query: event.target.value, view: 'list' })}
           className="min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-muted-foreground"
         />
       </label>
@@ -36,8 +36,8 @@ export function Header() {
             <button
               key={id}
               type="button"
-              aria-pressed={tab === id}
-              onClick={() => useStore.setState({ tab: id })}
+              aria-pressed={view === 'list' && tab === id}
+              onClick={() => useStore.setState({ tab: id, view: 'list' })}
               className="h-7 rounded-[7px] px-3 text-[12px] font-medium whitespace-nowrap text-muted-foreground tabular-nums aria-pressed:bg-secondary aria-pressed:text-foreground"
             >
               {label} {counts[id]}

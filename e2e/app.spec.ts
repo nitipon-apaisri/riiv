@@ -1,7 +1,15 @@
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  writeFileSync
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { _electron, expect, test, type ElectronApplication } from '@playwright/test'
+import { _electron, expect, test, type ElectronApplication, type Page } from '@playwright/test'
 import catalog from '../catalog/catalog.json'
 
 // Every test gets its own empty data folder, so none of them touch the real settings.
@@ -35,6 +43,9 @@ async function launch(count = catalog.length) {
   await expect(page.getByRole('listitem')).toHaveCount(count)
   return page
 }
+/** Rows change size while statuses come in, which can make a drag miss. */
+const checked = (page: Page) =>
+  expect(page.getByRole('status')).toHaveText(/installed/, { timeout: 15_000 })
 const opened = () =>
   app.evaluate(() => (globalThis as unknown as { opened: string[] }).opened.splice(0))
 
@@ -69,10 +80,12 @@ test('the theme is remembered', async () => {
   page = await launch()
   expect(await theme()).toBe(after)
 
-  // Switching back follows the Mac again.
-  await page.getByRole('button', { name: /^Switch to (light|dark) theme$/ }).click()
+  // Following the Mac again.
+  await page.getByRole('button', { name: 'Settings' }).click()
+  const choice = page.getByRole('group', { name: 'Theme' })
+  await expect(choice.getByRole('button', { pressed: true })).toHaveText(/^(Light|Dark)$/)
+  await choice.getByRole('button', { name: 'System' }).click()
   await expect.poll(theme).toBe(before)
-  expect(JSON.parse(readFileSync(join(dir, 'settings.json'), 'utf8')).theme).toBe('system')
 })
 
 test('a link can be opened, changed, cleared, added and restored, by keyboard', async () => {
@@ -142,6 +155,13 @@ test('a browser that will not open is reported', async () => {
   await expect(page.getByRole('alert')).toHaveText("Couldn't open this link")
 })
 
+/** Makes both file dialogs "choose" this path. */
+const choosePath = (path: string) =>
+  app.evaluate(({ dialog }, path) => {
+    dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [path] })
+    dialog.showSaveDialog = async () => ({ canceled: false, filePath: path })
+  }, path)
+
 /** A made-up app outside the scanned folders, which the file dialog then "chooses". */
 async function chooseApp(name: string, bundleId: string) {
   const path = join(dir, `${name}.app`)
@@ -151,9 +171,7 @@ async function chooseApp(name: string, bundleId: string) {
     `<?xml version="1.0"?><plist version="1.0"><dict>
      <key>CFBundleIdentifier</key><string>${bundleId}</string></dict></plist>`
   )
-  await app.evaluate(({ dialog }, path) => {
-    dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [path] })
-  }, path)
+  await choosePath(path)
 }
 
 test('apps and tools can be added, changed and deleted, by keyboard, and stay that way', async () => {
@@ -280,6 +298,7 @@ test('an app can be dragged to another category', async () => {
   let page = await launch()
   const category = (name: string) => page.getByRole('region', { name, exact: true })
   // Both are in view: Playwright picks up the wrong row when it has to scroll halfway.
+  await checked(page)
   const git = category('Essentials').getByText('Git', { exact: true })
   await git.dragTo(category('Productivity'), { targetPosition: { x: 50, y: 10 } })
   await expect(category('Productivity').getByText('Git', { exact: true })).toBeVisible()
@@ -296,6 +315,7 @@ test('a move that cannot be saved is reported', async () => {
     ipcMain.removeHandler('moveItem')
     ipcMain.handle('moveItem', () => Promise.reject(new Error('disk full')))
   })
+  await checked(page)
   const git = page.getByRole('listitem').filter({ hasText: 'Version control' })
   const target = page.getByRole('region', { name: 'Productivity' })
   await git.dragTo(target, { targetPosition: { x: 50, y: 10 } })
@@ -332,9 +352,113 @@ test('moving with Tab shows a fill and never a ring', async () => {
       expect.soft(seen, `${step}: ${name}`).toEqual({ ring: false, marked: true })
     }
   }
-  await walk(11)
+  await walk(12)
   await page.getByRole('button', { name: 'Add to my list' }).press('Enter')
   await walk(2)
   await page.getByRole('button', { name: 'App', exact: true }).press('Enter')
   await walk(8)
+})
+
+/** What the window really looks like, read from the window itself. */
+const windowLook = async (page: Page) => ({
+  zoom: await app.evaluate(({ BrowserWindow }) =>
+    Math.round(BrowserWindow.getAllWindows()[0]!.webContents.getZoomFactor() * 100)
+  ),
+  opacity: await page.locator('body').evaluate((body) => {
+    const color = body.ownerDocument.defaultView!.getComputedStyle(body).backgroundColor
+    return Math.round(Number(/\/ ([\d.]+)\)/.exec(color)?.[1] ?? 1) * 100)
+  })
+})
+
+test('opacity and zoom are remembered, and can be reset', async () => {
+  let page = await launch()
+  await page.getByRole('button', { name: 'Settings' }).press('Enter')
+  const slider = () => page.getByRole('slider', { name: 'Window opacity' })
+  for (let step = 0; step < 26; step++) await slider().press('ArrowLeft')
+  // The blur says when it can't be seen.
+  const blur = () => page.getByRole('slider', { name: 'Window blur radius' })
+  const hint = page.getByText('Lower the opacity to see the blur')
+  await expect(hint).toHaveCount(0)
+  await expect(blur()).toHaveValue('49')
+  for (let step = 0; step < 9; step++) await blur().press('ArrowLeft')
+  await page.getByRole('combobox', { name: 'Zoom' }).selectOption('125%')
+  await expect.poll(() => windowLook(page)).toEqual({ zoom: 125, opacity: 74 })
+
+  // The search field stays clear of the window buttons in the smallest window at the largest zoom.
+  await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]!.setSize(860, 560))
+  await page.getByRole('combobox', { name: 'Zoom' }).selectOption('150%')
+  const search = page.getByRole('searchbox').locator('..')
+  await expect.poll(async () => (await search.boundingBox())!.x).toBeGreaterThan(80)
+  await page.getByRole('combobox', { name: 'Zoom' }).selectOption('125%')
+  await app.close()
+
+  page = await launch()
+  await expect.poll(() => windowLook(page)).toEqual({ zoom: 125, opacity: 74 })
+  await page.getByRole('button', { name: 'Settings' }).press('Enter')
+  await expect(slider()).toHaveValue('74')
+  await expect(blur()).toHaveValue('40')
+  await page.getByRole('button', { name: 'Reset to default' }).press('Enter')
+  await expect.poll(() => windowLook(page)).toEqual({ zoom: 100, opacity: 100 })
+  await expect(blur()).toHaveValue('49')
+  await expect(page.getByText('Lower the opacity to see the blur')).toBeVisible()
+
+  // Searching goes back to the list.
+  await page.getByRole('searchbox').fill('ripgrep')
+  await expect(page.getByRole('listitem')).toHaveCount(1)
+})
+
+test('an exported list comes back on a Mac without any settings', async () => {
+  const file = join(dir, 'My list.json')
+  let page = await launch()
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  await button('Edit Git').press('Enter')
+  await page.getByRole('textbox', { name: 'Name' }).fill('My Git')
+  await page.getByRole('textbox', { name: 'Link' }).fill('example.com/git')
+  await button('Save').press('Enter')
+  await button('Edit Homebrew').press('Enter')
+  await button('Delete…').press('Enter')
+  await button('Delete').press('Enter')
+  await button('Settings').press('Enter')
+  await page.getByRole('combobox', { name: 'Zoom' }).selectOption('110%')
+  await choosePath(file)
+  await button('Export…').press('Enter')
+  await expect(page.getByText('Saved as My list.json')).toBeVisible()
+  await app.close()
+
+  // The reset.
+  rmSync(join(dir, 'settings.json'))
+  page = await launch()
+  await button('Settings').press('Enter')
+  await button('Import…').press('Enter')
+  await expect(button('Cancel')).toBeFocused()
+
+  // Files that are refused change nothing.
+  const bad = join(dir, 'bad.json')
+  const good = readFileSync(file, 'utf8')
+  for (const text of ['{"links":', '{}', good.replace('https://example.com/git', 'javascript:x')]) {
+    writeFileSync(bad, text)
+    await choosePath(bad)
+    await button('Choose a file…').press('Enter')
+    await expect(page.getByRole('alert')).toContainText("isn't a list exported")
+  }
+  expect(readdirSync(dir)).not.toContain('settings.json')
+
+  await choosePath(file)
+  await button('Choose a file…').press('Enter')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect.poll(() => windowLook(page)).toEqual({ zoom: 110, opacity: 100 })
+  await expect(page.getByText('Imported your list')).toBeVisible()
+  await expect(page.getByText('Brings back 1 built-in item')).toBeVisible()
+  await button('My list').press('Enter')
+  await expect(button('Edit Homebrew')).toHaveCount(0)
+  await button('Open the site for My Git').press('Enter')
+  expect(await opened()).toEqual(['https://example.com/git'])
+
+  // Homebrew can't be added by hand, so this is its only way back.
+  await button('Settings').press('Enter')
+  await button('Restore').press('Enter')
+  await expect(button('Restore')).toHaveCount(0)
+  await expect(page.getByRole('main')).toBeFocused()
+  await button('My list').press('Enter')
+  await expect(page.getByRole('listitem')).toHaveCount(catalog.length)
 })

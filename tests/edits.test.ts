@@ -1,6 +1,13 @@
 import { expect, test } from 'vitest'
 import catalog from '../catalog/catalog.json'
-import { deleteCategory, deleteItem, moveItem, saveCategory, saveItem } from '../src/main/edits'
+import {
+  deleteCategory,
+  deleteItem,
+  moveItem,
+  restoreItems,
+  saveCategory,
+  saveItem
+} from '../src/main/edits'
 import type { Item } from '../src/shared/catalog.schema'
 import { CATEGORIES, mergeList, NO_EDITS } from '../src/shared/list'
 
@@ -176,4 +183,12 @@ test('a deleted category comes back when a later version puts an app in it', () 
   const saved = deleteCategory(builtIn, start, 'ai', null)
   const updated = [...builtIn, { ...figma, id: 'new', category: 'ai' }]
   expect(mergeList(updated, saved.list).categories.at(-1)).toEqual({ id: 'ai', label: 'AI' })
+})
+
+test('restoring brings back every deleted built-in item, with its changes', () => {
+  const moved = moveItem(builtIn, start, 'figma', 'chat')
+  let saved = deleteItem(builtIn, moved, 'figma')
+  saved = deleteItem(builtIn, saved, 'git')
+  expect(items(saved)).toEqual([])
+  expect(restoreItems(saved)).toEqual(moved)
 })

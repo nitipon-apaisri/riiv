@@ -8,14 +8,17 @@ const api: Api = {
   },
   check: () => ipcRenderer.invoke('check'),
   appIcon: (id) => ipcRenderer.invoke('appIcon', id),
-  setTheme: (theme) => ipcRenderer.invoke('setTheme', theme),
+  setLook: (change) => ipcRenderer.invoke('setLook', change),
   openLink: (id) => ipcRenderer.invoke('openLink', id),
   pickApp: () => ipcRenderer.invoke('pickApp'),
   saveItem: (input) => ipcRenderer.invoke('saveItem', input),
   moveItem: (id, category) => ipcRenderer.invoke('moveItem', id, category),
   deleteItem: (id) => ipcRenderer.invoke('deleteItem', id),
+  restoreItems: () => ipcRenderer.invoke('restoreItems'),
   saveCategory: (input) => ipcRenderer.invoke('saveCategory', input),
-  deleteCategory: (id, moveTo) => ipcRenderer.invoke('deleteCategory', id, moveTo)
+  deleteCategory: (id, moveTo) => ipcRenderer.invoke('deleteCategory', id, moveTo),
+  exportList: () => ipcRenderer.invoke('exportList'),
+  importList: () => ipcRenderer.invoke('importList')
 }
 
 contextBridge.exposeInMainWorld('api', api)

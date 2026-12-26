@@ -1,6 +1,6 @@
 # Before the first release: editable list, settings, motion
 
-**Status:** approved on 2026-12-26. Part 1 done
+**Status:** approved on 2026-12-26. Parts 1 and 2 merged into `develop`. Part 3 in progress
 
 Goal: the owner can shape the list inside the app and get it back after a factory reset, set how the app looks, and the app feels lively. This comes before `2026-12-26-first-release.md`, which stays on hold.
 
@@ -85,21 +85,22 @@ Goal: the owner can shape the list inside the app and get it back after a factor
 
 ## Part 2: settings, export and import (`feat/settings`)
 
-- [ ] Settings page from the board, opened from the bottom of the rail. Searching or picking a tab goes back to the list.
-- [ ] **Theme:** System, Light, Dark. **Zoom:** 80% to 150%. **Window opacity:** 50 to 100, which fades the background and not the text. **Reset to default** resets opacity and zoom.
-- [ ] Before building opacity: Electron's documentation should be checked for what a see-through window loses on macOS, such as its shadow, and it should be tried here. If the normal 100% look gets worse, stop and ask the owner.
-- [ ] The window buttons stay lined up with the header at every zoom.
-- [ ] **Restore deleted apps:** a button, shown when a built-in app was deleted. Moved here from part 1, because Settings is its place.
-- [ ] **Export:** saves one file with the list, links and appearance.
-- [ ] **Import:** asks first, then replaces the current list, links and appearance. The old settings are kept beside the new ones as `settings.before-import-<time>.json`.
-- [ ] An imported file is untrusted: it must carry the app's own marker and pass the same checks as typed input, links included. If anything fails, nothing changes and the page says why.
+- [x] Settings page from the board, opened from the bottom of the rail. Searching or picking a tab goes back to the list.
+- [x] **Theme:** System, Light, Dark. **Zoom:** 80% to 150%. **Window opacity:** 50 to 100, which fades the background and not the text. **Reset to default** resets opacity and zoom.
+- [x] Before building opacity: Electron's documentation should be checked for what a see-through window loses on macOS, such as its shadow, and it should be tried here. If the normal 100% look gets worse, stop and ask the owner.
+- [x] **Window blur:** 0 to 64, seen when the opacity is under 100. Added by the owner after trying part 2.
+- [x] The window buttons stay lined up with the header at every zoom.
+- [x] **Restore deleted apps:** a button, shown when a built-in app was deleted. Moved here from part 1, because Settings is its place.
+- [x] **Export:** saves one file with the list, links and appearance.
+- [x] **Import:** asks first, then replaces the current list, links and appearance. The old settings are kept beside the new ones as `settings.before-import-<time>.json`.
+- [x] An imported file is untrusted: it must carry the app's own marker and pass the same checks as typed input, links included. If anything fails, nothing changes and the page says why.
 
 **Done when**
 
-- [ ] Every setting survives a restart
-- [ ] A file exported here and imported into an empty data folder gives the same list, links and look
-- [ ] A damaged file, an unrelated JSON file and one with a `javascript:` link are refused without changing anything
-- [ ] Text is readable at 50% opacity over a white and a black wallpaper
+- [x] Every setting survives a restart
+- [x] A file exported here and imported into an empty data folder gives the same list, links and look
+- [x] A damaged file, an unrelated JSON file and one with a `javascript:` link are refused without changing anything
+- [x] Text is readable at 50% opacity over a white and a black wallpaper
 
 ## Part 3: Check again and motion (`feat/motion`)
 
@@ -124,7 +125,7 @@ Goal: the owner can shape the list inside the app and get it back after a factor
 
 ## Not in this plan
 
-- The terminal (M4) and window blur. Blur needs a private Apple function that a macOS update can break.
+- The terminal (M4).
 - Ordering apps inside a category, or reordering categories. A moved app takes its usual place in the list order.
 - Changing how an app is detected after adding it. Delete it and add it again.
 - Adding an app that isn't on this Mac. Its ID has to be read from the real app, or the status could be wrong.

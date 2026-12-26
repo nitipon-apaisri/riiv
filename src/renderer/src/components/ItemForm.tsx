@@ -61,8 +61,9 @@ export function ItemForm({ item, focus, initialProblem }: Props) {
         <p className="pb-4 text-muted-foreground">
           It only leaves this list. If it’s installed, it stays on your Mac.
           {/* Added items have no link of their own, see edits.ts. */}
-          {!item.url &&
-            ' You added it yourself, so its name, description and link are gone for good.'}
+          {item.url
+            ? ' You can bring it back in Settings.'
+            : ' You added it yourself, so its name, description and link are gone for good.'}
         </p>
         {formProblem}
         <div className="flex justify-end gap-1.5">

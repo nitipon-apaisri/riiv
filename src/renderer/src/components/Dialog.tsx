@@ -11,8 +11,12 @@ export function closeForm(saved: Partial<ListState> = {}): void {
 }
 
 /** Closes the form when the change is saved, or gives back what is wrong. */
-export async function submit(request: Promise<ListState | Problem>): Promise<Problem | null> {
+export async function submit(
+  /** Null when the user cancelled, which leaves the form open. */
+  request: Promise<ListState | Problem | null>
+): Promise<Problem | null> {
   const result = await request.catch(() => ({ error: "Couldn't save this. Try again." }))
+  if (!result) return null
   if ('error' in result) return result
   closeForm(result)
   return null
@@ -22,10 +26,12 @@ export async function submit(request: Promise<ListState | Problem>): Promise<Pro
 export function Dialog({
   title,
   itemId,
+  describedBy,
   children
 }: {
   title: string
   itemId?: string
+  describedBy?: string
   children: ReactNode
 }) {
   const ref = useRef<HTMLDialogElement>(null)
@@ -46,6 +52,7 @@ export function Dialog({
     <dialog
       ref={ref}
       aria-labelledby={titleId}
+      aria-describedby={describedBy}
       // For Escape. After closeForm the event comes late, when another form can be open.
       onClose={(event) => event.currentTarget.isConnected && closeForm()}
       className="m-auto w-105 rounded-xl bg-popover p-5 text-foreground shadow-2xl backdrop:bg-black/40"

@@ -9,8 +9,8 @@ const commands = z
 
 export const itemSchema = z.strictObject({
   id: z.string().regex(/^[a-z0-9-]+$/),
-  name: z.string().min(1),
-  description: z.string(),
+  name: z.string().min(1).max(100),
+  description: z.string().max(200),
   /** ID of a category, see list.ts. */
   category: z.string().min(1),
   /** Official site, "" if unknown. */
