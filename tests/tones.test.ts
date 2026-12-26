@@ -63,4 +63,8 @@ test.each(TONES)('text can be read in %s, %s', (theme, tone) => {
       expect.soft(found, `${text} on the ${place}`).toBeGreaterThanOrEqual(4.5)
     }
   }
+  const danger = token('danger', ...plain).rgb
+  expect.soft(contrast(danger, behind.popover), 'red in a form').toBeGreaterThanOrEqual(4.5)
+  const onDanger = contrast(token('on-danger', ...plain).rgb, danger)
+  expect.soft(onDanger, 'text on a red button').toBeGreaterThanOrEqual(4.5)
 })

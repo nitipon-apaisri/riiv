@@ -2,6 +2,18 @@
 
 Newest first. Each entry: the question, the decision and why, and what is not verified.
 
+## 2026-12-27: Cleaner rows
+
+Asked for by the owner. The look is in the [design](https://claude.ai/artifact/6suQMxpE4ZigcScWC5MNNP), which replaces the row on the boards.
+
+- **Installed** is a plain dot on the logo, not a check mark at the end of the row. The logo is cut out around it, which works on every background and on a see-through window.
+- **Where an app came from** is an icon after the name, with the word in its tooltip and for screen readers.
+- **Version:** not shown. Detection still reads it.
+- **Missing apps** are at 60% opacity until the row is pointed at or has the keyboard, and have no word or icon. Two exceptions chosen by the owner: the status rule in `AGENTS.md`, and the contrast rule of 4.5:1. The faded text has about 3 to 6:1, and less on a see-through window. The tooltip and screen readers say "Not installed".
+- **Increase Contrast** turns the fade off and shows the word "Missing".
+- **Every button of a row,** the link too, waits for the pointer or the keyboard.
+- **Red** is new, for deleting only. It has its own color in each theme.
+
 ## 2026-12-26: Settings with a sidebar
 
 Asked for by the owner, after GitDeck. The approaches are in `.claude/plans/2026-12-26-settings-layout.md`.

@@ -18,9 +18,11 @@
   --hover: rgb(255 255 255 / 7%);
   --control: rgb(255 255 255 / 14%);
   --line: rgb(255 255 255 / 13%);
-  --mark: #f4ae52; /* checks and progress */
+  --mark: #f4ae52; /* dots and progress */
   --primary: #f4ae52;
   --on-primary: #2a1a0e;
+  --danger: #ff8a80;
+  --on-danger: #2a1a0e;
 }
 
 [data-theme='light'] {
@@ -30,6 +32,8 @@
   --control: color-mix(in srgb, var(--text) 10%, transparent);
   --line: color-mix(in srgb, var(--text) 15%, transparent);
   --mark: #d4621a;
+  --danger: #b3261e;
+  --on-danger: #ffffff;
 }
 
 /*
@@ -107,25 +111,22 @@
   --color-accent-foreground: var(--text);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--on-primary);
+  --color-destructive: var(--danger);
+  --color-destructive-foreground: var(--on-danger);
   --color-border: var(--line);
   --color-input: var(--line);
   --color-ring: var(--mark);
   --animate-appear: appear 180ms ease-out;
-  --animate-draw: draw 200ms ease-out;
+  --animate-fade: fade 200ms ease-out;
   @keyframes appear {
     from {
       opacity: 0;
       transform: translateY(6px);
     }
   }
-  @keyframes draw {
+  @keyframes fade {
     from {
-      stroke-dasharray: 1;
-      stroke-dashoffset: 1;
-    }
-    to {
-      stroke-dasharray: 1;
-      stroke-dashoffset: 0;
+      opacity: 0;
     }
   }
   --font-sans: 'Inter', system-ui, sans-serif;
@@ -191,12 +192,12 @@
 
 /*
  * No focus ring: what has the keyboard gets a stronger fill. Outside the layers, so it wins over a
- * control's own fill. The main button brightens instead, and a radio button marks its label.
+ * control's own fill. The main and red buttons brighten instead, and a radio button marks its label.
  */
 :focus-visible {
   outline: none;
 }
-button:not(.bg-primary):focus-visible,
+button:not(.bg-primary, .bg-destructive):focus-visible,
 select:focus-visible,
 label:has([type='radio']:focus-visible) {
   background-color: color-mix(in srgb, var(--text) 20%, transparent);

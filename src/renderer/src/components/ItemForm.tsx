@@ -3,7 +3,7 @@ import type { Problem } from '@shared/api'
 import type { Item } from '@shared/catalog.schema'
 import { linkOf } from '@shared/link'
 import { useStore } from '../store'
-import { Button, closeForm, Dialog, Field, Select, submit } from './Dialog'
+import { Button, closeForm, DeleteButton, Dialog, Field, Select, submit } from './Dialog'
 
 type Props = { item?: Item; focus?: 'link'; initialProblem?: Problem }
 
@@ -71,7 +71,7 @@ export function ItemForm({ item, focus, initialProblem }: Props) {
             Cancel
           </Button>
           <Button
-            primary
+            danger
             onClick={() => void submit(window.api.deleteItem(item.id)).then(setProblem)}
           >
             Delete
@@ -207,7 +207,7 @@ export function ItemForm({ item, focus, initialProblem }: Props) {
         )}
         {formProblem}
         <div className="flex gap-1.5 pt-1">
-          {item && <Button onClick={() => setDeleting(true)}>Delete…</Button>}
+          {item && <DeleteButton onClick={() => setDeleting(true)} />}
           <span className="flex-1" />
           <Button onClick={() => closeForm()}>Cancel</Button>
           <Button primary type="submit">
