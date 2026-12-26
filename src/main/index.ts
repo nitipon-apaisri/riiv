@@ -1,6 +1,7 @@
 import { join } from 'node:path'
 import { app, BrowserWindow, nativeTheme } from 'electron'
 import { registerIpc } from './ipc'
+import { openStore } from './store'
 
 function createWindow(onFocus: () => void): void {
   const win = new BrowserWindow({
@@ -43,7 +44,10 @@ if (!app.requestSingleInstanceLock()) {
   })
 
   void app.whenReady().then(() => {
-    const checker = registerIpc()
+    const store = openStore(app.getPath('userData'))
+    // Before the window exists, so it opens in the right theme.
+    nativeTheme.themeSource = store.get().theme
+    const checker = registerIpc(store)
     checker.request()
     createWindow(checker.focus)
     app.on('activate', () => {

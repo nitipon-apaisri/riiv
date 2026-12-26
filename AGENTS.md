@@ -24,7 +24,7 @@ Mac desktop app (Electron + React + TypeScript) that lists apps and developer to
 - `electron` is imported only in files that need it. `src/main/detect/`, the link check and `src/shared/` stay free of it, so Vitest and scripts can run them.
 - Main, preload and shared use relative imports. The renderer may use `@/` and `@shared/`.
 - Keep `"type": "module"` out of `package.json`: a sandboxed preload must be CommonJS.
-- Playwright files go in `e2e/`. Vitest reads only `tests/`. Launch with `colorScheme: null`, or Playwright pins the light theme.
+- Playwright files go in `e2e/`. Vitest reads only `tests/`. Launch with `colorScheme: null`, or Playwright pins the light theme, and with its own `--user-data-dir`, or the test changes the real settings.
 
 ## Guardrails
 

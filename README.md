@@ -2,7 +2,7 @@
 
 A Mac desktop app for setting up a machine after a factory reset. It lists the apps and developer tools I want, checks which ones are already installed (however they were installed), and links to each one's official site. You install things yourself, from the site or in the built-in terminal.
 
-**Status:** the app shows the list and what is installed. Links, the terminal and settings come next. Milestones are in [PLAN.md](PLAN.md#10-milestones).
+**Status:** the app shows the list, what is installed, and a link to each site that you can change. The terminal and appearance settings come next. Milestones are in [PLAN.md](PLAN.md#10-milestones).
 
 ## After a reset
 
@@ -13,7 +13,7 @@ This works from the first release on.
 3. In System Settings, Privacy & Security, click **Open Anyway**. You do this once.
 4. Pick the Missing tab and work through it. You don't need Homebrew or any other tool first.
 
-Links you edit inside the app are lost in a reset. To keep one, change it in `catalog/catalog.json`.
+Links you edit inside the app are kept in `~/Library/Application Support/mac-in-time/settings.json`, which a reset erases. To keep one for good, change it in `catalog/catalog.json`.
 
 ## Develop
 

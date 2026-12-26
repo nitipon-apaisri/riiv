@@ -170,7 +170,7 @@ Follow the design file. One window, 1280 × 840 by default.
 | Pointing at the row | A pencil icon also appears, to edit the link                       |
 | Editing             | An address field with Save and Cancel. Enter saves, Escape cancels |
 
-Saving adds `https://` if it's missing. Saving an empty field clears the link. Anything that isn't a web address shows "Enter a web address, such as https://example.com" and isn't saved.
+Saving adds `https://` if it's missing. Saving an empty field clears the link. "Use official link" appears when the link differs from the list's own. Anything that isn't a web address shows "Enter a web address, such as https://example.com" and isn't saved.
 
 **Colors**
 
@@ -326,8 +326,8 @@ Finish and check each one before starting the next.
 
 **M3: Links.** Open, add, edit, clear and save.
 
-- [ ] Done when an edited link survives a restart and a catalog update
-- [ ] Done when `javascript:`, `file:` and custom app addresses are refused both on save and on open
+- [x] Done when an edited link survives a restart and a catalog update
+- [x] Done when `javascript:`, `file:` and custom app addresses are refused both on save and on open
 
 **M4: Terminal.** Session, resize, clear, hide, recheck after a command, quit warning.
 

@@ -8,7 +8,9 @@ const api: Api = {
   },
   check: () => ipcRenderer.invoke('check'),
   appIcon: (id) => ipcRenderer.invoke('appIcon', id),
-  setTheme: (theme) => ipcRenderer.invoke('setTheme', theme)
+  setTheme: (theme) => ipcRenderer.invoke('setTheme', theme),
+  openLink: (id) => ipcRenderer.invoke('openLink', id),
+  saveLink: (id, text) => ipcRenderer.invoke('saveLink', id, text)
 }
 
 contextBridge.exposeInMainWorld('api', api)
