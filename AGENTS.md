@@ -52,7 +52,7 @@ Mac desktop app (Electron + React + TypeScript) that lists apps and developer to
 ## Git
 
 - Work flows feature branch → `develop` → `stage` (testing) → `main` (release). These three take merges only, never direct commits.
-- Branch from `develop`, one branch per milestone or change: `m1-detection`, `feat/<slug>`, `fix/<slug>`, `chore/<slug>`.
+- Branch from `develop`, one branch per milestone or change. Milestones and features are always `feat/<slug>`, such as `feat/m1-detection`. Bug fixes are `fix/<slug>`, tooling and docs `chore/<slug>`.
 - Commit, merge and push only when the user asks. Merge with `--no-ff` and the message `🔀 (merge): <what the branch did>`.
 - One logical change per commit, as `{emoji} ({type}): {imperative message}`:
   ✨ feat, 🐛 bug, ⚡️ improve, 💄 ui, ♻️ refactor, 🔧 config, ➕ ➖ ⬆️ deps, 📝 docs, ✅ test, 🚨 lint, 🔥 remove, 🔒 security, 🔖 release.

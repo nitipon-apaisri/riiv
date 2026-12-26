@@ -44,4 +44,4 @@ Approving this also approves the design in `docs/superpowers/specs/2026-12-26-ma
 ## Git
 
 - [x] Done on 2026-12-26 at your request: the repo, a first commit, and the `develop` and `stage` branches.
-- [x] All of this work goes on `m1-detection`, branched from `develop`. I won't push or merge.
+- [x] All of this work goes on `feat/m1-detection`, branched from `develop`. I won't push or merge.
