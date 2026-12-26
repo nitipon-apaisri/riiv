@@ -1,0 +1,112 @@
+import { useEffect, useId, useRef, type ComponentProps, type ReactNode } from 'react'
+import type { ListState, Problem } from '@shared/api'
+import { useStore } from '../store'
+import { Icon } from './Icon'
+
+/** Closes the form, and shows the saved list if there is one. */
+export function closeForm(saved: Partial<ListState> = {}): void {
+  // The browser puts the keyboard back where it was, but only on a real close.
+  document.querySelector('dialog')?.close()
+  useStore.setState({ ...saved, form: null, problem: null })
+}
+
+/** Closes the form when the change is saved, or gives back what is wrong. */
+export async function submit(request: Promise<ListState | Problem>): Promise<Problem | null> {
+  const result = await request.catch(() => ({ error: "Couldn't save this. Try again." }))
+  if ('error' in result) return result
+  closeForm(result)
+  return null
+}
+
+/** Shows the open form. The browser keeps the keyboard inside and puts it back afterwards. */
+export function Dialog({
+  title,
+  itemId,
+  children
+}: {
+  title: string
+  itemId?: string
+  children: ReactNode
+}) {
+  const ref = useRef<HTMLDialogElement>(null)
+  const titleId = useId()
+
+  useEffect(() => {
+    ref.current?.showModal()
+    ref.current?.querySelector<HTMLElement>('[data-focus]')?.focus()
+    return () => {
+      // What opened the form is gone when an app was moved, which makes a new row, or deleted.
+      if (document.activeElement !== document.body) return
+      const pencil = document.getElementById(`edit-${itemId}`)
+      ;(pencil ?? document.querySelector('main'))?.focus()
+    }
+  }, [itemId])
+
+  return (
+    <dialog
+      ref={ref}
+      aria-labelledby={titleId}
+      // For Escape. After closeForm the event comes late, when another form can be open.
+      onClose={(event) => event.currentTarget.isConnected && closeForm()}
+      className="m-auto w-105 rounded-xl bg-popover p-5 text-foreground shadow-2xl backdrop:bg-black/40"
+    >
+      <h2 id={titleId} className="pb-4 text-[15px] font-semibold wrap-anywhere">
+        {title}
+      </h2>
+      {children}
+    </dialog>
+  )
+}
+
+export function Button({
+  primary = false,
+  className = '',
+  ...props
+}: { primary?: boolean } & ComponentProps<'button'>) {
+  const look = primary
+    ? 'bg-primary focus-visible:brightness-115 px-3.5 font-semibold text-primary-foreground'
+    : 'px-2.5 font-medium hover:bg-secondary'
+  return <button type="button" className={`h-8 rounded-lg ${look} ${className}`} {...props} />
+}
+
+/** A label, its control and what is wrong with it. */
+export function Field({
+  label,
+  error,
+  children
+}: {
+  label: string
+  error?: string
+  children: (control: ComponentProps<'input'> & ComponentProps<'select'>) => ReactNode
+}) {
+  const id = useId()
+  return (
+    <div className="flex flex-col gap-1 pb-3">
+      <label htmlFor={id} className="text-[12px] text-muted-foreground">
+        {label}
+      </label>
+      {children({
+        id,
+        'aria-invalid': !!error,
+        'aria-describedby': error ? `${id}-error` : undefined,
+        className:
+          'h-8 w-full min-w-0 rounded-lg bg-accent px-2.5 placeholder:text-muted-foreground'
+      })}
+      {error && (
+        <span id={`${id}-error`} role="alert" className="flex gap-1.5 pt-0.5 text-[12px] leading-4">
+          <Icon name="error" className="text-ring" />
+          {error}
+        </span>
+      )}
+    </div>
+  )
+}
+
+export function Select({ className = '', ...props }: ComponentProps<'select'>) {
+  return (
+    <span className="relative flex items-center">
+      <select className={`appearance-none pr-8 ${className}`} {...props} />
+      <Icon name="chevron" className="pointer-events-none absolute right-2.5" />
+    </span>
+  )
+}

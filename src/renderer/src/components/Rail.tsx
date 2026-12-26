@@ -35,6 +35,12 @@ export function Rail() {
       >
         <Icon name="list" size={18} />
       </RailButton>
+      <RailButton
+        label="Add to my list"
+        onClick={() => useStore.setState({ form: { kind: 'choice' } })}
+      >
+        <Icon name="add" size={18} />
+      </RailButton>
       <RailButton label="Check again" onClick={() => void window.api.check()}>
         <Icon
           name="refresh"

@@ -2,6 +2,23 @@
 
 Newest first. Each entry: the question, the decision and why, and what is not verified.
 
+## 2026-12-26: The editable list
+
+The owner asked for this before the first release. It replaces "The list is built into the app" in the design document. The approaches are in `.claude/plans/2026-12-26-edit-list-settings-motion.md`.
+
+- **After a reset:** the owner exports the list to a file and imports it again. Chosen by the owner. Comes with Settings.
+- **What is saved:** only the differences from `catalog.json`, so updates to the built-in list still arrive.
+- **One form for everything:** the pencil opens a form with name, description, category, link and Delete. It replaces the field inside the row from the `EditLink` board.
+- **One Add button** in the rail, which first asks "Category" or "App". Chosen by the owner.
+- **Soft style:** no focus ring anywhere, and no borders in forms. What has the keyboard gets a stronger fill, and a problem in a form gets an icon. Chosen by the owner. The fill is a weaker signal than a ring, under the 3:1 contrast that WCAG asks for, so Increase Contrast in the Mac's settings brings the ring back.
+- **Adding an app:** only one that is on this Mac, because its bundle ID is read from it. An app outside the scanned folders is also remembered by its path. A tool needs only its command name.
+- **Adding a deleted built-in item again** brings the old one back. Fields left empty keep its own text and link.
+- **Dragging** changes the category only. The place inside it follows the list order.
+- **A deleted category** comes back if a later version puts an item in it, so no item can get lost.
+- **Stubs:** all 78 names that share a file with `/usr/bin/git` are now ignored without the Command Line Tools. Before, `swift` or `gcc` would have shown as installed.
+
+Known limit until Settings arrives: a deleted Homebrew, Command Line Tools or nvm can't be brought back, because they are found by path and the form only takes apps and commands.
+
 ## 2026-12-26: M3, links and saved settings
 
 - **Use official link:** a button in the editor, shown only when the link differs from the list's own. The plan had no way back. Chosen by the owner.

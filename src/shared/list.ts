@@ -1,0 +1,48 @@
+import { z } from 'zod'
+import { itemSchema, type Item } from './catalog.schema'
+
+const categorySchema = z.strictObject({ id: z.string().min(1), label: z.string().min(1) })
+export type Category = z.infer<typeof categorySchema>
+
+/** The built-in ones, in screen order. Command line is last because it is the longest. */
+export const CATEGORIES: Category[] = [
+  { id: 'essentials', label: 'Essentials' },
+  { id: 'development', label: 'Development' },
+  { id: 'ai', label: 'AI' },
+  { id: 'browsers', label: 'Browsers' },
+  { id: 'chat', label: 'Chat and mail' },
+  { id: 'productivity', label: 'Productivity' },
+  { id: 'cli', label: 'Command line' }
+]
+
+/** What the user changed. Only the differences, so updates to the built-in list still arrive. */
+export const editsSchema = z.strictObject({
+  added: z.array(itemSchema).default([]),
+  changed: z
+    .record(
+      z.string(),
+      itemSchema.pick({ name: true, description: true, category: true }).partial()
+    )
+    .default({}),
+  /** Built-in items only. */
+  deleted: z.array(z.string()).default([]),
+  /** Missing until the user changes one. */
+  categories: z.array(categorySchema).optional()
+})
+export type Edits = z.infer<typeof editsSchema>
+export const NO_EDITS: Edits = { added: [], changed: {}, deleted: [] }
+
+export type List = { categories: Category[]; items: Item[] }
+
+export function mergeList(builtIn: Item[], edits: Edits): List {
+  const items = [...builtIn, ...edits.added]
+    .filter((item) => !edits.deleted.includes(item.id))
+    .map((item) => ({ ...item, ...edits.changed[item.id] }))
+  const categories = [...(edits.categories ?? CATEGORIES)]
+  // An item is never lost: a deleted category comes back when something is in it again.
+  for (const { category: id } of items) {
+    if (categories.some((category) => category.id === id)) continue
+    categories.push(CATEGORIES.find((category) => category.id === id) ?? { id, label: id })
+  }
+  return { categories, items }
+}

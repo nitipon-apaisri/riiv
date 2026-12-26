@@ -1,10 +1,12 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { z } from 'zod'
+import { editsSchema } from '../shared/list'
 
 // Loose: settings written by a newer version stay in the file.
 const savedSchema = z.looseObject({
   links: z.record(z.string(), z.string()).default({}),
+  list: editsSchema.prefault({}),
   theme: z.enum(['system', 'light', 'dark']).catch('system')
 })
 type Saved = z.infer<typeof savedSchema>
@@ -15,7 +17,7 @@ export function openStore(dir: string) {
   let saved = load(file)
   return {
     get: (): Saved => saved,
-    set(change: Partial<Pick<Saved, 'links' | 'theme'>>): void {
+    set(change: Partial<Pick<Saved, 'links' | 'list' | 'theme'>>): void {
       const next = { ...saved, ...change }
       mkdirSync(dir, { recursive: true })
       // Written beside it, then swapped in, so a crash can't leave half a file.

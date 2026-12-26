@@ -1,6 +1,8 @@
 import type { Item } from '../shared/catalog.schema'
 import type { Links } from '../shared/link'
 
+export const LINK_ERROR = 'Enter a web address, such as https://example.com'
+
 /** The full address if `text` is a web address, else null. Runs on every save and every open. */
 export function webAddress(text: string): string | null {
   const typed = text.trim()
@@ -18,17 +20,16 @@ export function webAddress(text: string): string | null {
 }
 
 /**
- * The links after one change, or null if `text` isn't a web address. Empty text clears the link,
- * and null goes back to the list's own.
+ * The links after one change, or null if `text` isn't a web address. Empty text clears the link.
+ * The list's own link is not kept as a change.
  */
 export function changeLink(
   links: Links,
   item: Pick<Item, 'id' | 'url'>,
-  text: string | null
+  text: string
 ): Links | null {
   const rest = { ...links }
   delete rest[item.id]
-  if (text === null) return rest
   const link = text.trim() && webAddress(text)
   if (link === null) return null
   const own = item.url && webAddress(item.url)

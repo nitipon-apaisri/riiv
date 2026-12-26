@@ -1,0 +1,179 @@
+import { expect, test } from 'vitest'
+import catalog from '../catalog/catalog.json'
+import { deleteCategory, deleteItem, moveItem, saveCategory, saveItem } from '../src/main/edits'
+import type { Item } from '../src/shared/catalog.schema'
+import { CATEGORIES, mergeList, NO_EDITS } from '../src/shared/list'
+
+const git: Item = {
+  id: 'git',
+  name: 'Git',
+  description: 'Version control',
+  category: 'essentials',
+  url: 'https://git-scm.com',
+  detect: { binaries: ['git'] }
+}
+const figma: Item = {
+  id: 'figma',
+  name: 'Figma',
+  description: 'Design',
+  category: 'productivity',
+  url: 'https://www.figma.com/',
+  detect: { bundleIds: ['com.figma.Desktop'] }
+}
+const builtIn = [git, figma]
+const start = { list: NO_EDITS, links: {} }
+type Saved = Parameters<typeof saveItem>[1]
+
+const obsidian = {
+  id: null,
+  name: ' Obsidian ',
+  description: 'Notes',
+  category: 'productivity',
+  link: 'obsidian.md',
+  detect: { bundleIds: ['md.obsidian'] }
+}
+const form = (item: Item, change = {}) => ({
+  id: item.id,
+  name: item.name,
+  description: item.description,
+  category: item.category,
+  link: item.url,
+  ...change
+})
+
+function ok(result: ReturnType<typeof saveItem>): Saved {
+  if ('error' in result) throw new Error(result.error)
+  return result
+}
+const items = (saved: Saved, from = builtIn) => mergeList(from, saved.list).items
+const find = (saved: Saved, name: string, from = builtIn) =>
+  items(saved, from).find((item) => item.name === name)
+
+test('without edits, the list is the built-in one', () => {
+  expect(mergeList(builtIn, NO_EDITS)).toEqual({ categories: CATEGORIES, items: builtIn })
+})
+
+test('every built-in item has a description and a category that exists', () => {
+  const ids = CATEGORIES.map((category) => category.id)
+  expect(catalog.filter((i) => !i.description || !ids.includes(i.category))).toEqual([])
+})
+
+test('adding an app keeps its link with the other links', () => {
+  const saved = ok(saveItem(builtIn, start, obsidian))
+  const added = find(saved, 'Obsidian')!
+  expect(added).toMatchObject({ description: 'Notes', category: 'productivity', url: '' })
+  expect(added.detect).toEqual({ bundleIds: ['md.obsidian'] })
+  expect(saved.links).toEqual({ [added.id]: 'https://obsidian.md/' })
+})
+
+test('an app or tool already on the list is refused by name', () => {
+  const app = { ...obsidian, detect: figma.detect }
+  expect(saveItem(builtIn, start, app)).toEqual({
+    error: 'Figma is already on your list',
+    field: 'detect'
+  })
+  const tool = { ...obsidian, detect: { binaries: ['git'] } }
+  expect(saveItem(builtIn, start, tool)).toMatchObject({ error: 'Git is already on your list' })
+})
+
+test('adding a deleted built-in app brings it back', () => {
+  const deleted = deleteItem(builtIn, start, 'figma')
+  expect(items(deleted)).toEqual([git])
+  const back = ok(saveItem(builtIn, deleted, { ...obsidian, name: 'Fig', detect: figma.detect }))
+  expect(back.list).toMatchObject({ added: [], deleted: [] })
+  expect(find(back, 'Fig')).toMatchObject({ id: 'figma', url: figma.url })
+})
+
+test('fields left empty when bringing one back keep its own text and link', () => {
+  const deleted = deleteItem(builtIn, start, 'figma')
+  const empty = { ...obsidian, name: 'Figma', description: '', link: ' ', detect: figma.detect }
+  expect(ok(saveItem(builtIn, deleted, empty))).toEqual(start)
+})
+
+test('only what changed is saved, so the rest follows updates to the built-in list', () => {
+  const saved = ok(saveItem(builtIn, start, form(git, { name: 'My Git' })))
+  expect(saved).toEqual({ list: { ...NO_EDITS, changed: { git: { name: 'My Git' } } }, links: {} })
+  const updated = [{ ...git, description: 'New text' }, figma, { ...figma, id: 'new', name: 'New' }]
+  expect(items(saved, updated)).toMatchObject([
+    { name: 'My Git', description: 'New text' },
+    { name: 'Figma' },
+    { name: 'New' }
+  ])
+  expect(ok(saveItem(builtIn, saved, form(git)))).toEqual(start)
+})
+
+test.each([
+  ['no name', { name: '  ' }, 'name'],
+  ['a script as its link', { link: 'javascript:alert(1)' }, 'link'],
+  ['no app chosen', { detect: undefined }, 'detect'],
+  ['no command', { detect: { binaries: [''] } }, 'detect'],
+  ['a path as its command', { detect: { binaries: ['../../etc/x'] } }, 'detect'],
+  ['a folder as its command', { detect: { binaries: ['..'] } }, 'detect']
+])('an item with %s is refused', (_, change, field) => {
+  expect(saveItem(builtIn, start, { ...obsidian, ...change })).toEqual({
+    error: expect.any(String),
+    field
+  })
+})
+
+test.each([
+  ['an unknown category', { ...obsidian, category: 'nope' }],
+  ['an unknown item', form({ ...git, id: 'nope' })],
+  ['another shape', { ...obsidian, extra: 1 }],
+  ['no object', null]
+])('%s throws, because no form can send it', (_, input) => {
+  expect(() => saveItem(builtIn, start, input)).toThrow()
+})
+
+test('deleting an added app leaves nothing of it behind', () => {
+  let saved = ok(saveItem(builtIn, start, obsidian))
+  const { id } = find(saved, 'Obsidian')!
+  saved = moveItem(builtIn, saved, id, 'chat')
+  expect(deleteItem(builtIn, saved, id)).toEqual(start)
+})
+
+test('moving an app, and moving it back', () => {
+  const moved = moveItem(builtIn, start, 'figma', 'development')
+  expect(find(moved, 'Figma')!.category).toBe('development')
+  expect(moveItem(builtIn, moved, 'figma', 'productivity')).toEqual(start)
+  expect(() => moveItem(builtIn, start, 'figma', 'nope')).toThrow()
+  expect(() => moveItem(builtIn, start, 'nope', 'chat')).toThrow()
+})
+
+test('adding and renaming a category', () => {
+  let saved = ok(saveCategory(builtIn, start, { id: null, label: ' Games ' }))
+  const games = mergeList(builtIn, saved.list).categories.at(-1)!
+  expect(games.label).toBe('Games')
+  saved = ok(saveCategory(builtIn, saved, { id: games.id, label: 'Play' }))
+  expect(mergeList(builtIn, saved.list).categories.at(-1)).toEqual({ id: games.id, label: 'Play' })
+  expect(saveCategory(builtIn, saved, { id: null, label: '' })).toHaveProperty('error')
+  expect(saveCategory(builtIn, saved, { id: null, label: 'play' })).toHaveProperty('error')
+  // Its own name in another case is not a clash.
+  expect(saveCategory(builtIn, saved, { id: games.id, label: 'PLAY' })).not.toHaveProperty('error')
+})
+
+test('deleting a category moves its apps first', () => {
+  expect(() => deleteCategory(builtIn, start, 'productivity', null)).toThrow()
+  expect(() => deleteCategory(builtIn, start, 'productivity', 'productivity')).toThrow()
+  const saved = deleteCategory(builtIn, start, 'productivity', 'chat')
+  const list = mergeList(builtIn, saved.list)
+  expect(list.categories.map((c) => c.id)).not.toContain('productivity')
+  expect(find(saved, 'Figma')!.category).toBe('chat')
+  // An empty one needs no other category.
+  expect(deleteCategory(builtIn, start, 'ai', null).list.categories).toHaveLength(6)
+})
+
+test('the last category stays', () => {
+  let saved: Saved = start
+  for (const { id } of CATEGORIES.slice(1)) {
+    saved = deleteCategory(builtIn, saved, id, 'essentials')
+  }
+  expect(mergeList(builtIn, saved.list).categories).toHaveLength(1)
+  expect(() => deleteCategory(builtIn, saved, 'essentials', null)).toThrow()
+})
+
+test('a deleted category comes back when a later version puts an app in it', () => {
+  const saved = deleteCategory(builtIn, start, 'ai', null)
+  const updated = [...builtIn, { ...figma, id: 'new', category: 'ai' }]
+  expect(mergeList(updated, saved.list).categories.at(-1)).toEqual({ id: 'ai', label: 'AI' })
+})
