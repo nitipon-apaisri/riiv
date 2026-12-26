@@ -8,7 +8,7 @@ import type { Api, ListState, Problem, SavedState, Snapshot } from '../shared/ap
 import { catalogSchema, type Item } from '../shared/catalog.schema'
 import { linkOf } from '../shared/link'
 import { mergeList } from '../shared/list'
-import { lookSchema } from '../shared/look'
+import { lookOf, lookSchema } from '../shared/look'
 import { exportText, MAX_SIZE, readImport } from './backup'
 import { createChecker } from './checker'
 import { detectAll } from './detect'
@@ -18,7 +18,7 @@ import { run } from './detect/run'
 import * as edits from './edits'
 import { LINK_ERROR, webAddress } from './links'
 import type { openStore } from './store'
-import { setBlur, setZoom } from './window'
+import { setBlur, setDockIcon, setZoom } from './window'
 
 const idSchema = z.string()
 
@@ -54,10 +54,7 @@ export function registerIpc(store: ReturnType<typeof openStore>): ReturnType<typ
     links: store.get().links,
     deleted: store.get().list.deleted.filter((id) => builtIn.some((item) => item.id === id)).length
   })
-  const savedState = (): SavedState => {
-    const { theme, opacity, blur, zoom } = store.get()
-    return { ...listState(), look: { theme, opacity, blur, zoom } }
-  }
+  const savedState = (): SavedState => ({ ...listState(), look: lookOf(store.get()) })
   /** The interface applies the opacity itself. */
   function showLook(): void {
     const { theme, zoom } = store.get()
@@ -91,6 +88,7 @@ export function registerIpc(store: ReturnType<typeof openStore>): ReturnType<typ
       const change = lookSchema.partial().parse(input)
       store.set(change)
       showLook()
+      if (change.icon) setDockIcon(change.icon)
     },
     openLink: async (id) => {
       // Checked again here, because the saved file can be edited by hand.
@@ -185,6 +183,7 @@ export function registerIpc(store: ReturnType<typeof openStore>): ReturnType<typ
       if ('error' in next) return next
       store.replace(next)
       showLook()
+      setDockIcon(next.icon)
       checker.request()
       return savedState()
     }

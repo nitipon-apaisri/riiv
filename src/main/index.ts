@@ -1,9 +1,9 @@
 import { join } from 'node:path'
 import { app, BrowserWindow, Menu, nativeTheme } from 'electron'
-import type { Look } from '../shared/look'
+import { lookOf, type Look } from '../shared/look'
 import { registerIpc } from './ipc'
 import { openStore } from './store'
-import { buttonPosition, setBlur } from './window'
+import { buttonPosition, setBlur, setDockIcon } from './window'
 
 function createWindow(look: Look, onFocus: () => void): void {
   const win = new BrowserWindow({
@@ -34,8 +34,10 @@ function createWindow(look: Look, onFocus: () => void): void {
   win.webContents.on('will-navigate', (event) => event.preventDefault())
 
   const devUrl = process.env['ELECTRON_RENDERER_URL']
-  if (devUrl) void win.loadURL(devUrl)
-  else void win.loadFile(join(__dirname, '../renderer/index.html'))
+  // The page needs the look for its first paint, before it can ask for it.
+  const query = { look: JSON.stringify(look) }
+  if (devUrl) void win.loadURL(`${devUrl}?${new URLSearchParams(query)}`)
+  else void win.loadFile(join(__dirname, '../renderer/index.html'), { query })
 }
 
 if (!app.requestSingleInstanceLock()) {
@@ -51,6 +53,8 @@ if (!app.requestSingleInstanceLock()) {
     const store = openStore(app.getPath('userData'))
     // Before the window exists, so it opens in the right theme.
     nativeTheme.themeSource = store.get().theme
+    // The default is the app's own icon, which macOS can also tint.
+    if (store.get().icon !== 'cream') setDockIcon(store.get().icon)
     const checker = registerIpc(store)
     checker.request()
     // Electron's own menu can zoom without the setting knowing.
@@ -68,10 +72,10 @@ if (!app.requestSingleInstanceLock()) {
         { role: 'windowMenu' }
       ])
     )
-    createWindow(store.get(), checker.focus)
+    createWindow(lookOf(store.get()), checker.focus)
     app.on('activate', () => {
       if (BrowserWindow.getAllWindows().length === 0) {
-        createWindow(store.get(), checker.focus)
+        createWindow(lookOf(store.get()), checker.focus)
       }
     })
   })

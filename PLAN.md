@@ -108,6 +108,9 @@ type Saved = {
     categories?: { id: string; label: string }[] // in screen order, missing until changed
   }
   theme: 'system' | 'light' | 'dark'
+  light: 'cream' | 'white' // background
+  dark: 'graphite' | 'charcoal' | 'midnight' | 'pine' | 'black' | 'brown'
+  icon: string // in the Dock, default 'cream'
   opacity: number // 50 to 100, default 100
   blur: number // 0 to 64, default 49
   zoom: 80 | 90 | 100 | 110 | 125 | 150
@@ -197,7 +200,12 @@ Never show status by color alone. Everything must work from the keyboard, includ
 
 **Settings**
 
+A page with a sidebar: Appearance (theme, backgrounds, app icon), Window (opacity, blur, zoom, reset) and Backup (export, import, restore).
+
 - **Theme:** System, Light, Dark
+- **Light background:** Cream, White
+- **Dark background:** Graphite, Charcoal, Midnight, Pine, Black, Brown
+- **App icon:** nine pictures from `docs/app-icon/`, in the Dock while the app runs
 - **Window opacity:** 50 to 100. It stops at 50 so text stays readable.
 - **Window blur radius:** 0 to 64. No effect at 100% opacity, so say so there.
 - **Zoom:** 80% to 150%, using `webContents.setZoomFactor`

@@ -2,6 +2,32 @@
 
 Newest first. Each entry: the question, the decision and why, and what is not verified.
 
+## 2026-12-26: Settings with a sidebar
+
+Asked for by the owner, after GitDeck. The approaches are in `.claude/plans/2026-12-26-settings-layout.md`.
+
+- **A page inside the app,** not a window on top as in GitDeck. That would hide the window whose opacity, blur and background are being set. Chosen by the owner. It replaces the single column on the `Settings` board.
+- **Sections:** Appearance, Window and Backup. Backup was "My list", which is also the name of the button in the rail.
+- **Theme** is a row of cards with previews, not three buttons. Light and Dark show the background chosen for them.
+- **The sidebar is a panel of its own,** so its text keeps enough contrast when the window is see-through.
+- **Narrow windows:** under 768 px, zoom included, the sections are a row above the page.
+
+## 2026-12-26: App icon and backgrounds
+
+Asked for by the owner, after GitDeck. The approaches are in `.claude/plans/2026-12-26-app-icon-theme-variants.md`.
+
+- **Theme variants** are background colors, not GitDeck's accent colors. Chosen by the owner. Each theme keeps its own, so System works with them.
+- **Dark:** Graphite stays the default. Charcoal, Midnight, Pine, Black and Brown, not chosen in "Dark theme" below, can now be picked. Their colors come from the board. The board has no color for forms, so theirs is a little lighter than the window, as with Graphite.
+- **Light:** Cream stays the default. White is new, from GitDeck's Light, with darker small text: GitDeck's had a contrast of 3.6:1 on a see-through window over black.
+- **Previews:** each background shows the list in small, in its own colors, whichever theme is on. They are always solid, also when the window is see-through.
+- **Contrast:** `tests/tones.test.ts` reads the colors from `index.css` and checks text at 4.5:1 on every background, solid and at 50% opacity.
+- **App icon:** all nine pictures in `docs/app-icon/`. It changes the Dock only while the app runs, as in GitDeck. Changing the app file itself could break its signature.
+- **At launch** the Cream icon is not set, because it is the app's own icon and macOS can tint that one.
+- **First paint:** main hands the look to the page in its address, so the window opens in the right color. This also covers opacity.
+- **Reset to default** leaves the theme, backgrounds and icon alone.
+
+Not verified: the Dock icon as seen on screen. The packaged app reads all nine pictures, and the tests record which one is set.
+
 ## 2026-12-26: Check again and motion
 
 - **Check again** is at the top right, after the tabs, not in the rail as on the boards. Asked for by the owner.

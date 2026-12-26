@@ -5,7 +5,17 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { openStore } from '../src/main/store'
 import { NO_EDITS } from '../src/shared/list'
 
-const DEFAULTS = { links: {}, list: NO_EDITS, theme: 'system', opacity: 100, blur: 49, zoom: 100 }
+const DEFAULTS = {
+  links: {},
+  list: NO_EDITS,
+  theme: 'system',
+  light: 'cream',
+  dark: 'graphite',
+  icon: 'cream',
+  opacity: 100,
+  blur: 49,
+  zoom: 100
+}
 
 let dir: string
 let file: string
@@ -25,11 +35,15 @@ test('starts with defaults, and reads back what it saved', () => {
   store.set({ theme: 'dark' })
   const list = { ...NO_EDITS, deleted: ['git'] }
   store.set({ list })
+  store.set({ light: 'white', dark: 'pine', icon: 'eclipse' })
   store.set({ opacity: 74, blur: 20, zoom: 125 })
   expect(openStore(join(dir, 'new-folder')).get()).toEqual({
     links: { git: '' },
     list,
     theme: 'dark',
+    light: 'white',
+    dark: 'pine',
+    icon: 'eclipse',
     opacity: 74,
     blur: 20,
     zoom: 125
@@ -55,7 +69,7 @@ test.each([
 test('keeps links for items it does not know, and settings from a newer version', () => {
   writeFileSync(
     file,
-    '{"links": {"gone": "https://a.com/"}, "theme": "sepia", "opacity": 5, "blur": 65, "zoom": 99, "future": 1}'
+    '{"links": {"gone": "https://a.com/"}, "theme": "sepia", "light": "pine", "dark": "white", "icon": "../x", "opacity": 5, "blur": 65, "zoom": 99, "future": 1}'
   )
   const store = openStore(dir)
   const links = { gone: 'https://a.com/' }

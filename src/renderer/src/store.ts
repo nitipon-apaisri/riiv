@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import type { Problem, SavedState, Snapshot } from '@shared/api'
-import { DEFAULT_BLUR, type Look } from '@shared/look'
+import type { Look } from '@shared/look'
 import type { Tab } from './lib/list'
 
 /** The form that is open. A null ID adds a new one. */
@@ -10,9 +10,13 @@ type Form =
   | { kind: 'item'; id: string | null; focus?: 'link'; problem?: Problem }
   | { kind: 'category'; id: string | null }
 
+export type Section = 'appearance' | 'window' | 'backup'
+
 type State = Snapshot &
   SavedState & {
     view: 'list' | 'settings'
+    /** The open part of Settings. */
+    section: Section
     tab: Tab
     query: string
     form: Form | null
@@ -29,8 +33,10 @@ export const useStore = create<State>()(() => ({
   categories: [],
   links: {},
   deleted: 0,
-  look: { theme: 'system', opacity: 100, blur: DEFAULT_BLUR, zoom: 100 },
+  // From main, so the first paint is already right.
+  look: JSON.parse(new URLSearchParams(location.search).get('look')!),
   view: 'list',
+  section: 'appearance',
   form: null,
   problem: null,
   notice: '',

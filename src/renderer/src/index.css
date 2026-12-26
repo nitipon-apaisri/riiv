@@ -10,12 +10,10 @@
 
 /* Design tokens, from docs/ui-boards/App.dc.html. The only place with hex values. */
 /* `color-scheme` is for what the browser draws, such as the scrollbar. */
-:root {
+:root,
+[data-theme='dark'] {
   color-scheme: dark;
-  --window: #1c1d20; /* Graphite */
-  --popover: #2b2c30; /* forms: lighter than the window, because they have no border */
   --text: #f6f3ee;
-  --text-muted: #c8cbd1;
   --panel: rgb(255 255 255 / 6.5%);
   --hover: rgb(255 255 255 / 7%);
   --control: rgb(255 255 255 / 14%);
@@ -27,23 +25,69 @@
 
 [data-theme='light'] {
   color-scheme: light;
-  --window: #fef3e2;
-  --popover: #fef3e2;
-  --text: #2a1a0e;
-  --text-muted: #634833;
   --panel: rgb(255 255 255 / 58%);
-  --hover: rgb(42 26 14 / 6%);
-  --control: rgb(42 26 14 / 10%);
-  --line: rgb(42 26 14 / 15%);
+  --hover: color-mix(in srgb, var(--text) 6%, transparent);
+  --control: color-mix(in srgb, var(--text) 10%, transparent);
+  --line: color-mix(in srgb, var(--text) 15%, transparent);
   --mark: #d4621a;
 }
 
 /*
+ * The backgrounds of each theme. `data-tone` is on <html>, and on the previews in Settings. In dark
+ * the popover, for forms, is lighter than the window, because forms have no border.
+ */
+[data-tone='cream'] {
+  --window: #fef3e2;
+  --popover: #fef3e2;
+  --text: #2a1a0e;
+  --text-muted: #634833;
+}
+[data-tone='white'] {
+  --window: #e9ebf0;
+  --popover: #f3f4f7;
+  --text: #1f2329;
+  --text-muted: #474d58;
+}
+[data-tone='graphite'] {
+  --window: #1c1d20;
+  --popover: #2b2c30;
+  --text-muted: #c8cbd1;
+}
+[data-tone='charcoal'] {
+  --window: #1d1a18;
+  --popover: #2d2926;
+  --text-muted: #d0c8bf;
+}
+[data-tone='midnight'] {
+  --window: #101826;
+  --popover: #1e2839;
+  --text-muted: #b6c1d1;
+}
+[data-tone='pine'] {
+  --window: #0f1d19;
+  --popover: #1c2e28;
+  --text-muted: #b5c7c0;
+}
+[data-tone='black'] {
+  --window: #000000;
+  --popover: #1c1c1e;
+  --text-muted: #bcbcbf;
+  --panel: rgb(255 255 255 / 9%);
+}
+[data-tone='brown'] {
+  --window: #2a1a0e;
+  --popover: #3b291b;
+  --text: #fef3e2;
+  --text-muted: #dccab3;
+  --panel: rgb(254 243 226 / 7.5%);
+}
+
+/*
  * See-through windows: denser panels, or text would be lost over a white or black wallpaper. All
- * text on them keeps 4.5:1 at 50% opacity.
+ * text on them keeps 4.5:1 at 50% opacity, which tests/tones.test.ts checks.
  */
 [data-theme='dark'][data-glass='true'] {
-  --panel: rgb(43 44 48 / 70%);
+  --panel: color-mix(in srgb, var(--popover) 70%, transparent);
 }
 [data-theme='light'][data-glass='true'] {
   --panel: rgb(255 255 255 / 62%);
