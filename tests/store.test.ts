@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { openStore } from '../src/main/store'
+import { NO_EDITS } from '../src/shared/list'
 
 let dir: string
 let file: string
@@ -17,22 +18,29 @@ afterEach(() => {
 
 test('starts with defaults, and reads back what it saved', () => {
   const store = openStore(join(dir, 'new-folder'))
-  expect(store.get()).toEqual({ links: {}, theme: 'system' })
+  expect(store.get()).toEqual({ links: {}, list: NO_EDITS, theme: 'system' })
   store.set({ links: { git: '' } })
   store.set({ theme: 'dark' })
-  expect(openStore(join(dir, 'new-folder')).get()).toEqual({ links: { git: '' }, theme: 'dark' })
+  const list = { ...NO_EDITS, deleted: ['git'] }
+  store.set({ list })
+  expect(openStore(join(dir, 'new-folder')).get()).toEqual({
+    links: { git: '' },
+    list,
+    theme: 'dark'
+  })
   expect(readdirSync(join(dir, 'new-folder'))).toEqual(['settings.json'])
 })
 
 test.each([
   ['cut off', '{"links": {"git": "htt'],
   ['empty', ''],
-  ['of another shape', '{"links": ["git"]}']
+  ['of another shape', '{"links": ["git"]}'],
+  ['holding a broken app', '{"list": {"added": [{"id": "x"}]}}']
 ])('a file that is %s is set aside, not overwritten', (_, text) => {
   vi.spyOn(console, 'error').mockImplementation(() => {})
   writeFileSync(file, text)
   const store = openStore(dir)
-  expect(store.get()).toEqual({ links: {}, theme: 'system' })
+  expect(store.get()).toEqual({ links: {}, list: NO_EDITS, theme: 'system' })
   store.set({ theme: 'light' })
   const [backup] = readdirSync(dir).filter((name) => name.includes('damaged'))
   expect(readFileSync(join(dir, backup!), 'utf8')).toBe(text)
@@ -45,6 +53,7 @@ test('keeps links for items it does not know, and settings from a newer version'
   store.set({ theme: 'dark' })
   expect(JSON.parse(readFileSync(file, 'utf8'))).toEqual({
     links: { gone: 'https://a.com/' },
+    list: NO_EDITS,
     theme: 'dark',
     zoom: 110
   })

@@ -32,7 +32,7 @@ export function ItemIcon({ item, appPath }: { item: Item; appPath?: string }) {
   }, [item.id, appPath])
 
   // App icons carry their own margin, so they get a little more room to look the same size.
-  if (own) return <img src={own} alt="" className="-mx-0.5 size-8 flex-none" />
+  if (own) return <img src={own} alt="" draggable={false} className="-mx-0.5 size-8 flex-none" />
 
   const light = item.icon && logo(item.icon)
   if (light) {
@@ -40,8 +40,10 @@ export function ItemIcon({ item, appPath }: { item: Item; appPath?: string }) {
     const look = 'size-7 flex-none object-contain'
     return (
       <>
-        <img src={light} alt="" className={dark ? `${look} dark:hidden` : look} />
-        {dark && <img src={dark} alt="" className={`${look} hidden dark:block`} />}
+        <img src={light} alt="" draggable={false} className={dark ? `${look} dark:hidden` : look} />
+        {dark && (
+          <img src={dark} alt="" draggable={false} className={`${look} hidden dark:block`} />
+        )}
       </>
     )
   }

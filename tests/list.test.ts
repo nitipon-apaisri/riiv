@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 import { countTabs, groupItems, statusLabel, summary } from '../src/renderer/src/lib/list'
 import type { Item } from '../src/shared/catalog.schema'
+import { CATEGORIES } from '../src/shared/list'
 import type { Status } from '../src/shared/types'
 
 const item = (id: string, category: Item['category'], description = ''): Item => ({
@@ -26,7 +27,9 @@ const statuses: Record<string, Status> = {
   line: { state: 'error', error: 'Took too long' }
 }
 const ids = (tab: 'all' | 'missing' | 'installed', query = '') =>
-  groupItems(items, statuses, tab, query).map((g) => [g.label, g.items.map((i) => i.id)])
+  groupItems({ items, categories: CATEGORIES }, statuses, tab, query)
+    .filter((g) => g.items.length > 0)
+    .map((g) => [g.label, g.items.map((i) => i.id)])
 
 test('counts: an error or an unchecked item is only under All', () => {
   expect(countTabs(items, statuses)).toEqual({ all: 5, missing: 1, installed: 2 })
@@ -46,14 +49,25 @@ test('groups keep their order, with Command line last', () => {
   ])
 })
 
-test('tabs and search narrow the rows, and empty groups go', () => {
+test('an empty category shows only in the whole list, to have somewhere to drop', () => {
+  const labels = (tab: 'all' | 'missing', query: string) =>
+    groupItems({ items, categories: CATEGORIES }, statuses, tab, query).map((g) => g.label)
+  expect(labels('all', ' ')).toEqual(CATEGORIES.map((c) => c.label))
+  expect(labels('missing', '')).toEqual(['Command line'])
+  expect(labels('all', 'git')).toEqual(['Essentials'])
+})
+
+test('tabs and search narrow the rows', () => {
   expect(ids('missing')).toEqual([['Command line', ['gh']]])
   expect(ids('installed', '  TEXT ')).toEqual([['Command line', ['rg']]])
   expect(ids('all', 'zzz')).toEqual([])
 })
 
 test('progress counts the whole group, not only the rows shown', () => {
-  expect(groupItems(items, statuses, 'missing', '')[0]).toMatchObject({ installed: 1, total: 2 })
+  expect(groupItems({ items, categories: CATEGORIES }, statuses, 'missing', '')[0]).toMatchObject({
+    installed: 1,
+    total: 2
+  })
 })
 
 test.each([

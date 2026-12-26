@@ -1,6 +1,8 @@
 import { realpath } from 'node:fs/promises'
+import { homedir } from 'node:os'
 import {
   BrowserWindow,
+  dialog,
   ipcMain,
   nativeImage,
   nativeTheme,
@@ -9,20 +11,26 @@ import {
 } from 'electron'
 import { z } from 'zod'
 import catalog from '../../catalog/catalog.json'
-import type { Api, Snapshot } from '../shared/api'
+import type { Api, ListState, Problem, Snapshot } from '../shared/api'
 import { catalogSchema, type Item } from '../shared/catalog.schema'
 import { linkOf } from '../shared/link'
+import { mergeList } from '../shared/list'
 import { createChecker } from './checker'
 import { detectAll } from './detect'
-import { changeLink, webAddress } from './links'
+import { appDirs, identifyApp } from './detect/apps'
+import { BREW_PATHS } from './detect/homebrew'
+import { run } from './detect/run'
+import * as edits from './edits'
+import { LINK_ERROR, webAddress } from './links'
 import type { openStore } from './store'
 
 const themeSchema = z.enum(['system', 'light', 'dark'])
-const LINK_ERROR = 'Enter a web address, such as https://example.com'
+const idSchema = z.string()
 
 /** Sets up everything behind `window.api` and gives back the checker. */
 export function registerIpc(store: ReturnType<typeof openStore>): ReturnType<typeof createChecker> {
-  const items = catalogSchema.parse(catalog)
+  const builtIn = catalogSchema.parse(catalog)
+  const items = (): Item[] => mergeList(builtIn, store.get().list).items
   let snapshot: Snapshot = { checking: false, statuses: {} }
 
   function publish(next: Snapshot): void {
@@ -34,21 +42,31 @@ export function registerIpc(store: ReturnType<typeof openStore>): ReturnType<typ
     publish({ ...snapshot, checking: true })
     let { statuses } = snapshot
     try {
-      statuses = await detectAll(items)
+      statuses = await detectAll(items())
     } finally {
       publish({ checking: false, statuses })
     }
   })
 
   function itemById(id: unknown): Item {
-    const item = items.find((i) => i.id === id)
+    const item = items().find((i) => i.id === id)
     if (!item) throw new Error('No such item')
     return item
   }
 
+  const listState = (): ListState => ({
+    ...mergeList(builtIn, store.get().list),
+    links: store.get().links
+  })
+  type Edited = Exclude<ReturnType<typeof edits.saveItem>, Problem>
+  function save(edited: Edited): ListState {
+    store.set(edited)
+    return listState()
+  }
+
   type Handlers = { [K in keyof Api]: (...args: unknown[]) => ReturnType<Api[K]> }
   const handlers: Omit<Handlers, 'onSnapshot'> = {
-    load: async () => ({ items, snapshot, links: store.get().links }),
+    load: async () => ({ ...listState(), snapshot }),
     check: async () => checker.request(),
     appIcon: async (id) => {
       const path = snapshot.statuses[itemById(id).id]?.path
@@ -77,13 +95,47 @@ export function registerIpc(store: ReturnType<typeof openStore>): ReturnType<typ
       await shell.openExternal(url)
       return null
     },
-    saveLink: async (id, input) => {
-      const text = z.string().max(2000).nullable().parse(input)
-      const links = changeLink(store.get().links, itemById(id), text)
-      if (!links) return { error: LINK_ERROR }
-      store.set({ links })
-      return { links }
-    }
+    pickApp: async () => {
+      const { filePaths } = await dialog.showOpenDialog({
+        defaultPath: '/Applications',
+        buttonLabel: 'Choose',
+        properties: ['openFile'],
+        filters: [{ name: 'Apps', extensions: ['app'] }]
+      })
+      const [path] = filePaths
+      if (!path) return null
+      const home = homedir()
+      const app = await identifyApp(run, path, {
+        home,
+        appDirs: appDirs(home),
+        brewPaths: BREW_PATHS
+      })
+      return app ?? { error: "Couldn't read this app. Choose another one.", field: 'detect' }
+    },
+    saveItem: async (input) => {
+      const edited = edits.saveItem(builtIn, store.get(), input)
+      if ('error' in edited) return edited
+      const before = items().length
+      const state = save(edited)
+      if (state.items.length > before) checker.request()
+      return state
+    },
+    moveItem: async (id, category) =>
+      save(edits.moveItem(builtIn, store.get(), idSchema.parse(id), idSchema.parse(category))),
+    deleteItem: async (id) => save(edits.deleteItem(builtIn, store.get(), idSchema.parse(id))),
+    saveCategory: async (input) => {
+      const edited = edits.saveCategory(builtIn, store.get(), input)
+      return 'error' in edited ? edited : save(edited)
+    },
+    deleteCategory: async (id, moveTo) =>
+      save(
+        edits.deleteCategory(
+          builtIn,
+          store.get(),
+          idSchema.parse(id),
+          idSchema.nullable().parse(moveTo)
+        )
+      )
   }
   for (const [name, handler] of Object.entries(handlers)) {
     ipcMain.handle(name, (_event, ...args: unknown[]) => handler(...args))

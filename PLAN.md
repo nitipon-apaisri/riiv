@@ -10,6 +10,7 @@ Design: https://claude.ai/artifact/U6V9RumoSoReARjMHRxH6A. Why it exists, and th
 
 - Shows a list of apps and tools, grouped by category
 - Detects each item's status on launch, on window focus, after a terminal command finishes, and on Check again
+- Lets the user add, edit, move and delete items and categories
 - Opens each item's official site from an icon, with a link the user can add, change or clear
 - Includes a real terminal in the bottom panel
 - Has light and dark themes, plus window opacity, window blur and zoom settings
@@ -18,7 +19,6 @@ Design: https://claude.ai/artifact/U6V9RumoSoReARjMHRxH6A. Why it exists, and th
 
 - **Install anything by itself.** There is no Install button, queue or background `brew install`. The only commands that change the Mac are ones the user types in the terminal.
 - Uninstall or upgrade apps
-- Add items to the list from inside the app (edit `catalog.json` instead)
 - Ship through the Mac App Store, because sandboxing blocks the terminal and detection
 
 ## 2. Decisions still open
@@ -78,7 +78,7 @@ type Item = {
   id: string // "vscode"
   name: string
   description: string
-  category: 'essentials' | 'development' | 'ai' | 'cli' | 'browsers' | 'chat' | 'productivity'
+  category: string // ID of a category
   url: string // official site, "" if unknown
   icon?: string // file in catalog/icons
   detect: {
@@ -99,6 +99,12 @@ type Status = {
 
 type Saved = {
   links: Record<string, string> // the user's changes only
+  list: {
+    added: Item[]
+    changed: Record<string, { name?: string; description?: string; category?: string }>
+    deleted: string[] // built-in items only
+    categories?: { id: string; label: string }[] // in screen order, missing until changed
+  }
   theme: 'system' | 'light' | 'dark'
   opacity: number // 50 to 100, default 100
   blur: number // 0 to 64, default 49
@@ -107,7 +113,7 @@ type Saved = {
 }
 ```
 
-Keep the user's links apart from the catalog, so an app update never overwrites them. The link shown is `links[id] ?? item.url`. An empty string means the user cleared it.
+Keep the user's links apart from the catalog, so an app update never overwrites them. The link shown is `links[id] ?? item.url`. An empty string means the user cleared it. An added item keeps its link in `links` too.
 
 ## 6. Detection
 
@@ -132,7 +138,7 @@ An item is installed if **any** of its checks pass. Give each check a 5 second t
 
 **Traps**
 
-- `/usr/bin/git`, `python3`, `clang` and `make` exist on a fresh Mac as stubs. Running one opens Apple's install popup. Ignore any `/usr/bin` match for these unless step 2 passed, and never run them to find out.
+- `/usr/bin/git`, `python3`, `swift` and about 75 more exist on a fresh Mac as stubs, all of them the same file under different names. Running one opens Apple's install popup. Ignore any match that is the same file as `/usr/bin/git` unless step 2 passed, and never run them to find out.
 - An app opened from Finder doesn't get the shell's PATH. That's why step 5 exists.
 - `nvm` is a shell function, not a binary. Detect `~/.nvm/nvm.sh`.
 - Homebrew's `orca` is a different app and its `gather` installs the older Gather, so those two items have no Homebrew name.
@@ -157,20 +163,20 @@ An item is installed if **any** of its checks pass. Give each check a 5 second t
 Follow the design file. One window, 1280 × 840 by default.
 
 - **Header:** search in the middle, tabs on the right (All, Missing, Installed, each with a count). No app title.
-- **Left rail:** My list, Terminal, Check again, then theme switch and Settings at the bottom
+- **Left rail:** My list, Add, Terminal, Check again, then theme switch and Settings at the bottom
 - **Main panel:** items grouped by category in two columns, each group with a progress bar. Order: Essentials, Development, AI, Browsers, Chat and mail, Productivity, Command line
 - **Bottom panel:** Terminal
 
 **Item row:** icon, name, description, status, and the link icon at the far right.
 
-| Link state          | What the row shows                                                 |
-| ------------------- | ------------------------------------------------------------------ |
-| Has a link          | Open icon. Clicking it opens the default browser                   |
-| No link             | Plus icon, which opens the editor                                  |
-| Pointing at the row | A pencil icon also appears, to edit the link                       |
-| Editing             | An address field with Save and Cancel. Enter saves, Escape cancels |
+| Link state          | What the row shows                                               |
+| ------------------- | ---------------------------------------------------------------- |
+| Has a link          | Open icon. Clicking it opens the default browser                 |
+| No link             | Plus icon, which opens the editor                                |
+| Pointing at the row | A pencil icon also appears, to edit the item, its link included  |
+| Editing             | A form with Save, Cancel and Delete. Enter saves, Escape cancels |
 
-Saving adds `https://` if it's missing. Saving an empty field clears the link. "Use official link" appears when the link differs from the list's own. Anything that isn't a web address shows "Enter a web address, such as https://example.com" and isn't saved.
+Saving adds `https://` if it's missing. Saving an empty field clears the link. "Use official link" appears when the user changed a built-in link. Anything that isn't a web address shows "Enter a web address, such as https://example.com" and isn't saved.
 
 **Colors**
 
@@ -354,7 +360,7 @@ Notarization needs a paid Apple Developer account, so it is left out.
 
 ## 12. After version 1
 
-1. Add, remove and reorder items in the app
+1. Reorder items and categories in the app
 2. Install missing apps from the app
 3. Export and import the list as a Brewfile. Parse it as text and never run an imported one, because a Brewfile is Ruby code.
 4. Ready-made lists, such as "Web developer"

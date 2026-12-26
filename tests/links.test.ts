@@ -49,7 +49,7 @@ test('changing, clearing and restoring a link', () => {
   expect(cleared).toEqual({ node: 'https://a.com/', git: '' })
   expect(linkOf(item, cleared!)).toBe('')
 
-  expect(changeLink(cleared!, item, null)).toEqual({ node: 'https://a.com/' })
+  expect(changeLink(cleared!, item, item.url)).toEqual({ node: 'https://a.com/' })
 })
 
 test('a refused link changes nothing', () => {

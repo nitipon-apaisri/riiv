@@ -10,7 +10,12 @@ const api: Api = {
   appIcon: (id) => ipcRenderer.invoke('appIcon', id),
   setTheme: (theme) => ipcRenderer.invoke('setTheme', theme),
   openLink: (id) => ipcRenderer.invoke('openLink', id),
-  saveLink: (id, text) => ipcRenderer.invoke('saveLink', id, text)
+  pickApp: () => ipcRenderer.invoke('pickApp'),
+  saveItem: (input) => ipcRenderer.invoke('saveItem', input),
+  moveItem: (id, category) => ipcRenderer.invoke('moveItem', id, category),
+  deleteItem: (id) => ipcRenderer.invoke('deleteItem', id),
+  saveCategory: (input) => ipcRenderer.invoke('saveCategory', input),
+  deleteCategory: (id, moveTo) => ipcRenderer.invoke('deleteCategory', id, moveTo)
 }
 
 contextBridge.exposeInMainWorld('api', api)

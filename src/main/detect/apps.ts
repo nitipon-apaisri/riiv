@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs'
-import { readdir } from 'node:fs/promises'
-import { join } from 'node:path'
+import { readdir, realpath } from 'node:fs/promises'
+import { basename, dirname, join } from 'node:path'
+import type { Item } from '../../shared/catalog.schema'
 import { timedOut, type Run } from './run'
 
 export const appDirs = (home: string): string[] => [
@@ -55,4 +56,51 @@ export async function readApps(run: Run, dirs: string[]): Promise<Apps> {
     if (entry && !result.byBundleId.has(entry.id)) result.byBundleId.set(entry.id, entry.app)
   }
   return result
+}
+
+/** What it takes to find this app again, or null when it isn't one. */
+export async function identifyApp(
+  run: Run,
+  path: string,
+  options: { home: string; appDirs: string[]; brewPaths: string[] }
+): Promise<{ name: string; detect: Item['detect'] } | null> {
+  const plist = join(path, 'Contents/Info.plist')
+  const id = await run('/usr/bin/plutil', [
+    '-extract',
+    'CFBundleIdentifier',
+    'raw',
+    '-o',
+    '-',
+    plist
+  ]).catch(() => '')
+  if (!id.trim()) return null
+  const cask = await findCask(path, options.brewPaths)
+  const scanned = options.appDirs.includes(dirname(path))
+  return {
+    name: basename(path, '.app'),
+    detect: {
+      bundleIds: [id.trim()],
+      ...(cask && { brew: { type: 'cask', token: cask } }),
+      // Only the folders themselves are scanned, so an app deeper down needs its path.
+      ...(!scanned && {
+        paths: [path.startsWith(`${options.home}/`) ? `~${path.slice(options.home.length)}` : path]
+      })
+    }
+  }
+}
+
+/** Homebrew keeps a link to each app it installed, in Caskroom/<name>/<version>. */
+async function findCask(path: string, brewPaths: string[]): Promise<string | undefined> {
+  const list = (dir: string) => readdir(dir).catch(() => [])
+  const target = await realpath(path)
+  for (const brew of brewPaths) {
+    const room = join(dirname(dirname(brew)), 'Caskroom')
+    for (const token of await list(room)) {
+      for (const version of await list(join(room, token))) {
+        const link = join(room, token, version, basename(path))
+        if ((await realpath(link).catch(() => null)) === target) return token
+      }
+    }
+  }
+  return undefined
 }

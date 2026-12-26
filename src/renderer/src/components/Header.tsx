@@ -15,7 +15,7 @@ export function Header() {
     <header className="drag flex h-13 flex-none items-center gap-4 pr-3 pl-20">
       {/* Balances the tabs and the window buttons, so the search sits in the middle. */}
       <div className="-ml-16 flex-1" />
-      <label className="no-drag flex h-8.5 w-95 min-w-40 items-center gap-2.25 rounded-[10px] bg-card px-3 text-muted-foreground focus-within:outline-2 focus-within:outline-ring">
+      <label className="no-drag flex h-8.5 w-95 min-w-40 items-center gap-2.25 rounded-[10px] bg-card px-3 text-muted-foreground">
         <Icon name="search" className="size-3.5" />
         <input
           type="search"

@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, beforeEach, expect, test } from 'vitest'
 import { detectAll } from '../src/main/detect'
+import { identifyApp } from '../src/main/detect/apps'
 import { parsePath } from '../src/main/detect/cli'
 import type { Item } from '../src/shared/catalog.schema'
 
@@ -167,8 +168,8 @@ test('Homebrew itself has no source', async () => {
   expect(await detect({ paths: [path] }, 'homebrew')).toEqual({ state: 'installed', path })
 })
 
-// macOS itself puts these four in /usr/bin, so the real folder is used here.
-test.each(['git', 'python3', 'clang', 'make'])(
+// macOS itself puts these in /usr/bin, so the real folder is used here.
+test.each(['git', 'python3', 'clang', 'make', 'swift', 'gcc', 'pip3'])(
   '/usr/bin/%s counts only with the Command Line Tools, and is never run',
   async (name) => {
     expect(await detect({ binaries: [name] })).toEqual({ state: 'missing' })
@@ -237,4 +238,49 @@ test('parsePath ignores what the shell setup prints', () => {
   expect(parsePath('__PATH__/a::.:rel:/b__PATH__')).toEqual(['/a', '/b'])
   expect(parsePath('')).toBeNull()
   expect(parsePath('__PATH____PATH__')).toBeNull()
+})
+
+const identify = (path: string) =>
+  identifyApp(run, join(root, path), {
+    home: root,
+    appDirs: [join(root, 'Applications')],
+    brewPaths: [join(root, 'homebrew/bin/brew')]
+  })
+
+test('a chosen app is known by the bundle ID read from it', async () => {
+  app('Obsidian', 'md.obsidian')
+  expect(await identify('Applications/Obsidian.app')).toEqual({
+    name: 'Obsidian',
+    detect: { bundleIds: ['md.obsidian'] }
+  })
+})
+
+test('a chosen app that Homebrew installed also gets its Homebrew name', async () => {
+  app('Obsidian', 'md.obsidian')
+  brew(nothingInBrew)
+  mkdirSync(join(root, 'homebrew/Caskroom/other/1.0'), { recursive: true })
+  mkdirSync(join(root, 'homebrew/Caskroom/obsidian/1.9'), { recursive: true })
+  symlinkSync(
+    join(root, 'Applications/Obsidian.app'),
+    join(root, 'homebrew/Caskroom/obsidian/1.9/Obsidian.app')
+  )
+  expect((await identify('Applications/Obsidian.app'))?.detect).toEqual({
+    bundleIds: ['md.obsidian'],
+    ...cask('obsidian')
+  })
+})
+
+test('a chosen app in a folder that is not scanned is found again by its path', async () => {
+  app('Suite/Photo', 'com.example.photo')
+  plists['Photo.app'] = plists['Suite/Photo.app']!
+  const chosen = await identify('Applications/Suite/Photo.app')
+  expect(chosen?.detect).toEqual({
+    bundleIds: ['com.example.photo'],
+    paths: ['~/Applications/Suite/Photo.app']
+  })
+  expect(await detect(chosen!.detect)).toMatchObject({ state: 'installed' })
+})
+
+test('something without a bundle ID is not an app', async () => {
+  expect(await identify('Applications/Nothing.app')).toBeNull()
 })
