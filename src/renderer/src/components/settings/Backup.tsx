@@ -9,13 +9,6 @@ export function Backup() {
     useStore.setState({ problem: null, notice: '' })
     await action().catch(() => useStore.setState({ problem }))
   }
-  const exportList = () =>
-    run(async () => {
-      const result = await window.api.exportList()
-      if (!result) return
-      if ('error' in result) useStore.setState({ problem: result.error })
-      else useStore.setState({ notice: `Saved as ${result.name}` })
-    }, "Couldn't save the file. Try another folder.")
   const restore = () =>
     run(async () => {
       useStore.setState({ ...(await window.api.restoreItems()), notice: 'Restored' })
@@ -35,7 +28,9 @@ export function Backup() {
         title="Export"
         hint="Saves your list, links and appearance to a file. Keep it somewhere a reset can’t reach, such as iCloud Drive."
       >
-        <ActionButton onClick={() => void exportList()}>Export…</ActionButton>
+        <ActionButton onClick={() => useStore.setState({ form: { kind: 'export' }, notice: '' })}>
+          Export…
+        </ActionButton>
       </Row>
       <Row title="Import" hint="Replaces your list, links and appearance with the ones in a file">
         <ActionButton onClick={() => useStore.setState({ form: { kind: 'import' } })}>

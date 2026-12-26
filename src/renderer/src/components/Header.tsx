@@ -1,5 +1,7 @@
-import { countTabs, type Tab } from '../lib/list'
-import { useStore } from '../store'
+import type { Sort } from '@shared/look'
+import { glide } from '../glide'
+import { countTabs, inView, type Tab } from '../lib/list'
+import { changeLook, useStore } from '../store'
 import { Icon } from './Icon'
 
 const TABS: [Tab, string][] = [
@@ -8,15 +10,50 @@ const TABS: [Tab, string][] = [
   ['installed', 'Installed']
 ]
 
+const SORT_LABELS: Record<Sort, string> = {
+  mine: 'My order',
+  name: 'Name',
+  missing: 'Missing first'
+}
+
+/** The Mac's own menu, under an icon. */
+function SortMenu() {
+  const sort = useStore((s) => s.look.sort)
+  return (
+    <span className="no-drag relative grid flex-none place-items-center">
+      <select
+        aria-label="Sort"
+        title={`Sort: ${SORT_LABELS[sort]}`}
+        value={sort}
+        onChange={(event) => {
+          const next = event.target.value as Sort
+          glide(() => changeLook({ sort: next }))
+        }}
+        // The indent pushes the chosen word out of the button.
+        className={`size-8.5 appearance-none overflow-hidden rounded-[10px] indent-10 hover:bg-secondary ${
+          sort === 'mine' ? 'bg-card' : 'bg-secondary'
+        }`}
+      >
+        {Object.entries(SORT_LABELS).map(([id, label]) => (
+          <option key={id} value={id}>
+            {label}
+          </option>
+        ))}
+      </select>
+      <Icon name="sort" size={18} className="pointer-events-none absolute" />
+    </span>
+  )
+}
+
 export function Header() {
-  const { items, statuses, checking, tab, query, view } = useStore()
-  const counts = countTabs(items, statuses)
+  const { items, hidden, statuses, checking, tab, query, view } = useStore()
+  const counts = countTabs(inView({ items, hidden }), statuses)
   return (
     <header className="drag flex h-13 flex-none items-center gap-4 pr-3 pl-20">
       {/* Balances the right side, so the search sits in the middle. Never narrower than the window buttons.
           The search gives way first, by twice the width of the right side. */}
       <div className="-ml-16 min-w-16 flex-1" />
-      <label className="no-drag flex h-8.5 w-[min(23.75rem,100vw-38.5rem)] min-w-30 items-center gap-2.25 rounded-[10px] bg-card px-3 text-muted-foreground">
+      <label className="no-drag flex h-8.5 w-[min(23.75rem,100vw-43.75rem)] min-w-24 items-center gap-2.25 rounded-[10px] bg-card px-3 text-muted-foreground">
         <Icon name="search" className="size-3.5" />
         <input
           type="search"
@@ -45,6 +82,7 @@ export function Header() {
             </button>
           ))}
         </div>
+        <SortMenu />
         <button
           type="button"
           aria-label="Check again"

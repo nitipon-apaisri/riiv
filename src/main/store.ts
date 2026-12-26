@@ -11,7 +11,7 @@ import { z } from 'zod'
 import { editsSchema } from '../shared/list'
 import { DEFAULT_BLUR, lookSchema } from '../shared/look'
 
-const { theme, light, dark, icon, opacity, blur, zoom } = lookSchema.shape
+const { theme, light, dark, icon, opacity, blur, zoom, sort } = lookSchema.shape
 export const savedShape = {
   links: z.record(z.string(), z.string()).default({}),
   list: editsSchema.prefault({}),
@@ -21,9 +21,14 @@ export const savedShape = {
   icon: icon.catch('cream'),
   opacity: opacity.catch(100),
   blur: blur.catch(DEFAULT_BLUR),
-  zoom: zoom.catch(100)
+  zoom: zoom.catch(100),
+  sort: sort.catch('mine'),
+  /** Items that were not in the last export. Stays on this Mac. */
+  leftOut: z.array(z.string()).catch([])
 }
 export type Saved = z.infer<z.ZodObject<typeof savedShape>>
+/** What an export holds: everything but what stays on this Mac. */
+export type Exported = Omit<Saved, 'leftOut'>
 
 // Loose: settings written by a newer version stay in the file.
 const savedSchema = z.looseObject(savedShape)
@@ -44,7 +49,7 @@ export function openStore(dir: string) {
     get: (): Saved => saved,
     set,
     /** For an import: keeps the old file beside the new one. */
-    replace(next: Saved): void {
+    replace(next: Exported): void {
       if (existsSync(file)) {
         copyFileSync(file, file.replace(/\.json$/, `.before-import-${Date.now()}.json`))
       }

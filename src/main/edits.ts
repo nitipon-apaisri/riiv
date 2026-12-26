@@ -68,14 +68,14 @@ export function saveItem(builtIn: Item[], saved: Saved, input: unknown): Saved |
       ({ detect: other }) =>
         same(other.bundleIds, detect.bundleIds) || same(other.binaries, detect.binaries)
     )
-    if (twin && !list.deleted.includes(twin.id)) {
+    if (twin && !list.deleted.includes(twin.id) && !list.hidden.includes(twin.id)) {
       const shown = list.changed[twin.id]?.name ?? twin.name
       return { error: `${shown} is already on your list`, field: 'detect' }
     }
     id = twin?.id ?? randomUUID()
     if (twin) {
       // It comes back. A field left empty means "as it was", not "clear it".
-      list = { ...list, deleted: list.deleted.filter((other) => other !== id) }
+      list = { ...unhide(list, id), deleted: list.deleted.filter((other) => other !== id) }
       const before = { ...twin, ...list.changed[twin.id] }
       values = { ...values, description: values.description || before.description }
       link = link.trim() || linkOf(twin, saved.links)
@@ -110,9 +110,23 @@ export function moveItem(
   return { ...saved, list: { ...list, order } }
 }
 
-/** A built-in item is only hidden, so adding it again brings it back with its changes. */
+const unhide = (list: Edits, id: string): Edits => ({
+  ...list,
+  hidden: list.hidden.filter((other) => other !== id)
+})
+
+/** Takes an item out of view, or back into it. It stays on the list. */
+export function hideItem(builtIn: Item[], saved: Saved, id: string, hidden: boolean): Saved {
+  if (!mergeList(builtIn, saved.list).items.some((item) => item.id === id)) {
+    throw new Error('No such item')
+  }
+  const list = unhide(saved.list, id)
+  return { ...saved, list: hidden ? { ...list, hidden: [...list.hidden, id] } : list }
+}
+
+/** A built-in item is only marked, so adding it again brings it back with its changes. */
 export function deleteItem(builtIn: Item[], saved: Saved, id: string): Saved {
-  const { list } = saved
+  const list = unhide(saved.list, id)
   if (!mergeList(builtIn, list).items.some((item) => item.id === id)) {
     throw new Error('No such item')
   }
@@ -152,6 +166,23 @@ export function saveCategory(builtIn: Item[], saved: Saved, input: unknown): Sav
           : categories.map((c) => (c.id === id ? { id, label } : c))
     }
   }
+}
+
+/** Puts a category before another one, or last when `before` is null. */
+export function moveCategory(
+  builtIn: Item[],
+  saved: Saved,
+  id: string,
+  before: string | null
+): Saved {
+  const { categories } = mergeList(builtIn, saved.list)
+  const moved = categories.find((category) => category.id === id)
+  const others = categories.filter((category) => category.id !== id)
+  const place =
+    before === null ? others.length : others.findIndex((category) => category.id === before)
+  if (!moved || place < 0) throw new Error('No such category')
+  others.splice(place, 0, moved)
+  return { ...saved, list: { ...saved.list, categories: others } }
 }
 
 /** Its items go to `moveTo`, which can be null only when there are none. */

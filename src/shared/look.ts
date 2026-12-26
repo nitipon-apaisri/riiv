@@ -25,6 +25,10 @@ export type AppIcon = (typeof ICONS)[number]
 export const iconFile = (icon: AppIcon): string =>
   icon === 'cream' ? 'icon.png' : `variants/${icon}.png`
 
+/** How apps are shown inside a category. "mine" is the user's own order. */
+export const SORTS = ['mine', 'name', 'missing'] as const
+export type Sort = (typeof SORTS)[number]
+
 export const lookSchema = z.strictObject({
   theme: z.enum(['system', 'light', 'dark']),
   /** The background while the theme is light, and while it is dark. */
@@ -36,7 +40,8 @@ export const lookSchema = z.strictObject({
   opacity: z.int().min(MIN_OPACITY).max(100),
   /** Radius of the blur behind the window. */
   blur: z.int().min(0).max(MAX_BLUR),
-  zoom: z.literal(ZOOMS)
+  zoom: z.literal(ZOOMS),
+  sort: z.enum(SORTS)
 })
 export type Look = z.infer<typeof lookSchema>
 /** Only the look, out of everything that is saved. */

@@ -1,11 +1,11 @@
 import { useEffect, useId, useRef, type ComponentProps, type ReactNode } from 'react'
-import type { ListState, Problem } from '@shared/api'
+import type { Problem } from '@shared/api'
 import { glide } from '../glide'
-import { useStore } from '../store'
+import { useStore, type State } from '../store'
 import { Icon } from './Icon'
 
 /** Closes the form, and shows the saved list if there is one. */
-export function closeForm(saved: Partial<ListState> = {}): void {
+export function closeForm(saved: Partial<State> = {}): void {
   // The browser puts the keyboard back where it was, but only on a real close.
   document.querySelector('dialog')?.close()
   glide(() => useStore.setState({ ...saved, form: null, problem: null }))
@@ -14,7 +14,7 @@ export function closeForm(saved: Partial<ListState> = {}): void {
 /** Closes the form when the change is saved, or gives back what is wrong. */
 export async function submit(
   /** Null when the user cancelled, which leaves the form open. */
-  request: Promise<ListState | Problem | null>
+  request: Promise<Partial<State> | Problem | null>
 ): Promise<Problem | null> {
   const result = await request.catch(() => ({ error: "Couldn't save this. Try again." }))
   if (!result) return null

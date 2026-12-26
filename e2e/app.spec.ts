@@ -599,7 +599,21 @@ test('an exported list comes back on a Mac without any settings', async () => {
   await openSection(page, 'Backup')
   await choosePath(file)
   await button('Export…').press('Enter')
+  // One app, and a whole category but for one.
+  const tick = (name: string | RegExp) => page.getByRole('checkbox', { name })
+  await tick('Raycast').press('Space')
+  await tick(/^Browsers 2\/2$/).press('Space')
+  await tick('Brave').press('Space')
+  await expect(tick(/^Browsers 1\/2$/)).toBeChecked({ indeterminate: true })
+  await expect(page.getByText('2 left out')).toBeVisible()
+  await button(`Export ${catalog.length - 3}…`).press('Enter')
   await expect(page.getByText('Saved as My list.json')).toBeVisible()
+  // The choice is remembered, and nothing has left the list itself.
+  await button('Export…').press('Enter')
+  await expect(tick('Raycast')).not.toBeChecked()
+  await button('Cancel').press('Enter')
+  await button('My list').press('Enter')
+  await expect(page.getByRole('listitem')).toHaveCount(catalog.length - 1)
   await app.close()
 
   // The reset.
@@ -627,11 +641,13 @@ test('an exported list comes back on a Mac without any settings', async () => {
   await expect.poll(() => windowLook(page)).toEqual({ zoom: 110, opacity: 100 })
   await expect(page.getByText('Imported your list')).toBeVisible()
   expect(await icons()).toEqual([expect.stringMatching(/amber.*\.png$/)])
-  await expect(page.getByText('Brings back 1 built-in item')).toBeVisible()
+  await expect(page.getByText('Brings back 3 built-in items')).toBeVisible()
   await openSection(page, 'Appearance')
   await expect(page.getByRole('radio', { name: 'Amber' })).toBeChecked()
   await button('My list').press('Enter')
-  await expect(button('Edit Homebrew')).toHaveCount(0)
+  for (const name of ['Homebrew', 'Raycast', 'Google Chrome']) {
+    await expect(button(`Edit ${name}`)).toHaveCount(0)
+  }
   await button('Open the site for My Git').press('Enter')
   expect(await opened()).toEqual(['https://example.com/git'])
 
@@ -759,4 +775,94 @@ test('apps can be put in another order, by dragging and by keyboard', async () =
   page = await launch()
   expect(await rows('Essentials')).toEqual(['clt', 'homebrew'])
   expect((await rows('Productivity')).slice(0, 3)).toEqual(['raycast', 'git', 'shottr'])
+})
+
+test('apps can be hidden and shown again, by keyboard, and stay that way', async () => {
+  let page = await launch()
+  await checked(page)
+  const button = (name: string | RegExp) => page.getByRole('button', { name, exact: true })
+  const category = (name: string) => page.getByRole('region', { name, exact: true })
+  await expect(category('Hidden')).toHaveCount(0)
+
+  // The keyboard goes on to the next row, so more can be hidden.
+  await button('Hide Brave').press('Enter')
+  await expect(button('Hide Google Chrome')).toBeFocused()
+  await expect(page.getByText('Brave is hidden')).toBeAttached()
+  await button('Hide Google Chrome').press('Enter')
+  await expect(page.getByRole('main')).toBeFocused()
+  await expect(category('Browsers')).toHaveCount(0)
+  await button('Hide Git').click()
+  await expect(page.getByRole('listitem')).toHaveCount(catalog.length - 3)
+  await expect(button(`All ${catalog.length - 3}`)).toBeVisible()
+  await app.close()
+
+  page = await launch(catalog.length - 3)
+  await checked(page)
+  await expect(button('Hidden 3')).toHaveAttribute('aria-expanded', 'false')
+  await page.getByRole('searchbox').fill('version control')
+  await expect(category('Hidden').getByRole('listitem')).toHaveCount(1)
+  await page.getByRole('searchbox').fill('')
+  await button('Hidden 3').press('Enter')
+  await button('Show Brave').press('Enter')
+  await expect(button('Show Google Chrome')).toBeFocused()
+  await expect(category('Browsers').getByText('Brave', { exact: true })).toBeVisible()
+  await button('Show Google Chrome').press('Enter')
+  await button('Show Git').press('Enter')
+  await expect(category('Hidden')).toHaveCount(0)
+  await expect(page.getByRole('listitem')).toHaveCount(catalog.length)
+})
+
+test('sorting is remembered, and leaves the own order alone', async () => {
+  let page = await launch()
+  await checked(page)
+  const rows = (name: string) =>
+    page
+      .getByRole('region', { name, exact: true })
+      .getByRole('listitem')
+      .evaluateAll((all) => all.map((row) => row.dataset['glide']))
+  const sort = page.getByRole('combobox', { name: 'Sort' })
+  await sort.selectOption('Name')
+  await expect.poll(() => rows('Essentials')).toEqual(['clt', 'git', 'homebrew'])
+  await app.close()
+
+  page = await launch()
+  await checked(page)
+  expect(await rows('Essentials')).toEqual(['clt', 'git', 'homebrew'])
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  await button('Edit Homebrew').press('Alt+ArrowUp')
+
+  // A drag changes the category, and the order decides the place.
+  const git = page.getByRole('listitem').filter({ hasText: 'Version control' })
+  const raycast = page.getByRole('listitem').filter({ hasText: 'Launcher and shortcuts' })
+  await git.dragTo(raycast, { targetPosition: { x: 100, y: 8 } })
+  await expect.poll(async () => (await rows('Productivity')).includes('git')).toBe(true)
+  await page.getByRole('combobox', { name: 'Sort' }).selectOption('My order')
+  await expect.poll(() => rows('Essentials')).toEqual(['homebrew', 'clt'])
+  expect((await rows('Productivity')).at(0)).toBe('raycast')
+  expect((await rows('Productivity')).at(-1)).toBe('git')
+})
+
+test('categories can be put in another order, by dragging and by keyboard', async () => {
+  let page = await launch()
+  await checked(page)
+  const labels = async () =>
+    (await page.getByRole('heading', { level: 2 }).allInnerTexts()).slice(0, 3)
+  const heading = (name: string) => page.getByRole('heading', { name, exact: true })
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  expect(await labels()).toEqual(['Essentials', 'Development', 'AI'])
+
+  const essentials = page.getByRole('region', { name: 'Essentials' })
+  await heading('Productivity').dragTo(essentials, { targetPosition: { x: 100, y: 20 } })
+  await expect.poll(labels).toEqual(['Productivity', 'Essentials', 'Development'])
+
+  const pencil = button('Edit the category Productivity')
+  await pencil.press('Alt+ArrowUp')
+  await pencil.press('Alt+ArrowDown')
+  await expect.poll(labels).toEqual(['Essentials', 'Productivity', 'Development'])
+  await expect(pencil).toBeFocused()
+  await expect(page.getByText('Productivity is now 2 of 7 categories')).toBeAttached()
+  await app.close()
+
+  page = await launch()
+  expect(await labels()).toEqual(['Essentials', 'Productivity', 'Development'])
 })

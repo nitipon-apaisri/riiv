@@ -52,6 +52,7 @@ export function registerIpc(store: ReturnType<typeof openStore>): ReturnType<typ
   const listState = (): ListState => ({
     ...mergeList(builtIn, store.get().list),
     links: store.get().links,
+    hidden: store.get().list.hidden,
     deleted: store.get().list.deleted.filter((id) => builtIn.some((item) => item.id === id)).length
   })
   const savedState = (): SavedState => ({ ...listState(), look: lookOf(store.get()) })
@@ -72,7 +73,7 @@ export function registerIpc(store: ReturnType<typeof openStore>): ReturnType<typ
 
   type Handlers = { [K in keyof Api]: (...args: unknown[]) => ReturnType<Api[K]> }
   const handlers: Omit<Handlers, 'onSnapshot'> = {
-    load: async () => ({ ...savedState(), snapshot }),
+    load: async () => ({ ...savedState(), snapshot, leftOut: store.get().leftOut }),
     check: async () => checker.request(),
     appIcon: async (id) => {
       const path = snapshot.statuses[itemById(id).id]?.path
@@ -132,6 +133,8 @@ export function registerIpc(store: ReturnType<typeof openStore>): ReturnType<typ
           idSchema.nullable().parse(before)
         )
       ),
+    hideItem: async (id, hidden) =>
+      save(edits.hideItem(builtIn, store.get(), idSchema.parse(id), z.boolean().parse(hidden))),
     deleteItem: async (id) => save(edits.deleteItem(builtIn, store.get(), idSchema.parse(id))),
     restoreItems: async () => {
       const state = save(edits.restoreItems(store.get()))
@@ -142,6 +145,15 @@ export function registerIpc(store: ReturnType<typeof openStore>): ReturnType<typ
       const edited = edits.saveCategory(builtIn, store.get(), input)
       return 'error' in edited ? edited : save(edited)
     },
+    moveCategory: async (id, before) =>
+      save(
+        edits.moveCategory(
+          builtIn,
+          store.get(),
+          idSchema.parse(id),
+          idSchema.nullable().parse(before)
+        )
+      ),
     deleteCategory: async (id, moveTo) =>
       save(
         edits.deleteCategory(
@@ -151,8 +163,9 @@ export function registerIpc(store: ReturnType<typeof openStore>): ReturnType<typ
           idSchema.nullable().parse(moveTo)
         )
       ),
-    exportList: async () => {
-      const text = exportText(store.get())
+    exportList: async (input) => {
+      const leftOut = z.array(idSchema).parse(input)
+      const text = exportText(builtIn, store.get(), leftOut)
       // Better to hear it now than after the reset. Only a file edited by hand gets here.
       const check = readImport(builtIn, text)
       if ('error' in check)
@@ -163,6 +176,7 @@ export function registerIpc(store: ReturnType<typeof openStore>): ReturnType<typ
       })
       if (!filePath) return null
       await writeFile(filePath, text)
+      store.set({ leftOut })
       return { name: basename(filePath) }
     },
     importList: async () => {

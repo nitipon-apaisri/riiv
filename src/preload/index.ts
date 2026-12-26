@@ -13,11 +13,13 @@ const api: Api = {
   pickApp: () => ipcRenderer.invoke('pickApp'),
   saveItem: (input) => ipcRenderer.invoke('saveItem', input),
   moveItem: (id, category, before) => ipcRenderer.invoke('moveItem', id, category, before),
+  hideItem: (id, hidden) => ipcRenderer.invoke('hideItem', id, hidden),
   deleteItem: (id) => ipcRenderer.invoke('deleteItem', id),
   restoreItems: () => ipcRenderer.invoke('restoreItems'),
   saveCategory: (input) => ipcRenderer.invoke('saveCategory', input),
+  moveCategory: (id, before) => ipcRenderer.invoke('moveCategory', id, before),
   deleteCategory: (id, moveTo) => ipcRenderer.invoke('deleteCategory', id, moveTo),
-  exportList: () => ipcRenderer.invoke('exportList'),
+  exportList: (leftOut) => ipcRenderer.invoke('exportList', leftOut),
   importList: () => ipcRenderer.invoke('importList')
 }
 

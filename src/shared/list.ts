@@ -27,6 +27,8 @@ export const editsSchema = z.strictObject({
     .default({}),
   /** Built-in items only. */
   deleted: z.array(z.string()).default([]),
+  /** On the list, but out of view. */
+  hidden: z.array(z.string()).default([]),
   /** Item IDs in the user's order, deleted ones too. Missing until the user moves one. */
   order: z.array(z.string()).optional(),
   /** Missing until the user changes one. */
@@ -37,7 +39,7 @@ export const editsSchema = z.strictObject({
     .optional()
 })
 export type Edits = z.infer<typeof editsSchema>
-export const NO_EDITS: Edits = { added: [], changed: {}, deleted: [] }
+export const NO_EDITS: Edits = { added: [], changed: {}, deleted: [], hidden: [] }
 
 export type List = { categories: Category[]; items: Item[] }
 
