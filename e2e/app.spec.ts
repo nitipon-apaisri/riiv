@@ -397,7 +397,7 @@ test('moving with Tab shows a fill and never a ring', async () => {
   /** What the focused control looks like, with and without the keyboard on it. */
   const look = () =>
     page.locator(':focus').evaluate((element) => {
-      const shown = element.matches('[type=search], [type=radio]')
+      const shown = element.matches('[type=search], [type=radio], [type=checkbox]')
         ? element.parentElement!
         : element
       const read = () => {
@@ -426,7 +426,7 @@ test('moving with Tab shows a fill and never a ring', async () => {
   await walk(8)
   await page.keyboard.press('Escape')
   await page.getByRole('button', { name: 'Settings' }).press('Enter')
-  await walk(6)
+  await walk(7)
 })
 
 /** What the window really looks like, read from the window itself. */
@@ -570,6 +570,12 @@ test('the background of each theme and the app icon are remembered, by keyboard'
 
   await radio('App icon', 'Cream').press('ArrowLeft')
   await expect(radio('App icon', 'Two squares')).toBeChecked()
+  // Its circle is only drawn with Increase Contrast.
+  const circle = async () => (await radio('App icon', 'Two squares').boundingBox())!.width
+  expect(await circle()).toBeLessThan(2)
+  await page.emulateMedia({ contrast: 'more' })
+  expect(await circle()).toBeGreaterThan(10)
+  await page.emulateMedia({ contrast: null })
   await expect.poll(icons).toEqual([expect.stringMatching(/two-squares.*\.png$/)])
   await app.close()
 
@@ -579,6 +585,44 @@ test('the background of each theme and the app icon are remembered, by keyboard'
   await expect(radio('Light background', 'White')).toBeChecked()
   await expect(radio('Dark background', 'Charcoal')).toBeChecked()
   await expect(radio('App icon', 'Two squares')).toBeChecked()
+})
+
+test('the source badge and the status mark can be hidden, by keyboard, and stay that way', async () => {
+  let page = await launch()
+  const git = () => page.getByRole('listitem').filter({ hasText: 'Version control' })
+  const badge = () => git().locator('[title="Apple"], [title="Homebrew"], [title="Added by hand"]')
+  const mark = () => git().getByTitle('Installed', { exact: true })
+  const logo = () => git().locator('[class*="mask:"]')
+  const box = (name: string) => page.getByRole('checkbox', { name, exact: true })
+  await checked(page)
+  for (const part of [badge(), mark(), logo()]) await expect(part).toHaveCount(1)
+
+  await page.getByRole('button', { name: 'Settings' }).press('Enter')
+  // The preview follows at once, and can't be reached.
+  const sample = page.locator('[data-preview] li').first()
+  await expect(sample.getByTitle('Installed', { exact: true })).toHaveCount(1)
+  await expect(page.locator('[data-preview]')).toHaveAttribute('inert')
+  const badges = page.locator('[data-preview] [class*="h-4.5"][title]')
+  await expect(badges).not.toHaveCount(0)
+  await box('Source badge').press('Space')
+  await expect(badges).toHaveCount(0)
+  await page.getByRole('button', { name: 'My list', exact: true }).press('Enter')
+  await expect(badge()).toHaveCount(0)
+  await expect(mark()).toHaveCount(1)
+
+  await page.getByRole('button', { name: 'Settings' }).press('Enter')
+  await box('Status on the logo').press('Space')
+  await expect(sample.getByTitle('Installed', { exact: true })).toHaveCount(0)
+  await app.close()
+
+  page = await launch()
+  await checked(page)
+  for (const part of [badge(), mark(), logo()]) await expect(part).toHaveCount(0)
+  // Screen readers still get both.
+  await expect(git()).toContainText(/Installed.*Git.*(Apple|Homebrew|Added by hand)/)
+  await page.getByRole('button', { name: 'Settings' }).press('Enter')
+  await expect(box('Source badge')).not.toBeChecked()
+  await expect(box('Status on the logo')).not.toBeChecked()
 })
 
 test('an exported list comes back on a Mac without any settings', async () => {
@@ -593,12 +637,13 @@ test('an exported list comes back on a Mac without any settings', async () => {
   await button('Delete…').press('Enter')
   await button('Delete').press('Enter')
   await button('Settings').press('Enter')
-  await page.getByRole('radio', { name: 'Amber' }).check()
+  // As the mouse does: the radio button itself is not drawn.
+  await page.getByText('Amber', { exact: true }).click()
   await openSection(page, 'Window')
   await page.getByRole('combobox', { name: 'Zoom' }).selectOption('110%')
   await openSection(page, 'Backup')
   await choosePath(file)
-  await button('Export…').press('Enter')
+  await button('Export').press('Enter')
   // One app, and a whole category but for one.
   const tick = (name: string | RegExp) => page.getByRole('checkbox', { name })
   await tick('Raycast').press('Space')
@@ -606,10 +651,10 @@ test('an exported list comes back on a Mac without any settings', async () => {
   await tick('Brave').press('Space')
   await expect(tick(/^Browsers 1\/2$/)).toBeChecked({ indeterminate: true })
   await expect(page.getByText('2 left out')).toBeVisible()
-  await button(`Export ${catalog.length - 3}…`).press('Enter')
+  await button(`Export ${catalog.length - 3}`).press('Enter')
   await expect(page.getByText('Saved as My list.json')).toBeVisible()
   // The choice is remembered, and nothing has left the list itself.
-  await button('Export…').press('Enter')
+  await button('Export').press('Enter')
   await expect(tick('Raycast')).not.toBeChecked()
   await button('Cancel').press('Enter')
   await button('My list').press('Enter')
@@ -621,7 +666,7 @@ test('an exported list comes back on a Mac without any settings', async () => {
   page = await launch()
   await button('Settings').press('Enter')
   await openSection(page, 'Backup')
-  await button('Import…').press('Enter')
+  await button('Import').press('Enter')
   await expect(button('Cancel')).toBeFocused()
 
   // Files that are refused change nothing.

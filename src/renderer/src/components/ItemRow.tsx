@@ -112,6 +112,7 @@ export function ShowButton({ item, quiet = false }: { item: Item; quiet?: boolea
 export function ItemRow({ item, mark, onMove, hidden = false }: Props) {
   const status = useStore((s) => s.statuses[item.id])
   const link = useStore((s) => linkOf(item, s.links))
+  const { badges, marks } = useStore((s) => s.look)
   const state = status?.state ?? 'checking'
   const [first] = useState(state)
   const appPath = status?.path?.endsWith('.app') ? status.path : undefined
@@ -142,15 +143,25 @@ export function ItemRow({ item, mark, onMove, hidden = false }: Props) {
       className={`${mark ? MARKS[mark] : ''} group flex min-h-12 break-inside-avoid items-center gap-3 rounded-[9px] pr-1.5 pl-2 hover:bg-accent`}
     >
       <span className={`relative flex-none ${state === 'missing' ? FADED : ''}`}>
-        <span className={`grid size-8 place-items-center ${CUT[state]}`}>
+        <span className={`grid size-8 place-items-center ${marks ? CUT[state] : ''}`}>
           <ItemIcon item={item} appPath={appPath} />
         </span>
-        {state !== 'missing' && <Mark state={state} isNew={first !== 'installed'} />}
+        {state !== 'missing' &&
+          (marks ? (
+            <Mark state={state} isNew={first !== 'installed'} />
+          ) : (
+            <span className="sr-only">{STATES[state]}</span>
+          ))}
       </span>
       <span className={`flex min-w-0 flex-1 flex-col ${state === 'missing' ? FADED : ''}`}>
         <span className="flex items-center gap-1.75">
           <span className="truncate font-medium">{item.name}</span>
-          {status?.source && (
+          {status?.source && !badges && (
+            <span className="relative">
+              <span className="sr-only">{SOURCES[status.source]}</span>
+            </span>
+          )}
+          {status?.source && badges && (
             <span title={SOURCES[status.source]} className={`flex ${BADGE}`}>
               <Icon
                 name={status.source}

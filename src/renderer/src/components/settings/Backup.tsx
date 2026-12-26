@@ -1,4 +1,5 @@
 import { useStore } from '../../store'
+import { Icon } from '../Icon'
 import { ActionButton, Row, Title } from './parts'
 
 export function Backup() {
@@ -29,12 +30,14 @@ export function Backup() {
         hint="Saves your list, links and appearance to a file. Keep it somewhere a reset can’t reach, such as iCloud Drive."
       >
         <ActionButton onClick={() => useStore.setState({ form: { kind: 'export' }, notice: '' })}>
-          Export…
+          <Icon name="export" />
+          Export
         </ActionButton>
       </Row>
       <Row title="Import" hint="Replaces your list, links and appearance with the ones in a file">
         <ActionButton onClick={() => useStore.setState({ form: { kind: 'import' } })}>
-          Import…
+          <Icon name="manual" />
+          Import
         </ActionButton>
       </Row>
       {deleted > 0 && (

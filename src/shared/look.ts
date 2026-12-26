@@ -41,7 +41,10 @@ export const lookSchema = z.strictObject({
   /** Radius of the blur behind the window. */
   blur: z.int().min(0).max(MAX_BLUR),
   zoom: z.literal(ZOOMS),
-  sort: z.enum(SORTS)
+  sort: z.enum(SORTS),
+  /** On a row of the list: where an app came from, and its status on the logo. */
+  badges: z.boolean(),
+  marks: z.boolean()
 })
 export type Look = z.infer<typeof lookSchema>
 /** Only the look, out of everything that is saved. */
