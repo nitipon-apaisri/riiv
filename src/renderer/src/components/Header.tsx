@@ -11,9 +11,9 @@ const TABS: [Tab, string][] = [
 ]
 
 const SORT_LABELS: Record<Sort, string> = {
-  mine: 'My order',
+  mine: 'Sequence',
   name: 'Name',
-  missing: 'Missing first'
+  missing: 'Not installed'
 }
 
 /** The Mac's own menu, under an icon. */

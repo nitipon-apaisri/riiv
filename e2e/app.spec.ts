@@ -858,7 +858,7 @@ test('sorting is remembered, and leaves the own order alone', async () => {
   const raycast = page.getByRole('listitem').filter({ hasText: 'Launcher and shortcuts' })
   await git.dragTo(raycast, { targetPosition: { x: 100, y: 8 } })
   await expect.poll(async () => (await rows('Productivity')).includes('git')).toBe(true)
-  await page.getByRole('combobox', { name: 'Sort' }).selectOption('My order')
+  await page.getByRole('combobox', { name: 'Sort' }).selectOption('Sequence')
   await expect.poll(() => rows('Essentials')).toEqual(['homebrew', 'clt'])
   expect((await rows('Productivity')).at(0)).toBe('raycast')
   expect((await rows('Productivity')).at(-1)).toBe('git')
