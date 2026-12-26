@@ -2,6 +2,18 @@
 
 Newest first. Each entry: the question, the decision and why, and what is not verified.
 
+## 2026-12-26: Settings, export and import
+
+- **Left out:** window blur, because it needs a private Apple function. The terminal waits for M4.
+- **Theme:** Light and Dark now stay as chosen, in Settings and from the rail. Following the Mac is its own choice, System, so the M3 rule about switching back is gone.
+- **Opacity:** the window is always see-through (`transparent: true`) and the page paints the background. Electron's documentation says such a window has no shadow on macOS and can't be resized. Tried on macOS 27 with Electron 45: it has both, and at 100% it looks the same except for the hairline around the edge.
+- **Panels when see-through:** denser than on the boards, dark ones at 70% `#2B2C30` and light ones at 62% white. With the boards' values, small text over a white wallpaper had a contrast of about 2:1. Now all text in the panels has at least 4.5:1 at 50% opacity.
+- **Menu:** Electron's own menu had Zoom In and Zoom Out, which changed the zoom without the setting knowing. The app has its own menu without them.
+- **Export:** one JSON file with the list, links and appearance. It is checked before it is saved, so a file that can't be imported again is never written.
+- **Import:** replaces everything after asking. The old settings stay beside the new ones as `settings.before-import-<time>.json`. The file must carry the app's marker and pass the same checks as typed input. Anything else in it is left out.
+
+Not verified: older macOS versions, the real save and open dialogs, and a file in iCloud Drive that isn't downloaded yet.
+
 ## 2026-12-26: The editable list
 
 The owner asked for this before the first release. It replaces "The list is built into the app" in the design document. The approaches are in `.claude/plans/2026-12-26-edit-list-settings-motion.md`.
@@ -16,8 +28,6 @@ The owner asked for this before the first release. It replaces "The list is buil
 - **Dragging** changes the category only. The place inside it follows the list order.
 - **A deleted category** comes back if a later version puts an item in it, so no item can get lost.
 - **Stubs:** all 78 names that share a file with `/usr/bin/git` are now ignored without the Command Line Tools. Before, `swift` or `gcc` would have shown as installed.
-
-Known limit until Settings arrives: a deleted Homebrew, Command Line Tools or nvm can't be brought back, because they are found by path and the form only takes apps and commands.
 
 ## 2026-12-26: M3, links and saved settings
 

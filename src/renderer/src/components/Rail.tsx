@@ -1,5 +1,5 @@
 import { useSyncExternalStore, type ComponentProps } from 'react'
-import { useStore } from '../store'
+import { changeLook, useStore } from '../store'
 import { Icon } from './Icon'
 
 const dark = matchMedia('(prefers-color-scheme: dark)')
@@ -14,7 +14,7 @@ function RailButton({ label, ...props }: { label: string } & ComponentProps<'but
       type="button"
       aria-label={label}
       title={label}
-      className="grid size-9 place-items-center rounded-[10px] hover:bg-accent aria-[current=page]:bg-secondary"
+      className="grid size-9 place-items-center rounded-[10px] hover:bg-accent aria-[current=page]:bg-secondary in-data-[glass=true]:aria-[current=page]:bg-card"
       {...props}
     />
   )
@@ -22,6 +22,7 @@ function RailButton({ label, ...props }: { label: string } & ComponentProps<'but
 
 export function Rail() {
   const checking = useStore((state) => state.checking)
+  const view = useStore((state) => state.view)
   const other = useSyncExternalStore(onThemeChange, () => dark.matches) ? 'light' : 'dark'
   return (
     <nav
@@ -30,8 +31,8 @@ export function Rail() {
     >
       <RailButton
         label="My list"
-        aria-current="page"
-        onClick={() => useStore.setState({ tab: 'all', query: '' })}
+        aria-current={view === 'list' ? 'page' : undefined}
+        onClick={() => useStore.setState({ view: 'list', tab: 'all', query: '' })}
       >
         <Icon name="list" size={18} />
       </RailButton>
@@ -49,11 +50,15 @@ export function Rail() {
         />
       </RailButton>
       <div className="flex-1" />
-      <RailButton
-        label={`Switch to ${other} theme`}
-        onClick={() => void window.api.setTheme(other)}
-      >
+      <RailButton label={`Switch to ${other} theme`} onClick={() => changeLook({ theme: other })}>
         <Icon name={other === 'light' ? 'sun' : 'moon'} size={18} />
+      </RailButton>
+      <RailButton
+        label="Settings"
+        aria-current={view === 'settings' ? 'page' : undefined}
+        onClick={() => useStore.setState({ view: 'settings', notice: '' })}
+      >
+        <Icon name="settings" size={18} />
       </RailButton>
     </nav>
   )

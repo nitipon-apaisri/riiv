@@ -111,6 +111,11 @@ export function deleteItem(builtIn: Item[], saved: Saved, id: string): Saved {
   return { list: { ...list, changed, added: list.added.filter((item) => item.id !== id) }, links }
 }
 
+/** Brings back every deleted built-in item. */
+export function restoreItems(saved: Saved): Saved {
+  return { ...saved, list: { ...saved.list, deleted: [] } }
+}
+
 export function saveCategory(builtIn: Item[], saved: Saved, input: unknown): Saved | Problem {
   const form = parse(categoryInput, input)
   if (isProblem(form)) return form

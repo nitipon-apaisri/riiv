@@ -1,9 +1,10 @@
 import { join } from 'node:path'
-import { app, BrowserWindow, nativeTheme } from 'electron'
+import { app, BrowserWindow, Menu, nativeTheme } from 'electron'
 import { registerIpc } from './ipc'
 import { openStore } from './store'
+import { buttonPosition } from './window'
 
-function createWindow(onFocus: () => void): void {
+function createWindow(zoom: number, onFocus: () => void): void {
   const win = new BrowserWindow({
     width: 1280,
     height: 840,
@@ -11,15 +12,16 @@ function createWindow(onFocus: () => void): void {
     minHeight: 560,
     show: false,
     title: 'Mac In Time',
-    // --window in index.css, so the first frame has the right color.
-    backgroundColor: nativeTheme.shouldUseDarkColors ? '#1c1d20' : '#fef3e2',
+    // Lets the opacity setting show what is behind. The page paints the background.
+    transparent: true,
     titleBarStyle: 'hiddenInset',
-    trafficLightPosition: { x: 16, y: 19 },
+    trafficLightPosition: buttonPosition(zoom),
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       contextIsolation: true,
       nodeIntegration: false,
-      sandbox: true
+      sandbox: true,
+      zoomFactor: zoom / 100
     }
   })
   win.once('ready-to-show', () => win.show())
@@ -49,9 +51,26 @@ if (!app.requestSingleInstanceLock()) {
     nativeTheme.themeSource = store.get().theme
     const checker = registerIpc(store)
     checker.request()
-    createWindow(checker.focus)
+    // Electron's own menu can zoom without the setting knowing.
+    Menu.setApplicationMenu(
+      Menu.buildFromTemplate([
+        { role: 'appMenu' },
+        { role: 'editMenu' },
+        {
+          label: 'View',
+          submenu: [
+            ...(app.isPackaged ? [] : ([{ role: 'reload' }, { role: 'toggleDevTools' }] as const)),
+            { role: 'togglefullscreen' }
+          ]
+        },
+        { role: 'windowMenu' }
+      ])
+    )
+    createWindow(store.get().zoom, checker.focus)
     app.on('activate', () => {
-      if (BrowserWindow.getAllWindows().length === 0) createWindow(checker.focus)
+      if (BrowserWindow.getAllWindows().length === 0) {
+        createWindow(store.get().zoom, checker.focus)
+      }
     })
   })
 

@@ -5,6 +5,8 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { openStore } from '../src/main/store'
 import { NO_EDITS } from '../src/shared/list'
 
+const DEFAULTS = { links: {}, list: NO_EDITS, theme: 'system', opacity: 100, zoom: 100 }
+
 let dir: string
 let file: string
 beforeEach(() => {
@@ -18,15 +20,18 @@ afterEach(() => {
 
 test('starts with defaults, and reads back what it saved', () => {
   const store = openStore(join(dir, 'new-folder'))
-  expect(store.get()).toEqual({ links: {}, list: NO_EDITS, theme: 'system' })
+  expect(store.get()).toEqual(DEFAULTS)
   store.set({ links: { git: '' } })
   store.set({ theme: 'dark' })
   const list = { ...NO_EDITS, deleted: ['git'] }
   store.set({ list })
+  store.set({ opacity: 74, zoom: 125 })
   expect(openStore(join(dir, 'new-folder')).get()).toEqual({
     links: { git: '' },
     list,
-    theme: 'dark'
+    theme: 'dark',
+    opacity: 74,
+    zoom: 125
   })
   expect(readdirSync(join(dir, 'new-folder'))).toEqual(['settings.json'])
 })
@@ -40,22 +45,26 @@ test.each([
   vi.spyOn(console, 'error').mockImplementation(() => {})
   writeFileSync(file, text)
   const store = openStore(dir)
-  expect(store.get()).toEqual({ links: {}, list: NO_EDITS, theme: 'system' })
+  expect(store.get()).toEqual(DEFAULTS)
   store.set({ theme: 'light' })
   const [backup] = readdirSync(dir).filter((name) => name.includes('damaged'))
   expect(readFileSync(join(dir, backup!), 'utf8')).toBe(text)
 })
 
 test('keeps links for items it does not know, and settings from a newer version', () => {
-  writeFileSync(file, '{"links": {"gone": "https://a.com/"}, "theme": "sepia", "zoom": 110}')
+  writeFileSync(
+    file,
+    '{"links": {"gone": "https://a.com/"}, "theme": "sepia", "opacity": 5, "zoom": 99, "future": 1}'
+  )
   const store = openStore(dir)
-  expect(store.get()).toMatchObject({ links: { gone: 'https://a.com/' }, theme: 'system' })
+  const links = { gone: 'https://a.com/' }
+  expect(store.get()).toMatchObject({ ...DEFAULTS, links })
   store.set({ theme: 'dark' })
   expect(JSON.parse(readFileSync(file, 'utf8'))).toEqual({
-    links: { gone: 'https://a.com/' },
-    list: NO_EDITS,
+    ...DEFAULTS,
+    links,
     theme: 'dark',
-    zoom: 110
+    future: 1
   })
 })
 
@@ -65,4 +74,21 @@ test('a save that fails says so and changes nothing', () => {
   writeFileSync(dir, 'a file where the folder should be')
   expect(() => store.set({ theme: 'dark' })).toThrow()
   expect(store.get().theme).toBe('system')
+})
+
+test('replacing everything keeps the old file beside the new one', () => {
+  const store = openStore(dir)
+  store.set({ theme: 'dark' })
+  const old = readFileSync(file, 'utf8')
+  const next = { ...store.get(), opacity: 60 }
+  store.replace(next)
+  expect(openStore(dir).get()).toEqual(next)
+  const [backup] = readdirSync(dir).filter((name) => name.includes('before-import'))
+  expect(readFileSync(join(dir, backup!), 'utf8')).toBe(old)
+})
+
+test('replacing works before anything was saved', () => {
+  const store = openStore(join(dir, 'new-folder'))
+  store.replace({ ...store.get(), theme: 'dark' })
+  expect(openStore(join(dir, 'new-folder')).get().theme).toBe('dark')
 })

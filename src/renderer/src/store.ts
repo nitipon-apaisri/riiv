@@ -1,28 +1,37 @@
 import { create } from 'zustand'
-import type { ListState, Problem, Snapshot } from '@shared/api'
+import type { Problem, SavedState, Snapshot } from '@shared/api'
+import type { Look } from '@shared/look'
 import type { Tab } from './lib/list'
 
 /** The form that is open. A null ID adds a new one. */
 type Form =
   | { kind: 'choice' }
+  | { kind: 'import' }
   | { kind: 'item'; id: string | null; focus?: 'link'; problem?: Problem }
   | { kind: 'category'; id: string | null }
 
 type State = Snapshot &
-  ListState & {
+  SavedState & {
+    view: 'list' | 'settings'
     tab: Tab
     query: string
     form: Form | null
     /** Something that went wrong outside a form. */
     problem: string | null
+    /** What just went well, shown in Settings. */
+    notice: string
   }
 
 export const useStore = create<State>()(() => ({
   items: [],
   categories: [],
   links: {},
+  deleted: 0,
+  look: { theme: 'system', opacity: 100, zoom: 100 },
+  view: 'list',
   form: null,
   problem: null,
+  notice: '',
   checking: true,
   statuses: {},
   tab: 'all',
@@ -31,6 +40,14 @@ export const useStore = create<State>()(() => ({
 
 export async function connect(): Promise<void> {
   window.api.onSnapshot((snapshot) => useStore.setState(snapshot))
-  const { snapshot, ...list } = await window.api.load()
-  useStore.setState({ ...list, ...snapshot })
+  const { snapshot, ...saved } = await window.api.load()
+  useStore.setState({ ...saved, ...snapshot })
+}
+
+/** Shown at once, then saved. */
+export function changeLook(change: Partial<Look>): void {
+  useStore.setState(({ look }) => ({ look: { ...look, ...change }, problem: null }))
+  window.api.setLook(change).catch(() => {
+    useStore.setState({ problem: "Couldn't save this setting. Try again." })
+  })
 }

@@ -1,29 +1,50 @@
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  writeFileSync
+} from 'node:fs'
 import { join } from 'node:path'
 import { z } from 'zod'
 import { editsSchema } from '../shared/list'
+import { lookSchema } from '../shared/look'
 
-// Loose: settings written by a newer version stay in the file.
-const savedSchema = z.looseObject({
+const { theme, opacity, zoom } = lookSchema.shape
+export const savedShape = {
   links: z.record(z.string(), z.string()).default({}),
   list: editsSchema.prefault({}),
-  theme: z.enum(['system', 'light', 'dark']).catch('system')
-})
-type Saved = z.infer<typeof savedSchema>
+  theme: theme.catch('system'),
+  opacity: opacity.catch(100),
+  zoom: zoom.catch(100)
+}
+export type Saved = z.infer<z.ZodObject<typeof savedShape>>
+
+// Loose: settings written by a newer version stay in the file.
+const savedSchema = z.looseObject(savedShape)
 
 /** The user's settings, in one small file that is read once and written on every change. */
 export function openStore(dir: string) {
   const file = join(dir, 'settings.json')
   let saved = load(file)
+  function set(change: Partial<Saved>): void {
+    const next = { ...saved, ...change }
+    mkdirSync(dir, { recursive: true })
+    // Written beside it, then swapped in, so a crash can't leave half a file.
+    writeFileSync(`${file}.tmp`, JSON.stringify(next, null, 2))
+    renameSync(`${file}.tmp`, file)
+    saved = next
+  }
   return {
     get: (): Saved => saved,
-    set(change: Partial<Pick<Saved, 'links' | 'list' | 'theme'>>): void {
-      const next = { ...saved, ...change }
-      mkdirSync(dir, { recursive: true })
-      // Written beside it, then swapped in, so a crash can't leave half a file.
-      writeFileSync(`${file}.tmp`, JSON.stringify(next, null, 2))
-      renameSync(`${file}.tmp`, file)
-      saved = next
+    set,
+    /** For an import: keeps the old file beside the new one. */
+    replace(next: Saved): void {
+      if (existsSync(file)) {
+        copyFileSync(file, file.replace(/\.json$/, `.before-import-${Date.now()}.json`))
+      }
+      set(next)
     }
   }
 }

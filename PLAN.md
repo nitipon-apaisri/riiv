@@ -13,7 +13,8 @@ Design: https://claude.ai/artifact/U6V9RumoSoReARjMHRxH6A. Why it exists, and th
 - Lets the user add, edit, move and delete items and categories
 - Opens each item's official site from an icon, with a link the user can add, change or clear
 - Includes a real terminal in the bottom panel
-- Has light and dark themes, plus window opacity, window blur and zoom settings
+- Has light and dark themes, plus window opacity and zoom settings
+- Exports the list, links and appearance to a file, and imports it again after a reset
 
 **Version 1 does not do this**
 
@@ -107,7 +108,7 @@ type Saved = {
   }
   theme: 'system' | 'light' | 'dark'
   opacity: number // 50 to 100, default 100
-  blur: number // 0 to 64, default 49
+  blur: number // 0 to 64, default 49, not built yet
   zoom: 80 | 90 | 100 | 110 | 125 | 150
   terminalOpen: boolean
 }
@@ -198,6 +199,8 @@ Never show status by color alone. Everything must work from the keyboard, includ
 - **Window blur radius:** 0 to 64. No effect at 100% opacity, so say so there.
 - **Zoom:** 80% to 150%, using `webContents.setZoomFactor`
 - **Reset to default:** resets opacity, blur and zoom
+- **Export and Import:** the list, links and appearance, in one file
+- **Restore deleted apps:** shown when a built-in item was deleted
 
 **Window blur:** Electron's `vibrancy` has fixed styles and no radius. An adjustable one needs a small native add-on calling `CGSSetWindowBackgroundBlurRadius`, a private Apple function that other terminal apps also use. It can break in a macOS update, so look it up at runtime and fall back to no blur if it's missing. The window must be created with `transparent: true`.
 
@@ -340,9 +343,9 @@ Finish and check each one before starting the next.
 - [ ] Done when `brew install ripgrep` typed there flips ripgrep to installed without pressing Check again
 - [ ] Done when a `sudo` password prompt works and `vim` displays correctly
 
-**M5: Settings.** Opacity, blur, zoom, reset.
+**M5: Settings.** Opacity, zoom, reset, export and import. Blur comes later.
 
-- [ ] Done when every setting survives a restart and the text is readable at 50% opacity over a white and a black wallpaper
+- [x] Done when every setting survives a restart and the text is readable at 50% opacity over a white and a black wallpaper
 
 **M6: Release.** DMG, signed ad hoc, on a public GitHub release. The first release comes after M3 and covers what exists by then.
 

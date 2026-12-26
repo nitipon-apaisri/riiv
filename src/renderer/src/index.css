@@ -38,6 +38,17 @@
   --mark: #d4621a;
 }
 
+/*
+ * See-through windows: denser panels, or text would be lost over a white or black wallpaper. All
+ * text on them keeps 4.5:1 at 50% opacity.
+ */
+[data-theme='dark'][data-glass='true'] {
+  --panel: rgb(43 44 48 / 70%);
+}
+[data-theme='light'][data-glass='true'] {
+  --panel: rgb(255 255 255 / 62%);
+}
+
 /* shadcn's color names, pointed at the tokens above. */
 @theme inline {
   --color-background: var(--window);
@@ -61,7 +72,8 @@
 
 @layer base {
   body {
-    background: var(--window);
+    /* --opacity is the user's setting. */
+    background: color-mix(in srgb, var(--window) var(--opacity, 100%), transparent);
     color: var(--text);
     font: 13px/18px var(--font-sans);
     cursor: default;
@@ -70,6 +82,24 @@
   /* Chromium picks the thumb from the panel's own color, near-white even in dark, so it vanished. */
   * {
     scrollbar-color: color-mix(in srgb, var(--text-muted) 55%, transparent) transparent;
+  }
+  input[type='range'] {
+    appearance: none;
+    height: 4px;
+    border-radius: 2px;
+    /* --fill is how far along the thumb is. */
+    background: linear-gradient(var(--mark), var(--mark)) 0 0 / var(--fill) 100% no-repeat
+      var(--control);
+  }
+  input[type='range']::-webkit-slider-thumb {
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: white;
+    box-shadow:
+      0 0 0 1px rgb(42 26 14 / 20%),
+      0 2px 5px rgb(42 26 14 / 35%);
   }
   progress {
     appearance: none;
@@ -92,10 +122,13 @@
   outline: none;
 }
 button:not(.bg-primary):focus-visible,
-dialog select:focus-visible,
+select:focus-visible,
 label:has([type='radio']:focus-visible) {
   background-color: color-mix(in srgb, var(--text) 20%, transparent);
   color: var(--text);
+}
+input[type='range']:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 7px color-mix(in srgb, var(--text) 20%, transparent);
 }
 /* Text fields also show a cursor, so they need less. */
 dialog input:focus-visible,

@@ -1,20 +1,15 @@
-import { realpath } from 'node:fs/promises'
+import { readFile, realpath, stat, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
-import {
-  BrowserWindow,
-  dialog,
-  ipcMain,
-  nativeImage,
-  nativeTheme,
-  shell,
-  systemPreferences
-} from 'electron'
+import { basename } from 'node:path'
+import { BrowserWindow, dialog, ipcMain, nativeImage, nativeTheme, shell } from 'electron'
 import { z } from 'zod'
 import catalog from '../../catalog/catalog.json'
-import type { Api, ListState, Problem, Snapshot } from '../shared/api'
+import type { Api, ListState, Problem, SavedState, Snapshot } from '../shared/api'
 import { catalogSchema, type Item } from '../shared/catalog.schema'
 import { linkOf } from '../shared/link'
 import { mergeList } from '../shared/list'
+import { lookSchema } from '../shared/look'
+import { exportText, MAX_SIZE, readImport } from './backup'
 import { createChecker } from './checker'
 import { detectAll } from './detect'
 import { appDirs, identifyApp } from './detect/apps'
@@ -23,8 +18,8 @@ import { run } from './detect/run'
 import * as edits from './edits'
 import { LINK_ERROR, webAddress } from './links'
 import type { openStore } from './store'
+import { setZoom } from './window'
 
-const themeSchema = z.enum(['system', 'light', 'dark'])
 const idSchema = z.string()
 
 /** Sets up everything behind `window.api` and gives back the checker. */
@@ -56,8 +51,19 @@ export function registerIpc(store: ReturnType<typeof openStore>): ReturnType<typ
 
   const listState = (): ListState => ({
     ...mergeList(builtIn, store.get().list),
-    links: store.get().links
+    links: store.get().links,
+    deleted: store.get().list.deleted.filter((id) => builtIn.some((item) => item.id === id)).length
   })
+  const savedState = (): SavedState => {
+    const { theme, opacity, zoom } = store.get()
+    return { ...listState(), look: { theme, opacity, zoom } }
+  }
+  /** Theme and zoom. The interface applies the opacity itself. */
+  function showLook(): void {
+    const { theme, zoom } = store.get()
+    nativeTheme.themeSource = theme
+    for (const win of BrowserWindow.getAllWindows()) setZoom(win, zoom)
+  }
   type Edited = Exclude<ReturnType<typeof edits.saveItem>, Problem>
   function save(edited: Edited): ListState {
     store.set(edited)
@@ -66,7 +72,7 @@ export function registerIpc(store: ReturnType<typeof openStore>): ReturnType<typ
 
   type Handlers = { [K in keyof Api]: (...args: unknown[]) => ReturnType<Api[K]> }
   const handlers: Omit<Handlers, 'onSnapshot'> = {
-    load: async () => ({ ...listState(), snapshot }),
+    load: async () => ({ ...savedState(), snapshot }),
     check: async () => checker.request(),
     appIcon: async (id) => {
       const path = snapshot.statuses[itemById(id).id]?.path
@@ -78,15 +84,10 @@ export function registerIpc(store: ReturnType<typeof openStore>): ReturnType<typ
       })
       return icon.toDataURL({ scaleFactor: 2 })
     },
-    setTheme: async (input) => {
-      const theme = themeSchema.parse(input)
-      // Switching back to what the Mac uses means following the Mac again.
-      const systemTheme =
-        systemPreferences.getUserDefault('AppleInterfaceStyle', 'string') === 'Dark'
-          ? 'dark'
-          : 'light'
-      nativeTheme.themeSource = theme === systemTheme ? 'system' : theme
-      store.set({ theme: nativeTheme.themeSource })
+    setLook: async (input) => {
+      const change = lookSchema.partial().parse(input)
+      store.set(change)
+      showLook()
     },
     openLink: async (id) => {
       // Checked again here, because the saved file can be edited by hand.
@@ -123,6 +124,11 @@ export function registerIpc(store: ReturnType<typeof openStore>): ReturnType<typ
     moveItem: async (id, category) =>
       save(edits.moveItem(builtIn, store.get(), idSchema.parse(id), idSchema.parse(category))),
     deleteItem: async (id) => save(edits.deleteItem(builtIn, store.get(), idSchema.parse(id))),
+    restoreItems: async () => {
+      const state = save(edits.restoreItems(store.get()))
+      checker.request()
+      return state
+    },
     saveCategory: async (input) => {
       const edited = edits.saveCategory(builtIn, store.get(), input)
       return 'error' in edited ? edited : save(edited)
@@ -135,7 +141,42 @@ export function registerIpc(store: ReturnType<typeof openStore>): ReturnType<typ
           idSchema.parse(id),
           idSchema.nullable().parse(moveTo)
         )
-      )
+      ),
+    exportList: async () => {
+      const text = exportText(store.get())
+      // Better to hear it now than after the reset. Only a file edited by hand gets here.
+      const check = readImport(builtIn, text)
+      if ('error' in check)
+        return { error: "Your settings file has a mistake, so it can't be exported." }
+      const { filePath } = await dialog.showSaveDialog({
+        defaultPath: 'Mac In Time.json',
+        filters: [{ name: 'JSON', extensions: ['json'] }]
+      })
+      if (!filePath) return null
+      await writeFile(filePath, text)
+      return { name: basename(filePath) }
+    },
+    importList: async () => {
+      const { filePaths } = await dialog.showOpenDialog({
+        properties: ['openFile'],
+        filters: [{ name: 'JSON', extensions: ['json'] }]
+      })
+      const [path] = filePaths
+      if (!path) return null
+      let text = ''
+      try {
+        // Looked at first, so a huge file is never read. Empty text is refused below.
+        if ((await stat(path)).size <= MAX_SIZE) text = await readFile(path, 'utf8')
+      } catch {
+        return { error: "Couldn't read this file." }
+      }
+      const next = readImport(builtIn, text)
+      if ('error' in next) return next
+      store.replace(next)
+      showLook()
+      checker.request()
+      return savedState()
+    }
   }
   for (const [name, handler] of Object.entries(handlers)) {
     ipcMain.handle(name, (_event, ...args: unknown[]) => handler(...args))

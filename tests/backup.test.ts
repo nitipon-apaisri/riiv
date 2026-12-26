@@ -1,0 +1,68 @@
+import { expect, test } from 'vitest'
+import { exportText, readImport } from '../src/main/backup'
+import type { Item } from '../src/shared/catalog.schema'
+import { NO_EDITS } from '../src/shared/list'
+import type { Saved } from '../src/main/store'
+
+const git: Item = {
+  id: 'git',
+  name: 'Git',
+  description: '',
+  category: 'essentials',
+  url: '',
+  detect: { binaries: ['git'] }
+}
+const added = { ...git, id: 'mine', name: 'Mine', url: '' as const, detect: { binaries: ['mine'] } }
+const saved: Saved = {
+  links: { git: '', mine: 'https://example.com/' },
+  list: { ...NO_EDITS, added: [added], deleted: ['git'], categories: [{ id: 'x', label: 'X' }] },
+  theme: 'dark',
+  opacity: 74,
+  zoom: 125
+}
+const file = (change: object) => JSON.stringify({ ...JSON.parse(exportText(saved)), ...change })
+const withList = (change: object) => file({ list: { ...saved.list, ...change } })
+
+test('what is exported can be imported', () => {
+  expect(readImport([git], exportText(saved))).toEqual(saved)
+})
+
+test('settings this version does not know are left out', () => {
+  expect(readImport([git], file({ future: 1 }))).toEqual(saved)
+})
+
+test.each([
+  ['nothing', ''],
+  ['broken JSON', '{"app":'],
+  ['another JSON file', '{"name": "x", "links": {}}'],
+  ['an empty object', '{}'],
+  ['a list', '[]'],
+  ['a script as a link', file({ links: { git: 'javascript:alert(1)' } })],
+  ['a word as a link', file({ links: { git: 'hello' } })],
+  ['a file as a link', file({ links: { git: 'file:///etc/passwd' } })],
+  ['a link that hides its site', file({ links: { git: 'https://apple.com@example.com/' } })],
+  [
+    'an added app with a link of its own',
+    withList({ added: [{ ...added, url: 'https://a.com' }] })
+  ],
+  ['a path as a command', withList({ added: [{ ...added, detect: { binaries: ['../x'] } }] })],
+  ['the same app twice', withList({ added: [added, added] })],
+  ['an added app with a built-in ID', withList({ added: [{ ...added, id: 'git' }] })],
+  [
+    'the same category twice',
+    withList({ categories: [saved.list.categories![0], { id: 'x', label: 'Y' }] })
+  ],
+  ['no categories', withList({ categories: [] })],
+  ['a name that is too long', withList({ changed: { git: { name: 'x'.repeat(101) } } })],
+  ['more than a megabyte', file({ padding: 'x'.repeat(1_000_001) })]
+])('%s is refused', (_, text) => {
+  expect(readImport([git], text)).toEqual({
+    error: "This isn't a list exported from Mac In Time, or it's damaged."
+  })
+})
+
+test('a file from a newer version says so', () => {
+  expect(readImport([git], file({ version: 2 }))).toEqual({
+    error: 'This list comes from a newer version of Mac In Time. Update the app first.'
+  })
+})
