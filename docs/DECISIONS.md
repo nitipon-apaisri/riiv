@@ -2,6 +2,22 @@
 
 Newest first. Each entry: the question, the decision and why, and what is not verified.
 
+## 2026-12-26: The real list and M1
+
+From the approved design, `docs/superpowers/specs/2026-12-26-mac-in-time-design.md`, which has the reasons.
+
+- **List:** the owner's 44 apps and 33 tools replace the starter list. Categories `ai` and `chat` are new. This closes the open bundle ID question: every app's ID was read from the app itself.
+- **Release:** a DMG on a public GitHub release, signed ad hoc. No notarization. The first release comes after M3.
+- **Branches:** `develop` for features, `stage` for testing, `main` for releases. This replaces the "Branches" line under Project setup.
+- **Source of Homebrew itself:** none, so the interface shows "Installed".
+- **PATH that can't be read:** a tool that isn't in the fallback folders either gives `error`, because it could be somewhere else.
+- **Extra folders:** the fallback folders are searched after the shell's PATH even when it was read, so a tool installed a moment ago counts before the user adds its folder to their shell setup.
+- **Versions:** tools outside Homebrew have none, because reading it would mean running them.
+
+Known limit: Homebrew still lists an app that was dragged to the Trash, so it shows as installed until `brew uninstall`.
+
+Not verified: that Apple's install popup stays away on a Mac without the Command Line Tools. It needs a clean Mac or virtual machine. The app's own commands don't cause it, but reading the PATH loads the user's shell setup, and that could run `git`.
+
 ## 2026-12-26: App icon
 
 Which app icon to use: **two overlapping circles, amber `#F4AE52` and orange `#D4621A`, on a cream `#FEF3E2` tile**. Chosen over three other directions in the [logo file](https://claude.ai/artifact/26TWcjm8LHpRthPN5YvLFX). The packaged app uses `build/icon.icns`, set in `electron-builder.yml`. `docs/app-icon/` holds the SVG source and the PNG sizes, so change those first and then replace the copy in `build/`.
@@ -28,6 +44,4 @@ Set up from `PLAN.md`, following GitDeck (`../git-deck`) where the plan is silen
 
 ### Still open
 
-- **Bundle IDs for TablePlus, Slack, Rectangle and Obsidian.** Not installed on this Mac, so they couldn't be read. Until they are added, a copy of these installed without Homebrew shows as missing. Visual Studio Code, Docker Desktop, Google Chrome and Raycast were read from the real apps.
 - **Icons.** `catalog/icons/` doesn't exist yet and no item sets `icon`. Needed in M2.
-- **Source shown for Homebrew itself.** By the plan's rules it comes out as "Added by hand", but the design shows "Installed". Settle in M1.

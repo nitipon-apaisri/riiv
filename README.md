@@ -1,8 +1,19 @@
 # Mac In Time
 
-A Mac desktop app for setting up a new machine. It lists apps and developer tools, checks which ones are already installed (however they were installed), and links to each one's official site. You install things yourself, from the site or in the built-in terminal.
+A Mac desktop app for setting up a machine after a factory reset. It lists the apps and developer tools I want, checks which ones are already installed (however they were installed), and links to each one's official site. You install things yourself, from the site or in the built-in terminal.
 
-**Status:** project setup only. There is no app to run yet. Milestones are in [PLAN.md](PLAN.md#10-milestones).
+**Status:** detection works from the command line (`pnpm detect`). There is no app to open yet. Milestones are in [PLAN.md](PLAN.md#10-milestones).
+
+## After a reset
+
+This works from the first release on.
+
+1. In Safari, open this repository's latest release and download the DMG.
+2. Drag Mac In Time to Applications and open it. macOS blocks it, because it isn't notarized.
+3. In System Settings, Privacy & Security, click **Open Anyway**. You do this once.
+4. Pick the Missing tab and work through it. You don't need Homebrew or any other tool first.
+
+Links you edit inside the app are lost in a reset. To keep one, change it in `catalog/catalog.json`.
 
 ## Develop
 
@@ -11,6 +22,7 @@ Needs macOS 15 or later, Node 22.12 or later, pnpm, and gitleaks (`brew install 
 ```sh
 pnpm install
 pnpm test
+pnpm detect   # prints what is installed on this Mac
 ```
 
 `pnpm dev` starts working in M2, when the window exists.
