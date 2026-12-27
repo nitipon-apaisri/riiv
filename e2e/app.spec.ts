@@ -213,6 +213,17 @@ test('a bad link in the saved file is refused on open', async () => {
   expect(await opened()).toEqual([])
 })
 
+test('the Help menu opens the manual', async () => {
+  await launch()
+  await app.evaluate(({ Menu }) => {
+    const help = Menu.getApplicationMenu()!.items.find((item) => item.role === 'help')!
+    help.submenu!.items.find((item) => item.label === 'Mac In Time Manual')!.click()
+  })
+  expect(await opened()).toEqual([
+    'https://github.com/nitipon-apaisri/mac-in-time/blob/main/docs/MANUAL.md'
+  ])
+})
+
 test('a browser that will not open is reported', async () => {
   const page = await launch()
   await app.evaluate(({ shell }) => {

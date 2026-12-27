@@ -18,6 +18,7 @@
     "test": "vitest run --dir tests",
     "e2e": "pnpm build && playwright test",
     "detect": "tsx scripts/detect.ts",
+    "manual:pictures": "pnpm build && node scripts/manual-pictures.mjs",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

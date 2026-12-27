@@ -2,6 +2,18 @@
 
 Newest first. Each entry: the question, the decision and why, and what is not verified.
 
+## 2026-12-27: The user manual
+
+Chosen by the owner, from the questions before the [design](https://claude.ai/artifact/CkJKNrXUTzTagns2qa8vNn). The plan is `.claude/plans/2026-12-27-user-manual.md`.
+
+- **For a stranger who knows a Mac,** in English, as `docs/MANUAL.md` on GitHub. After a reset it can be read in Safari before the app opens, which help inside the app can't do.
+- **It starts with exporting the list,** the only step that can't be done after the reset. It also says that the built-in list is the author's own picks.
+- **Help, Mac In Time Manual** opens the manual on `main`, so always the one of the latest release. Its address is fixed in `src/main/index.ts` and doesn't come from the page.
+- **The pictures** come from `pnpm manual:pictures`, which opens the real app with made-up statuses. On the owner's Mac nothing is missing, so a real picture couldn't show a missing app. The app itself has no demo mode.
+- **At each release** the manual is read against the changelog and the pictures are taken again.
+
+Not verified: the "Open Anyway" steps, which wait for the test on a clean Mac, and the links to GitHub, which work once the repository is public.
+
 ## 2026-12-27: One button with a menu in the icon grid
 
 Chosen by the owner: version B of the [design](https://claude.ai/artifact/M3F65ebTdDbKnc1yNLE1x6). The plan is `.claude/plans/2026-12-27-icon-grid-menu.md`.
