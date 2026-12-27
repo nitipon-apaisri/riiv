@@ -1,0 +1,102 @@
+# Mac In Time manual
+
+Mac In Time shows which of your apps and developer tools are on this Mac and which are missing, with a link to each one's site. It never installs anything itself. You do that, from the site.
+
+**The list starts with the author's own picks.** They aren't recommendations. Hide or delete what you don't want, and add your own.
+
+- [Before you reset your Mac](#before-you-reset-your-mac)
+- [Install and open it](#install-and-open-it)
+- [Your first ten minutes](#your-first-ten-minutes)
+- [What the marks mean](#what-the-marks-mean)
+- [How do I…](#how-do-i)
+- [When something looks wrong](#when-something-looks-wrong)
+- [Your data](#your-data)
+
+## Before you reset your Mac
+
+Do this first. A reset erases your list along with everything else.
+
+1. Open **Settings**, the sliders at the bottom left, then **Backup**.
+2. Click **Export**, untick any app you don't want to keep, and save the file.
+3. Keep it somewhere the reset can't reach, such as iCloud Drive or a USB stick. Check that it's there before you reset.
+
+![The Backup page in Settings, with the Export and Import buttons](manual/backup.png)
+
+## Install and open it
+
+You need a Mac with Apple silicon and macOS 15 or later. You don't need Homebrew or any other tool first.
+
+1. In Safari, open the [latest release](https://github.com/nitipon-apaisri/mac-in-time/releases/latest) and download the DMG file.
+2. Open the file and drag Mac In Time to Applications.
+3. Open the app. macOS blocks it, because it hasn't been through Apple's check. Close the message.
+4. In System Settings, open **Privacy & Security**, scroll down and click **Open Anyway**. You do this once.
+
+## Your first ten minutes
+
+1. If you exported a list before the reset, open **Settings**, then **Backup**, and click **Import**.
+2. Click **Missing** at the top right.
+3. Point at an app and click the arrow at the end of its row. Its site opens in your browser.
+4. Install the app the way its site says.
+5. Come back to Mac In Time. It checks again, and the app moves to **Installed**.
+
+If you use command-line tools, start with the **Essentials** category. Many other tools need what's in it.
+
+## What the marks mean
+
+![The list, with five numbered marks that the table below explains](manual/marks.png)
+
+| No. | What you see        | What it means                                                                                                                    |
+| --- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Green dot           | The app is installed.                                                                                                            |
+| 2   | Faded app           | The app isn't installed. It's no longer faded while you point at it.                                                             |
+| 3   | Icon after the name | Where the app came from: Homebrew (a mug), the App Store, Apple, or added by hand (an arrow). Point at the icon to see the word. |
+| 4   | Exclamation mark    | The check failed, so the app may or may not be installed. The reason is under its name.                                          |
+| 5   | Buttons on a row    | Hide, edit and open the site. They appear when you point at the row or reach it with Tab.                                        |
+
+## How do I…
+
+### Change a link, name or category
+
+Click the pencil on the row, make the change and click **Save**. To undo your own link, open the form again and click **Use official link**.
+
+<img src="manual/edit.png" alt="The Edit form, with fields for name, description, category and link" width="480">
+
+### Add an app, tool or category
+
+Click the plus at the left. An app has to be on this Mac already, because you choose it from Applications. A command-line tool only needs its command, such as `rg`.
+
+### Remove an app from the list
+
+**Hide**, the crossed-out eye, moves it to the **Hidden** section at the end of the list. **Delete**, the bin in the Edit form, takes it off the list. Neither one uninstalls anything.
+
+### Bring an app back
+
+Open **Hidden** and click the eye. For deleted apps, open **Settings**, then **Backup**, and click **Restore**. That brings back every built-in app you deleted. Apps you added yourself have to be added again.
+
+### Change the order
+
+Drag an app or a category. With the keyboard, press Tab until you reach its pencil, then press ⌥↑ or ⌥↓. To sort by name, or with missing apps first, use the sort button at the top right. **Sequence** goes back to your own order.
+
+### Change how it looks
+
+In **Settings**, **Appearance** has the theme, the app icon and four layouts: List, Cards, Icon grid and Table. **Window** has opacity, blur and zoom. In the icon grid, the buttons of an app are in its "…" menu.
+
+## When something looks wrong
+
+### I installed an app, but it still shows as missing
+
+Click **Check again**, the round arrow at the top right. If that doesn't help, make sure the app is in your Applications folder and not still in Downloads.
+
+### I moved an app to the Trash, but it still shows as installed
+
+Homebrew still has it on record. In Terminal, run `brew uninstall` followed by the app's Homebrew name.
+
+### My list went back to the original one
+
+The settings file was damaged, so the app put it aside and started fresh. Import your last export to get your list back.
+
+## Your data
+
+- Your settings are in `~/Library/Application Support/mac-in-time`. In Finder, choose **Go**, then **Go to Folder**, and paste that.
+- An exported file holds your list, categories, links and appearance. It doesn't hold the apps themselves.
+- An import replaces your list, links and appearance. The old ones stay in the settings folder, in a file that starts with `settings.before-import`.

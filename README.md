@@ -1,19 +1,18 @@
+<img src="docs/app-icon/icon.png" alt="" width="96">
+
 # Mac In Time
 
-A Mac desktop app for setting up a machine after a factory reset. It lists the apps and developer tools I want, checks which ones are already installed (however they were installed), and links to each one's official site. You install things yourself, from the site or in the built-in terminal.
+Set up your Mac after a reset. The app lists your apps and developer tools, shows which ones are missing, and links to each one's site. You install them yourself.
 
-**Status:** the app shows the list, what is installed, and a link to each site that you can change. The terminal and appearance settings come next. Milestones are in [PLAN.md](PLAN.md#10-milestones).
+**[Download](https://github.com/nitipon-apaisri/mac-in-time/releases/latest)** · **[Read the manual](docs/MANUAL.md)**
 
-## After a reset
+**Resetting your Mac?** [Export your list first.](docs/MANUAL.md#before-you-reset-your-mac) The reset erases it.
 
-This works from the first release on.
+![The list of apps, with installed and missing ones](docs/manual/list.png)
 
-1. In Safari, open this repository's latest release and download the DMG.
-2. Drag Mac In Time to Applications and open it. macOS blocks it, because it isn't notarized.
-3. In System Settings, Privacy & Security, click **Open Anyway**. You do this once.
-4. Pick the Missing tab and work through it. You don't need Homebrew or any other tool first.
+## Download
 
-Links you edit inside the app are kept in `~/Library/Application Support/mac-in-time/settings.json`, which a reset erases. To keep one for good, change it in `catalog/catalog.json`.
+For Macs with Apple silicon and macOS 15 or later. macOS blocks the app the first time. The [manual](docs/MANUAL.md#install-and-open-it) shows how to open it.
 
 ## Develop
 
@@ -27,7 +26,7 @@ pnpm e2e      # builds it and tests it in a real window
 pnpm detect   # prints what is installed on this Mac
 ```
 
-`pnpm package` makes the DMG in `dist/`.
+`pnpm package` makes the DMG in `dist/`. `pnpm manual:pictures` retakes the pictures of the manual and this page.
 
 ## Add an item to the list
 
@@ -39,6 +38,7 @@ plutil -extract CFBundleIdentifier raw -o - "/Applications/Slack.app/Contents/In
 
 ## Docs
 
+- [docs/MANUAL.md](docs/MANUAL.md): the user manual
 - [PLAN.md](PLAN.md): the build brief
 - [AGENTS.md](AGENTS.md): rules for coding agents, loaded by `CLAUDE.md`
 - [docs/DECISIONS.md](docs/DECISIONS.md): choices and why
