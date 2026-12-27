@@ -979,7 +979,7 @@ test('the layout is chosen by keyboard, previewed at once, and remembered', asyn
   await expect(layout('Table')).toBeChecked()
   await steady()
   expect(await height()).toBeLessThan(inList)
-  await expect(preview().getByText('Installed', { exact: true })).toBeVisible()
+  await expect(preview().getByTitle('Installed', { exact: true })).toBeVisible()
   await expect(box('Source badge')).toBeEnabled()
   await expect(box('Status on the logo')).toBeDisabled()
   await app.close()
@@ -987,10 +987,11 @@ test('the layout is chosen by keyboard, previewed at once, and remembered', asyn
   page = await launch()
   await checked(page)
   const git = page.getByRole('listitem').filter({ hasText: 'Version control' })
-  await expect(git.getByText('Installed', { exact: true })).toBeVisible()
+  await expect(git.getByTitle('Installed', { exact: true })).toBeVisible()
+  await expect(git).toContainText('Installed')
   // The columns line up across categories.
   const starts = await page
-    .getByText('Installed', { exact: true })
+    .getByTitle('Installed', { exact: true })
     .evaluateAll((all) => all.map((cell) => cell.getBoundingClientRect().x))
   expect(new Set(starts.filter((x) => x > 200)).size).toBe(1)
 })

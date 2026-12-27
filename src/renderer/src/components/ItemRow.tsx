@@ -33,10 +33,10 @@ export const ROWS: Record<Layout, string> = {
  * description goes first, then the source. Fixed widths, so they line up across categories.
  */
 const columns = (badges: boolean): string =>
-  `grid items-center gap-x-3 pr-1.5 pl-2 grid-cols-[1.5rem_minmax(0,1fr)_7.5rem_5.25rem] ${
+  `grid items-center gap-x-3 pr-1.5 pl-2 grid-cols-[1.5rem_minmax(0,1fr)_3rem_5.25rem] ${
     badges
-      ? '@xl:grid-cols-[1.5rem_minmax(0,1fr)_7.5rem_7.5rem_5.25rem] @3xl:grid-cols-[1.5rem_minmax(0,1fr)_minmax(0,1.3fr)_7.5rem_7.5rem_5.25rem]'
-      : '@3xl:grid-cols-[1.5rem_minmax(0,1fr)_minmax(0,1.3fr)_7.5rem_5.25rem]'
+      ? '@xl:grid-cols-[1.5rem_minmax(0,1fr)_3rem_7.5rem_5.25rem] @3xl:grid-cols-[1.5rem_minmax(0,1fr)_minmax(0,1.3fr)_3rem_7.5rem_5.25rem]'
+      : '@3xl:grid-cols-[1.5rem_minmax(0,1fr)_minmax(0,1.3fr)_3rem_5.25rem]'
   }`
 const FROM_XL = '@max-xl:sr-only'
 const FROM_3XL = '@max-3xl:sr-only'
@@ -51,7 +51,7 @@ export function TableHead() {
     >
       <span className="col-start-2">Name</span>
       <span className={FROM_3XL}>Description</span>
-      <span>Status</span>
+      <span className="text-center">Status</span>
       {badges && <span className={FROM_XL}>Source</span>}
     </div>
   )
@@ -84,7 +84,7 @@ export const DRAG_TYPE = 'application/x-mac-in-time-item'
 function Mark({ state, isNew }: { state: 'installed' | 'error' | 'checking'; isNew: boolean }) {
   const look = {
     // The fade is for a change, not for a row that comes back from a search.
-    installed: `-top-px -right-px size-2.5 bg-ring ${isNew ? 'motion-safe:animate-fade' : ''}`,
+    installed: `-top-px -right-px size-2.5 bg-installed ${isNew ? 'motion-safe:animate-fade' : ''}`,
     error: '-top-0.75 -right-0.75 size-3.5 bg-muted-foreground text-background',
     checking: '-top-0.75 -right-0.75 size-3.5 text-ring'
   }[state]
@@ -180,20 +180,18 @@ async function hide(event: MouseEvent<HTMLElement>, item: Item, hidden: boolean)
   }
 }
 
-/** For an item in a list of hidden ones. With `quiet` it is only an icon. */
-export function ShowButton({ item, quiet = false }: { item: Item; quiet?: boolean }) {
+/** For an item in a list of hidden ones. */
+export function ShowButton({ item }: { item: Item }) {
   return (
     <button
       type="button"
       data-hide
       aria-label={`Show ${item.name}`}
-      title={quiet ? 'Show' : undefined}
+      title="Show"
       onClick={(event) => void hide(event, item, false)}
-      className={
-        quiet ? ICON_BUTTON : 'h-7 flex-none rounded-[7px] bg-secondary px-2.5 font-medium'
-      }
+      className={ICON_BUTTON}
     >
-      {quiet ? <Icon name="show" /> : 'Show'}
+      <Icon name="show" />
     </button>
   )
 }
@@ -221,7 +219,7 @@ export function ItemRow({ item, mark, onMove, hidden = false }: Props) {
     if (error) edit({ focus: 'link', problem: { error, field: 'link' } })
   }
 
-  const missing = state === 'missing' && !isTable ? STATES.missing : undefined
+  const missing = state === 'missing' ? STATES.missing : undefined
   const tooltip = isGrid ? [`${item.name}: ${about}`, missing].filter(Boolean).join('\n') : missing
 
   return (
@@ -301,18 +299,19 @@ export function ItemRow({ item, mark, onMove, hidden = false }: Props) {
       </span>
       {isTable && (
         <>
-          <span className="flex items-center gap-1.75 whitespace-nowrap" title={status?.error}>
-            <span className="grid w-3 flex-none place-items-center">
-              {state === 'installed' && <span className="size-2 rounded-full bg-ring" />}
-              {state === 'missing' && (
-                <span className="size-2 rounded-full border-[1.5px] border-muted-foreground" />
-              )}
-              {state === 'error' && <Icon name="alert" strokeWidth={2.4} className="size-3" />}
-              {state === 'checking' && (
-                <Icon name="checking" className="size-3 text-ring motion-safe:animate-spin" />
-              )}
-            </span>
-            {STATES[state]}
+          <span
+            className="relative grid h-4 place-items-center"
+            title={status?.error ?? STATES[state]}
+          >
+            {state === 'installed' && <span className="size-2.5 rounded-full bg-installed" />}
+            {state === 'missing' && (
+              <span className="size-2.5 rounded-full border-[1.5px] border-muted-foreground" />
+            )}
+            {state === 'error' && <Icon name="alert" strokeWidth={2.4} className="size-3.5" />}
+            {state === 'checking' && (
+              <Icon name="checking" className="size-3.5 text-ring motion-safe:animate-spin" />
+            )}
+            <span className="sr-only">{STATES[state]}</span>
           </span>
           <span
             className={`flex items-center gap-1.75 whitespace-nowrap text-muted-foreground ${

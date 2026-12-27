@@ -95,7 +95,7 @@ function Preview({
         {['w-1/2', 'w-2/3', 'w-2/5'].map((width) => (
           <span key={width} className="flex items-center justify-between">
             <span className={`h-1 rounded-full bg-muted-foreground ${width}`} />
-            <span className="size-1.5 rounded-full bg-ring" />
+            <span className="size-1.5 rounded-full bg-installed" />
           </span>
         ))}
       </span>

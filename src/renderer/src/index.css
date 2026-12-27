@@ -18,7 +18,8 @@
   --hover: rgb(255 255 255 / 7%);
   --control: rgb(255 255 255 / 14%);
   --line: rgb(255 255 255 / 13%);
-  --mark: #f4ae52; /* dots and progress */
+  --mark: #f4ae52; /* progress, sliders and the spinner */
+  --installed: #4cc38a; /* the dot of an installed app */
   --primary: #f4ae52;
   --on-primary: #2a1a0e;
   --danger: #ff8a80;
@@ -32,6 +33,7 @@
   --control: color-mix(in srgb, var(--text) 10%, transparent);
   --line: color-mix(in srgb, var(--text) 15%, transparent);
   --mark: #d4621a;
+  --installed: #19773f;
   --danger: #b3261e;
   --on-danger: #ffffff;
 }
@@ -117,6 +119,7 @@
   --color-border: var(--line);
   --color-input: var(--line);
   --color-ring: var(--mark);
+  --color-installed: var(--installed);
   --animate-appear: appear 180ms ease-out;
   --animate-fade: fade 200ms ease-out;
   @keyframes appear {

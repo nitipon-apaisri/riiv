@@ -70,6 +70,11 @@ test.each(TONES)('text can be read in %s, %s', (theme, tone) => {
       expect.soft(found, `${text} on the ${place}`).toBeGreaterThanOrEqual(4.5)
     }
   }
+  // A shape needs less than text.
+  for (const [place, color] of Object.entries(behind)) {
+    const found = contrast(token('installed', ...plain).rgb, color)
+    expect.soft(found, `the installed dot on the ${place}`).toBeGreaterThanOrEqual(3)
+  }
   const danger = token('danger', ...plain).rgb
   expect.soft(contrast(danger, behind.popover), 'red in a form').toBeGreaterThanOrEqual(4.5)
   const onDanger = contrast(token('on-danger', ...plain).rgb, danger)

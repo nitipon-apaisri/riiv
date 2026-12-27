@@ -2,6 +2,10 @@
 
 Newest first. Each entry: the question, the decision and why, and what is not verified.
 
+## 2026-12-27: Green for installed
+
+Chosen by the owner. The dot of an installed app is green, `#4CC38A` in dark and `#19773F` in light, in the list, in the table and in the previews in Settings. It has its own token, `--installed`. Amber stays for the progress bars, the sliders and the spinner, and a failed check stays gray. `tests/tones.test.ts` checks the dot at 3:1 on every background.
+
 ## 2026-12-27: Layouts for the app list
 
 Asked for by the owner, who chose three of the six layouts in the [design](https://claude.ai/artifact/B8smCPhskF5VHyLw4bTNoS). The plan is `.claude/plans/2026-12-27-list-layouts.md`.
@@ -11,7 +15,7 @@ Asked for by the owner, who chose three of the six layouts in the [design](https
 - **Switches** in place of the two checkboxes, only there. The export form keeps checkboxes, because they pick items from a list. The side of the knob shows the state too, not only the color.
 - **Theme and background previews** are about half as wide, so all six dark backgrounds fit in one row. Light and Dark only show their own backgrounds. System shows both, because it can use both.
 - **The table keeps the category headings,** unlike the design, which has one long table with a Category column. The headings are where a category is edited, moved and shows its progress.
-- **The table is still a list for screen readers,** like the other layouts, so hiding, editing, links and moving are the same code. Its column titles are only for the eye, because every row says its status and source in words. With less room the description goes first, then the source.
+- **The table is still a list for screen readers,** like the other layouts, so hiding, editing, links and moving are the same code. Its column titles are only for the eye, because every row says its status and source in words. The status column shows only a mark, with the word in its tooltip: a dot, a ring for a missing app, an exclamation mark or a spinner. With less room the description goes first, then the source.
 - **Icon grid:** small categories share a line. The description, or why a check failed, is in the tooltip and for screen readers. The buttons take the place of the name while the app is pointed at or has the keyboard.
 - **Choices that don't apply** are greyed out and say why: the source badge in the icon grid, and the status on the logo in the table.
 - **Moving:** where apps sit side by side a drop looks at their left and right halves, and Option with the left and right arrows works too. A drop between two apps goes between them.
