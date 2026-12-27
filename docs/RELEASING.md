@@ -23,7 +23,7 @@
 
 1. `stage` is at a tested `-rc.N` tag that is on GitHub, and `develop` has nothing that `stage` lacks.
 2. `git switch -c chore/release-X.Y.Z stage`, set the version, commit `🔖 (release): X.Y.Z`.
-3. Merge it into `main` with `--no-ff` as `🔀 (merge): release X.Y.Z`. Tag that merge `vX.Y.Z` with `-a -F <notes file>`. The notes are the entry in `CHANGELOG.md`.
+3. Merge it into `main` with `--no-ff` as `🔀 (merge): release X.Y.Z`. Tag that merge `vX.Y.Z` with `-a --cleanup=whitespace -F <notes file>`, or Git drops the headings as comments. The notes are the entry in `CHANGELOG.md`.
 4. Merge `main` into `stage` and `develop` with `--no-ff` as `🔀 (merge): sync main X.Y.Z`, so the version is not lost.
 5. Hand over: `git push origin main stage develop vX.Y.Z`.
 
