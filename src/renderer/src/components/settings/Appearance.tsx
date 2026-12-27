@@ -24,13 +24,13 @@ type ChoicesProps<T extends string> = {
   ids: readonly T[]
   value: T
   onChange: (id: T) => void
-  /** For small pictures. The fill alone shows the choice, but Increase Contrast adds the circle. */
-  narrow?: boolean
+  /** For the app icons. The fill alone shows the choice, but Increase Contrast adds the circle. */
+  icons?: boolean
   /** Shown above the name. */
   picture: (id: T) => ReactNode
 }
 function Choices<T extends string>(props: ChoicesProps<T>) {
-  const { title, hint, ids, value, onChange, narrow, picture } = props
+  const { title, hint, ids, value, onChange, icons, picture } = props
   return (
     <section className="pb-7">
       <h3 className="text-[14px] font-medium">{title}</h3>
@@ -39,9 +39,9 @@ function Choices<T extends string>(props: ChoicesProps<T>) {
         role="radiogroup"
         aria-label={title}
         className={`-mx-2 grid gap-1 pt-2 ${
-          narrow
+          icons
             ? 'grid-cols-[repeat(auto-fill,minmax(7.75rem,1fr))]'
-            : 'grid-cols-[repeat(auto-fill,minmax(10.5rem,1fr))]'
+            : 'grid-cols-[repeat(auto-fill,minmax(6.25rem,1fr))]'
         }`}
       >
         {ids.map((id) => (
@@ -54,7 +54,7 @@ function Choices<T extends string>(props: ChoicesProps<T>) {
               name={title}
               checked={id === value}
               onChange={() => onChange(id)}
-              className={`accent-primary ${narrow ? 'sr-only contrast-more:not-sr-only' : ''}`}
+              className={`accent-primary ${icons ? 'sr-only contrast-more:not-sr-only' : ''}`}
             />
             <span aria-hidden="true" className="relative order-first flex w-full justify-center">
               {picture(id)}
@@ -81,7 +81,7 @@ function Preview({
     <span
       data-theme={theme}
       data-tone={tone}
-      className={`flex h-20 w-full gap-1.5 rounded-md border border-border bg-background p-1.5 ${className}`}
+      className={`flex h-15 w-full gap-1.5 rounded-md border border-border bg-background p-1.5 ${className}`}
     >
       <span className="flex flex-col gap-1 pt-1">
         <span className="size-1.5 rounded-full bg-foreground" />
@@ -144,7 +144,7 @@ export function Appearance() {
       />
       <AppList />
       <Choices
-        narrow
+        icons
         title="App icon"
         hint="In the Dock while the app is open. Finder keeps the original."
         ids={ICONS}
