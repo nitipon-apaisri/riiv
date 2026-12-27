@@ -7,18 +7,16 @@ import { ItemIcon } from './ItemIcon'
 import { CUT, Mark } from './ItemRow'
 
 // Not from the user's list, where any of them can be deleted.
-const GIT = { id: 'git', name: 'Git', icon: 'git.svg', about: 'Version control' }
+const GIT = { id: 'git', name: 'Git', about: 'Version control' }
 const DOCKER = {
   id: 'docker',
   name: 'Docker Desktop',
-  icon: 'docker.svg',
   about: 'Run containers locally'
 }
-const FIGMA = { id: 'figma', name: 'Figma', icon: 'figma.svg', about: 'Interface design' }
+const FIGMA = { id: 'figma', name: 'Figma', about: 'Interface design' }
 const JETBRAINS = {
   id: 'jetbrains-toolbox',
   name: 'JetBrains Toolbox',
-  icon: 'jetbrains.svg',
   about: 'The check took too long'
 }
 

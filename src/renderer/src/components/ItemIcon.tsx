@@ -2,24 +2,11 @@ import { useEffect, useReducer } from 'react'
 import type { Item } from '@shared/catalog.schema'
 import { useStore } from '../store'
 
-const LOGOS = import.meta.glob<string>('../../../../catalog/icons/*.svg', {
-  eager: true,
-  query: '?url',
-  import: 'default'
-})
-const logo = (file: string): string | undefined => LOGOS[`../../../../catalog/icons/${file}`]
-
 /** By app path, so a row that comes back from a search has its icon at once. */
 const appIcons = new Map<string, string | null>()
 
-/** The installed app's own icon, else a bundled logo, else the first letter. */
-export function ItemIcon({
-  item,
-  appPath
-}: {
-  item: Pick<Item, 'id' | 'name' | 'icon'>
-  appPath?: string
-}) {
+/** The installed app's own icon, else its first letter. Companies' logos aren't bundled, see DECISIONS.md. */
+export function ItemIcon({ item, appPath }: { item: Pick<Item, 'id' | 'name'>; appPath?: string }) {
   const [, redraw] = useReducer((n: number) => n + 1, 0)
   const own = appPath && appIcons.get(appPath)
 
@@ -38,22 +25,9 @@ export function ItemIcon({
     }
   }, [item.id, appPath])
 
-  // App icons carry their own margin, so they fill the 32 px box and the others don't.
+  // App icons carry their own margin, so they fill the 32 px box and a letter doesn't.
   if (own) return <img src={own} alt="" draggable={false} className="size-8" />
 
-  const light = item.icon && logo(item.icon)
-  if (light) {
-    const dark = logo(item.icon!.replace('.svg', '-dark.svg'))
-    const look = 'size-7 object-contain'
-    return (
-      <>
-        <img src={light} alt="" draggable={false} className={dark ? `${look} dark:hidden` : look} />
-        {dark && (
-          <img src={dark} alt="" draggable={false} className={`${look} hidden dark:block`} />
-        )}
-      </>
-    )
-  }
   return (
     <span
       aria-hidden="true"
