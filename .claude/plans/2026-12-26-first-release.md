@@ -22,8 +22,8 @@ Goal: a DMG on a public GitHub release that works on a freshly reset Mac.
 
 ## 3. Trial release: 0.1.0-rc.1
 
-- [ ] Merge to `develop`, then to `stage`. Set the version, run all checks and the full end-to-end suite, and tag it. All local.
-- [ ] Scan the files and the whole history for secrets again, right before the push.
+- [x] Merge to `develop`, then to `stage`. Set the version, run all checks and the full end-to-end suite, and tag it. All local.
+- [x] Scan the files and the whole history for secrets again, right before the push.
 - [ ] **You:** push `main` first, so it becomes the default branch, then `develop`, `stage` and the tag. The repo exists and is empty. I give you the exact commands. **From here on, everything is public.**
 - [ ] I build the DMG from the tag, publish it as a pre-release and compare checksums.
 
