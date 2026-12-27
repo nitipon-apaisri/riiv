@@ -2,6 +2,15 @@
 
 Newest first. Each entry: the question, the decision and why, and what is not verified.
 
+## 2026-12-27: One button with a menu in the icon grid
+
+Chosen by the owner: version B of the [design](https://claude.ai/artifact/M3F65ebTdDbKnc1yNLE1x6). The plan is `.claude/plans/2026-12-27-icon-grid-menu.md`.
+
+- **A "…" button at the top left of an app,** on hover and keyboard focus. The three buttons took the place of the name, so it was gone just when the app was pointed at.
+- **The menu** has Open the site or Add link, Edit and Hide, in words. Open is first and Hide last. The other layouts keep their three buttons and their order.
+- **It is the browser's `popover`,** so Escape and a click elsewhere close it, and the scrolling list can't cut it off. Its buttons are reached with Tab, not the arrow keys.
+- **A click on the app itself does nothing.** Opening its site that way would look like starting the app.
+
 ## 2026-12-27: The installer window
 
 Chosen by the owner: design D, "ASCII circles", of the [design](https://claude.ai/artifact/GuKytzeMDJwX5ZUSnu9XH9). The plan is `.claude/plans/2026-12-27-dmg-window.md`.
@@ -37,7 +46,7 @@ Asked for by the owner, who chose three of the six layouts in the [design](https
 - **Theme and background previews** are about half as wide, so all six dark backgrounds fit in one row. Light and Dark only show their own backgrounds. System shows both, because it can use both.
 - **The table keeps the category headings,** unlike the design, which has one long table with a Category column. The headings are where a category is edited, moved and shows its progress.
 - **The table is still a list for screen readers,** like the other layouts, so hiding, editing, links and moving are the same code. Its column titles are only for the eye, because every row says its status and source in words. The status column shows only a mark, with the word in its tooltip: a dot, a ring for a missing app, an exclamation mark or a spinner. With less room the description goes first, then the source.
-- **Icon grid:** small categories share a line. The description, or why a check failed, is in the tooltip and for screen readers. The buttons take the place of the name while the app is pointed at or has the keyboard.
+- **Icon grid:** small categories share a line. The description, or why a check failed, is in the tooltip and for screen readers. The buttons are in a menu, see "One button with a menu in the icon grid".
 - **Choices that don't apply** are greyed out and say why: the source badge in the icon grid, and the status on the logo in the table.
 - **Moving:** where apps sit side by side a drop looks at their left and right halves, and Option with the left and right arrows works too. A drop between two apps goes between them.
 - **The Hidden section** is a list in every layout, because its rows only have a Show button.

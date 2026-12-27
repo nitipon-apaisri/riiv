@@ -1,4 +1,4 @@
-import { useState, type ComponentProps, type MouseEvent } from 'react'
+import { useId, useState, type ComponentProps, type MouseEvent } from 'react'
 import type { Problem } from '@shared/api'
 import type { Item } from '@shared/catalog.schema'
 import { linkOf } from '@shared/link'
@@ -60,7 +60,8 @@ export function TableHead() {
 const ROW: Record<Exclude<Layout, 'table'>, string> = {
   list: 'flex min-h-12 items-center gap-3 rounded-[9px] pr-1.5 pl-2 hover:bg-accent',
   cards: 'flex min-h-29.5 flex-col gap-3 rounded-[10px] bg-accent p-3.5 hover:bg-secondary',
-  'icon-grid': 'flex flex-col items-center gap-2 rounded-[10px] px-1 pt-2.5 pb-2 hover:bg-accent'
+  'icon-grid':
+    'flex flex-col items-center gap-2 rounded-[10px] px-1 pt-2.5 pb-2 hover:bg-accent has-[:popover-open]:bg-accent'
 }
 /** The logo and its mark are drawn at 32 px, then scaled together. */
 const LOGO: Record<Layout, string> = {
@@ -72,8 +73,7 @@ const LOGO: Record<Layout, string> = {
 const ACTIONS: Record<Layout, string> = {
   list: '',
   cards: 'absolute top-2.5 right-2.5',
-  // In place of the name.
-  'icon-grid': 'absolute inset-x-0 bottom-2.5 justify-center',
+  'icon-grid': 'absolute top-0.5 left-0.5',
   table: 'justify-end'
 }
 
@@ -108,12 +108,12 @@ const CUT = {
 
 const BADGE =
   'relative h-4.5 flex-none items-center rounded-md bg-secondary px-1.25 text-[11px] font-medium text-muted-foreground'
+/** `focus-within` doesn't count a button in an open menu, so that has its own rule. */
+const IN_USE =
+  'group-focus-within:opacity-100 group-hover:opacity-100 group-has-[:popover-open]:opacity-100'
 /** Less strong until the row is used. Increase Contrast shows a word instead. */
-const FADED =
-  'opacity-60 group-focus-within:opacity-100 group-hover:opacity-100 contrast-more:opacity-100'
+const FADED = `opacity-60 ${IN_USE} contrast-more:opacity-100`
 
-/** In the icon grid the buttons take the place of the name. */
-const SWAPPED = 'group-focus-within:opacity-0 group-hover:opacity-0'
 const TEXT: Record<Exclude<Layout, 'table'>, string> = {
   list: 'flex-1',
   cards: 'gap-0.5',
@@ -145,6 +145,104 @@ function RowButton({
   ...props
 }: { label: string; 'data-hide'?: boolean } & ComponentProps<'button'>) {
   return <button type="button" aria-label={label} className={ICON_BUTTON} {...props} />
+}
+
+/** One line of the menu. A click also closes it. */
+function MenuButton({
+  icon,
+  label,
+  children,
+  ...props
+}: { icon: ComponentProps<typeof Icon>['name']; label: string } & ComponentProps<'button'>) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      popoverTargetAction="hide"
+      className="flex h-7 items-center gap-2 rounded-[7px] px-2 text-[12px] font-medium hover:bg-secondary"
+      {...props}
+    >
+      <Icon name={icon} className="text-muted-foreground" />
+      {children}
+    </button>
+  )
+}
+
+/** The icon grid has room for one button, so the rest is in a menu, which the browser opens and closes. */
+function RowMenu({
+  item,
+  link,
+  canMove,
+  onOpen,
+  onEdit
+}: {
+  item: Item
+  link: string | undefined
+  canMove: boolean
+  onOpen: () => void
+  onEdit: (form?: { focus: 'link' }) => void
+}) {
+  const id = useId()
+  return (
+    <>
+      <button
+        type="button"
+        data-hide
+        id={`edit-${item.id}`}
+        popoverTarget={id}
+        aria-label={`More for ${item.name}`}
+        title={canMove ? 'More (⌥← and ⌥→ move it)' : 'More'}
+        aria-keyshortcuts={canMove ? 'Alt+ArrowLeft Alt+ArrowRight' : undefined}
+        className="grid size-6 place-items-center rounded-[7px] text-muted-foreground hover:bg-secondary hover:text-foreground"
+      >
+        <Icon name="more" strokeWidth={2.4} />
+      </button>
+      <div
+        id={id}
+        popover="auto"
+        // Without it, the tooltip of the app shows here too.
+        title=""
+        className="my-1 w-36 flex-col rounded-[10px] border border-border bg-popover p-1 text-foreground shadow-lg [position-area:bottom_span-right] [position-try-fallbacks:flip-block,flip-inline,flip-block_flip-inline] open:flex"
+      >
+        {link ? (
+          <MenuButton
+            popoverTarget={id}
+            icon="open"
+            label={`Open the site for ${item.name}`}
+            title={link}
+            onClick={onOpen}
+          >
+            Open the site
+          </MenuButton>
+        ) : (
+          <MenuButton
+            popoverTarget={id}
+            icon="plus"
+            label={`Add a link for ${item.name}`}
+            onClick={() => onEdit({ focus: 'link' })}
+          >
+            Add link
+          </MenuButton>
+        )}
+        <MenuButton
+          popoverTarget={id}
+          icon="pencil"
+          label={`Edit ${item.name}`}
+          onClick={() => onEdit()}
+        >
+          Edit
+        </MenuButton>
+        <MenuButton
+          popoverTarget={id}
+          icon="hide"
+          label={`Hide ${item.name}`}
+          onClick={(event) => void hide(event, item, true)}
+        >
+          Hide
+        </MenuButton>
+      </div>
+    </>
+  )
 }
 
 type Props = {
@@ -259,7 +357,7 @@ export function ItemRow({ item, mark, onMove, hidden = false }: Props) {
       <span className={isTable ? 'contents' : `flex min-w-0 flex-col ${TEXT[layout]} ${faded}`}>
         <span
           className={`flex min-w-0 items-center gap-1.75 ${isTable ? faded : ''} ${
-            isGrid ? `min-h-8 flex-col justify-start ${SWAPPED}` : ''
+            isGrid ? 'min-h-8 flex-col justify-start' : ''
           }`}
         >
           <span
@@ -332,42 +430,52 @@ export function ItemRow({ item, mark, onMove, hidden = false }: Props) {
       {hidden ? (
         <ShowButton item={item} />
       ) : (
-        <span
-          className={`flex flex-none opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 ${ACTIONS[layout]}`}
-        >
-          <RowButton
-            data-hide
-            label={`Hide ${item.name}`}
-            title="Hide"
-            onClick={(event) => void hide(event, item, true)}
-          >
-            <Icon name="hide" />
-          </RowButton>
-          <RowButton
-            id={`edit-${item.id}`}
-            label={`Edit ${item.name}`}
-            title={onMove ? 'Edit (⌥↑ and ⌥↓ move it)' : 'Edit'}
-            aria-keyshortcuts={onMove && 'Alt+ArrowUp Alt+ArrowDown'}
-            onClick={() => edit()}
-          >
-            <Icon name="pencil" />
-          </RowButton>
-          {link ? (
-            <RowButton
-              label={`Open the site for ${item.name}`}
-              title={link}
-              onClick={() => void open()}
-            >
-              <Icon name="open" />
-            </RowButton>
+        <span className={`flex flex-none opacity-0 ${IN_USE} ${ACTIONS[layout]}`}>
+          {isGrid ? (
+            <RowMenu
+              item={item}
+              link={link}
+              canMove={!!onMove}
+              onOpen={() => void open()}
+              onEdit={edit}
+            />
           ) : (
-            <RowButton
-              label={`Add a link for ${item.name}`}
-              title="Add link"
-              onClick={() => edit({ focus: 'link' })}
-            >
-              <Icon name="plus" />
-            </RowButton>
+            <>
+              <RowButton
+                data-hide
+                label={`Hide ${item.name}`}
+                title="Hide"
+                onClick={(event) => void hide(event, item, true)}
+              >
+                <Icon name="hide" />
+              </RowButton>
+              <RowButton
+                id={`edit-${item.id}`}
+                label={`Edit ${item.name}`}
+                title={onMove ? 'Edit (⌥↑ and ⌥↓ move it)' : 'Edit'}
+                aria-keyshortcuts={onMove && 'Alt+ArrowUp Alt+ArrowDown'}
+                onClick={() => edit()}
+              >
+                <Icon name="pencil" />
+              </RowButton>
+              {link ? (
+                <RowButton
+                  label={`Open the site for ${item.name}`}
+                  title={link}
+                  onClick={() => void open()}
+                >
+                  <Icon name="open" />
+                </RowButton>
+              ) : (
+                <RowButton
+                  label={`Add a link for ${item.name}`}
+                  title="Add link"
+                  onClick={() => edit({ focus: 'link' })}
+                >
+                  <Icon name="plus" />
+                </RowButton>
+              )}
+            </>
           )}
         </span>
       )}

@@ -1028,26 +1028,96 @@ for (const layout of ['cards', 'icon-grid', 'table']) {
       .toEqual(['vscode', 'git', 'cursor'])
 
     const [back, on] = layout === 'table' ? ['ArrowUp', 'ArrowDown'] : ['ArrowLeft', 'ArrowRight']
-    await button('Edit Git').press(`Alt+${back}`)
+    // The icon grid has one button, which opens a menu with the others.
+    const main = button(layout === 'icon-grid' ? 'More for Git' : 'Edit Git')
+    await main.press(`Alt+${back}`)
     await expect.poll(async () => (await rows('Development'))[0]).toBe('git')
-    await expect(button('Edit Git')).toBeFocused()
+    await expect(main).toBeFocused()
     await page.keyboard.press(`Alt+${on}`)
     await expect.poll(async () => (await rows('Development'))[1]).toBe('git')
 
-    // All three buttons show once one of them has the keyboard.
-    await button('Hide Git').focus()
-    await page.keyboard.press('Tab')
-    await expect(button('Edit Git')).toBeFocused()
-    await page.keyboard.press('Tab')
-    await expect(button('Open the site for Git')).toBeFocused()
-    await expect(button('Hide Git').locator('..')).toHaveCSS('opacity', '1')
+    // All buttons show once one of them has the keyboard.
+    const order = ['Hide Git', 'Edit Git', 'Open the site for Git']
+    if (layout === 'icon-grid') {
+      order.reverse()
+      await main.press('Enter')
+    } else await button('Hide Git').focus()
+    for (const name of order) {
+      if (layout === 'icon-grid' || name !== order[0]) await page.keyboard.press('Tab')
+      await expect(button(name)).toBeFocused()
+    }
+    await expect(main.locator('..')).toHaveCSS('opacity', '1')
     await button('Hide Git').press('Enter')
     await expect(row('git')).toHaveCount(0)
+    // The next app has the keyboard.
+    await expect(row('cursor').locator('[data-hide]')).toBeFocused()
     await button('Hidden 1').press('Enter')
     await button('Show Git').press('Enter')
     await expect.poll(async () => (await rows('Development'))[1]).toBe('git')
   })
 }
+
+test('in the icon grid the name stays, and the menu opens, fits and closes', async () => {
+  writeFileSync(join(dir, 'settings.json'), JSON.stringify({ layout: 'icon-grid' }))
+  const page = await launch()
+  await checked(page)
+  const git = page.locator('li[data-glide="git"]')
+  const more = page.getByRole('button', { name: 'More for Git', exact: true })
+  const edit = page.getByRole('button', { name: 'Edit Git', exact: true })
+
+  await git.hover()
+  await expect(more.locator('..')).toHaveCSS('opacity', '1')
+  await expect(git.getByText('Git', { exact: true }).locator('..')).toHaveCSS('opacity', '1')
+  await expect(edit).toBeHidden()
+
+  await more.click()
+  const button = (await more.boundingBox())!
+  const menu = (await edit.locator('..').boundingBox())!
+  expect(menu.x).toBeCloseTo(button.x, 0)
+  expect(menu.y).toBeCloseTo(button.y + button.height + 4, 0)
+  await page.keyboard.press('Escape')
+  await expect(edit).toBeHidden()
+  await expect(more).toBeFocused()
+
+  await more.click()
+  await page.locator('main h2').first().click()
+  await expect(edit).toBeHidden()
+
+  await more.click()
+  await edit.click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await expect(edit).toBeHidden()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(more).toBeFocused()
+
+  await more.click()
+  await page.getByRole('button', { name: 'Open the site for Git', exact: true }).click()
+  await expect.poll(opened).toEqual(['https://git-scm.com/'])
+  await expect(edit).toBeHidden()
+
+  // The app nearest to each edge of the window.
+  const { width, height } = (await page.locator('html').boundingBox())!
+  await page.locator('main li').last().scrollIntoViewIfNeeded()
+  const places = await page.locator('main li').evaluateAll((all) =>
+    all.map((row) => {
+      const { right, bottom } = row.getBoundingClientRect()
+      return { id: row.dataset['glide']!, right, bottom }
+    })
+  )
+  const inside = places.filter(({ bottom }) => bottom > 100 && bottom <= height)
+  const far = (edge: 'right' | 'bottom') =>
+    inside.reduce((best, place) => (place[edge] > best[edge] ? place : best)).id
+  for (const id of [far('right'), far('bottom')]) {
+    const row = page.locator(`li[data-glide="${id}"]`)
+    await row.hover()
+    await row.locator('[data-hide]').click()
+    const box = (await row.locator('[popover]').boundingBox())!
+    expect(box.x + box.width).toBeLessThanOrEqual(width)
+    expect(box.y + box.height).toBeLessThanOrEqual(height)
+    await page.keyboard.press('Escape')
+  }
+})
 
 test('the progress lines match, whatever the name and the count of a category', async () => {
   const added = {
