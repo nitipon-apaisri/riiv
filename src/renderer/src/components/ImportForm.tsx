@@ -17,7 +17,8 @@ export function ImportForm() {
     <Dialog title="Replace your list?" describedBy="import-warning">
       <p id="import-warning" className="pb-4 text-muted-foreground">
         The file replaces your list, links and appearance. Your current ones are kept in a backup
-        file in the app’s data folder.
+        file in the app’s data folder. Only import a file you trust, because its links replace the
+        official ones.
       </p>
       {problem && (
         <p role="alert" className="flex gap-1.5 pb-4 text-[12px] leading-4">

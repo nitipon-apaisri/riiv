@@ -33,16 +33,15 @@ const fileSchema = z.object({
 function leaveOut(builtIn: Item[], saved: Exported, ids: string[]): Exported {
   let next = { links: saved.links, list: saved.list }
   for (const { id } of mergeList(builtIn, saved.list).items) {
-    if (!ids.includes(id)) continue
-    next = deleteItem(builtIn, next, id)
-    // What the user typed for it stays out too.
-    const changed = { ...next.list.changed }
-    const links = { ...next.links }
-    delete changed[id]
-    delete links[id]
-    next = { list: { ...next.list, changed }, links }
+    if (ids.includes(id)) next = deleteItem(builtIn, next, id)
   }
-  return { ...saved, ...next }
+  // What the user typed for an app that isn't in the file stays out too, also when it was deleted
+  // before: the export form doesn't show those.
+  const kept = new Set(mergeList(builtIn, next.list).items.map((item) => item.id))
+  const only = <T>(all: Record<string, T>): Record<string, T> =>
+    Object.fromEntries(Object.entries(all).filter(([id]) => kept.has(id)))
+  const list = { ...next.list, changed: only(next.list.changed) }
+  return { ...saved, list, links: only(next.links) }
 }
 
 export function exportText(builtIn: Item[], saved: Exported, leftOut: string[] = []): string {

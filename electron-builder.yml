@@ -5,6 +5,8 @@ directories:
 files:
   - out/**
   - package.json
+  # Nothing uses it before the terminal. Remove this line in M4, or the terminal can't start.
+  - '!node_modules/node-pty/**'
 # node-pty loads a native addon and spawn-helper: both must live outside app.asar.
 asarUnpack:
   - node_modules/node-pty/**
@@ -12,6 +14,11 @@ asarUnpack:
   - out/native/**
 # node-pty ships Node-API prebuilds for macOS, so there is nothing to rebuild for Electron.
 npmRebuild: false
+# Off: a finished app doesn't need them, and other programs could use them to run code as this app.
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
 mac:
   category: public.app-category.utilities
   icon: build/icon.icns
