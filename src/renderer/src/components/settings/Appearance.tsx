@@ -32,7 +32,7 @@ type ChoicesProps<T extends string> = {
 function Choices<T extends string>(props: ChoicesProps<T>) {
   const { title, hint, ids, value, onChange, icons, picture } = props
   return (
-    <section className="pb-7">
+    <section>
       <h3 className="text-[14px] font-medium">{title}</h3>
       {hint && <p className="pt-0.5 text-muted-foreground">{hint}</p>}
       <div
@@ -108,56 +108,60 @@ export function Appearance() {
   return (
     <>
       <Title>Appearance</Title>
-      <Choices
-        title="Theme"
-        hint="System follows your Mac."
-        ids={THEMES}
-        value={theme}
-        onChange={(id) => changeLook({ theme: id })}
-        picture={(id) => (
-          <>
-            {id !== 'dark' && <Preview theme="light" tone={light} />}
-            {id === 'dark' && <Preview theme="dark" tone={dark} />}
-            {id === 'system' && (
-              <Preview
-                theme="dark"
-                tone={dark}
-                className="absolute inset-0 [clip-path:inset(0_0_0_50%)]"
-              />
+      <div className="divide-y divide-border *:py-6 *:first:pt-0">
+        <div className="flex flex-col gap-7">
+          <Choices
+            title="Theme"
+            hint="System follows your Mac."
+            ids={THEMES}
+            value={theme}
+            onChange={(id) => changeLook({ theme: id })}
+            picture={(id) => (
+              <>
+                {id !== 'dark' && <Preview theme="light" tone={light} />}
+                {id === 'dark' && <Preview theme="dark" tone={dark} />}
+                {id === 'system' && (
+                  <Preview
+                    theme="dark"
+                    tone={dark}
+                    className="absolute inset-0 [clip-path:inset(0_0_0_50%)]"
+                  />
+                )}
+              </>
             )}
-          </>
-        )}
-      />
-      <Choices
-        title="Light background"
-        ids={LIGHT_TONES}
-        value={light}
-        onChange={(id) => changeLook({ light: id })}
-        picture={(id) => <Preview theme="light" tone={id} />}
-      />
-      <Choices
-        title="Dark background"
-        ids={DARK_TONES}
-        value={dark}
-        onChange={(id) => changeLook({ dark: id })}
-        picture={(id) => <Preview theme="dark" tone={id} />}
-      />
-      <AppList />
-      <Choices
-        icons
-        title="App icon"
-        hint="In the Dock while the app is open. Finder keeps the original."
-        ids={ICONS}
-        value={icon}
-        onChange={(id) => changeLook({ icon: id })}
-        picture={(id) => (
-          <img
-            src={PICTURES[`../../../../../docs/app-icon/${iconFile(id)}`]}
-            alt=""
-            className="size-14"
           />
-        )}
-      />
+          <Choices
+            title="Light background"
+            ids={LIGHT_TONES}
+            value={light}
+            onChange={(id) => changeLook({ light: id })}
+            picture={(id) => <Preview theme="light" tone={id} />}
+          />
+          <Choices
+            title="Dark background"
+            ids={DARK_TONES}
+            value={dark}
+            onChange={(id) => changeLook({ dark: id })}
+            picture={(id) => <Preview theme="dark" tone={id} />}
+          />
+        </div>
+        <AppList />
+        <Choices
+          icons
+          title="App icon"
+          hint="In the Dock while the app is open. Finder keeps the original."
+          ids={ICONS}
+          value={icon}
+          onChange={(id) => changeLook({ icon: id })}
+          picture={(id) => (
+            <img
+              src={PICTURES[`../../../../../docs/app-icon/${iconFile(id)}`]}
+              alt=""
+              className="size-14"
+            />
+          )}
+        />
+      </div>
     </>
   )
 }

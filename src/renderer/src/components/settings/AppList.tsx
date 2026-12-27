@@ -120,7 +120,7 @@ function Switch({ title, hint, checked, onChange, blocked }: SwitchProps) {
 export function AppList() {
   const { layout, badges, marks } = useStore((s) => s.look)
   return (
-    <section className="pb-7">
+    <section>
       <h3 className="pb-3 text-[14px] font-medium">App list</h3>
       <div className="divide-y divide-border overflow-hidden rounded-xl bg-accent">
         <Preview />
