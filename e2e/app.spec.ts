@@ -548,10 +548,10 @@ test('the background of each theme and the app icon are remembered, by keyboard'
       .evaluate((body) => body.ownerDocument.defaultView!.getComputedStyle(body).backgroundColor)
 
   await page.getByRole('button', { name: 'Settings' }).press('Enter')
-  await theme('Dark')
+  const group = (name: string) => page.getByRole('radiogroup', { name })
+  // System can use both backgrounds. Their previews keep their own colors, whichever theme is on.
+  await page.emulateMedia({ colorScheme: 'dark' })
   await expect(page.locator('html')).toHaveAttribute('data-tone', 'graphite')
-  const graphite = await background()
-  // Every background's preview keeps its own colors, whichever theme is on.
   const previews = () =>
     page
       .locator('[aria-label$=background] [data-tone], [aria-label$=background] [data-tone] *')
@@ -559,14 +559,26 @@ test('the background of each theme and the app icon are remembered, by keyboard'
         parts.map((part) => part.ownerDocument.defaultView!.getComputedStyle(part).backgroundColor)
       )
   const inDark = await previews()
+  await expect(group('Light background')).toBeVisible()
+  await expect(group('Dark background')).toBeVisible()
+  await page.emulateMedia({ colorScheme: 'light' })
+  await expect(page.locator('html')).toHaveAttribute('data-tone', 'cream')
+  expect(await previews()).toEqual(inDark)
+  await page.emulateMedia({ colorScheme: null })
+
+  // Light and Dark only show their own.
+  await theme('Dark')
+  await expect(page.locator('html')).toHaveAttribute('data-tone', 'graphite')
+  await expect(group('Light background')).toHaveCount(0)
+  const graphite = await background()
   await radio('Dark background', 'Graphite').press('ArrowRight')
   await expect(radio('Dark background', 'Charcoal')).toBeChecked()
   await expect.poll(background).not.toBe(graphite)
-  await radio('Light background', 'Cream').press('ArrowRight')
   await expect(page.locator('html')).toHaveAttribute('data-tone', 'charcoal')
   await theme('Light')
+  await expect(group('Dark background')).toHaveCount(0)
+  await radio('Light background', 'Cream').press('ArrowRight')
   await expect(page.locator('html')).toHaveAttribute('data-tone', 'white')
-  expect(await previews()).toEqual(inDark)
 
   await radio('App icon', 'Cream').press('ArrowLeft')
   await expect(radio('App icon', 'Two squares')).toBeChecked()
@@ -583,6 +595,7 @@ test('the background of each theme and the app icon are remembered, by keyboard'
   await expect(page.locator('html')).toHaveAttribute('data-tone', 'white')
   await page.getByRole('button', { name: 'Settings' }).press('Enter')
   await expect(radio('Light background', 'White')).toBeChecked()
+  await theme('Dark')
   await expect(radio('Dark background', 'Charcoal')).toBeChecked()
   await expect(radio('App icon', 'Two squares')).toBeChecked()
 })

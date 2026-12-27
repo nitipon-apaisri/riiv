@@ -130,20 +130,25 @@ export function Appearance() {
               </>
             )}
           />
-          <Choices
-            title="Light background"
-            ids={LIGHT_TONES}
-            value={light}
-            onChange={(id) => changeLook({ light: id })}
-            picture={(id) => <Preview theme="light" tone={id} />}
-          />
-          <Choices
-            title="Dark background"
-            ids={DARK_TONES}
-            value={dark}
-            onChange={(id) => changeLook({ dark: id })}
-            picture={(id) => <Preview theme="dark" tone={id} />}
-          />
+          {/* Only what the theme uses. System can use both. */}
+          {theme !== 'dark' && (
+            <Choices
+              title="Light background"
+              ids={LIGHT_TONES}
+              value={light}
+              onChange={(id) => changeLook({ light: id })}
+              picture={(id) => <Preview theme="light" tone={id} />}
+            />
+          )}
+          {theme !== 'light' && (
+            <Choices
+              title="Dark background"
+              ids={DARK_TONES}
+              value={dark}
+              onChange={(id) => changeLook({ dark: id })}
+              picture={(id) => <Preview theme="dark" tone={id} />}
+            />
+          )}
         </div>
         <AppList />
         <Choices
