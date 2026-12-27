@@ -2,6 +2,15 @@
 
 Newest first. Each entry: the question, the decision and why, and what is not verified.
 
+## 2026-12-27: Company logos in the first release
+
+The question: may the 37 logos in `catalog/icons/` be in a public repository and app? Each company's own page was read on 2026-12-27. This is a reading of those pages, not legal advice. **What happens with them is still the owner's to decide.**
+
+- **Not without permission (17):** Apple, AWS, Brave, Chrome, Claude, Claude Code, Cloudflare, Docker, Gemini, GitHub, Go, opencode, PostgreSQL, Stripe, Teams, Terraform and VS Code. Several allow the name in plain text and exclude the logo.
+- **Allowed with conditions (7):** Discord, Figma, Git, JetBrains, Neovim, Redis and Supabase. Among the conditions are a credit, a trademark notice, a link back, or no change of color.
+- **No clear answer (13):** Bun, Cursor, Homebrew, MongoDB, ngrok, Node.js, pnpm, Postman, Railway, Raycast, Steam, uv and Warp. Either no rules were found, or they don't cover this use. MongoDB, Node.js and Steam lean towards no.
+- **In `docs/ui-boards/`** there are also Obsidian and Slack: not without permission.
+
 ## 2026-12-27: Categories can be folded
 
 Asked for by the owner. The plan is `.claude/plans/2026-12-27-collapse-category.md`.
