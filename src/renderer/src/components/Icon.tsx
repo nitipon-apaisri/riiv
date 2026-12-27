@@ -39,11 +39,10 @@ const PATHS = {
   // Where an app came from. The names are those of `Status['source']`.
   homebrew:
     'M4 6.2h6.2v6.3A1.2 1.2 0 0 1 9 13.7H5.2A1.2 1.2 0 0 1 4 12.5zM10.2 7.6h1.3a1.3 1.3 0 0 1 1.3 1.3v1.4a1.3 1.3 0 0 1-1.3 1.3h-1.3M4 6.2A1.7 1.7 0 0 1 4.6 3a2.7 2.7 0 0 1 4.8-.2A1.8 1.8 0 0 1 10.2 6.2',
-  appstore: 'M8.9 2.8L4 12.8M7.1 2.8L12 12.8M2.5 9.8h7M12 9.8h1.5',
+  appstore: 'M3.5 5.5h9l.7 8H2.8zM5.7 7.5V4.8a2.3 2.3 0 0 1 4.6 0v2.7',
   manual: 'M8 2.5v7M5 6.8l3 3 3-3M2.8 10.8v1.5A1.2 1.2 0 0 0 4 13.5h8a1.2 1.2 0 0 0 1.2-1.2v-1.5',
-  /** Apple's logo, which is filled. */
-  system:
-    ''
+  /** A Mac, not Apple's logo. */
+  system: 'M4 3.5h8a.8.8 0 0 1 .8.8v5.7H3.2V4.3a.8.8 0 0 1 .8-.8M1.5 12.5h13'
 }
 
 type Props = {

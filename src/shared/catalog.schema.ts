@@ -15,11 +15,6 @@ export const itemSchema = z.strictObject({
   category: z.string().min(1),
   /** Official site, "" if unknown. */
   url: z.union([z.literal(''), z.url({ protocol: /^https?$/ })]),
-  /** Logo in catalog/icons. A `name-dark.svg` beside `name.svg` is used in the dark theme. */
-  icon: z
-    .string()
-    .regex(/^[a-z0-9-]+\.svg$/)
-    .optional(),
   detect: z
     .strictObject({
       brew: z

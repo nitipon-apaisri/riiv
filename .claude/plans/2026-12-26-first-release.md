@@ -8,11 +8,11 @@ Goal: a DMG on a public GitHub release that works on a freshly reset Mac.
 
 ## 1. Before anything is public
 
-- [ ] **Logos:** check the usage rules for the 37 in `catalog/icons/`, and for those in `docs/ui-boards/`. Not allowed or not found means a letter tile. Log the results in `docs/DECISIONS.md`.
-- [ ] **If a logo has to go,** I stop and ask you: it is also in older commits, so removing it fully means rewriting history that was never pushed.
+- [x] **Logos:** check the usage rules for the 37 in `catalog/icons/`, and for those in `docs/ui-boards/`. Not allowed or not found means a letter tile. Log the results in `docs/DECISIONS.md`.
+- [x] **If a logo has to go,** I stop and ask you: it is also in older commits, so removing it fully means rewriting history that was never pushed.
 - [x] **License:** add `LICENSE` (MIT, in the name `nitipon-apaisri`) and the field in `package.json`. The README says that logos belong to their companies.
 - [x] **Changelog:** `CHANGELOG.md` with an entry for 0.1.0.
-- [ ] **Pictures:** run `pnpm manual:pictures` again if a logo changed.
+- [x] **Pictures:** run `pnpm manual:pictures` again if a logo changed.
 
 ## 2. Release tooling, cut down from GitDeck
 

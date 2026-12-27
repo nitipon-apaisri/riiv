@@ -4,12 +4,15 @@ Newest first. Each entry: the question, the decision and why, and what is not ve
 
 ## 2026-12-27: Company logos in the first release
 
-The question: may the 37 logos in `catalog/icons/` be in a public repository and app? Each company's own page was read on 2026-12-27. This is a reading of those pages, not legal advice. **What happens with them is still the owner's to decide.**
+The question: may the 37 logos in `catalog/icons/` be in a public repository and app? Each company's own page was read on 2026-12-27. This is a reading of those pages, not legal advice.
 
 - **Not without permission (17):** Apple, AWS, Brave, Chrome, Claude, Claude Code, Cloudflare, Docker, Gemini, GitHub, Go, opencode, PostgreSQL, Stripe, Teams, Terraform and VS Code. Several allow the name in plain text and exclude the logo.
 - **Allowed with conditions (7):** Discord, Figma, Git, JetBrains, Neovim, Redis and Supabase. Among the conditions are a credit, a trademark notice, a link back, or no change of color.
 - **No clear answer (13):** Bun, Cursor, Homebrew, MongoDB, ngrok, Node.js, pnpm, Postman, Railway, Raycast, Steam, uv and Warp. Either no rules were found, or they don't cover this use. MongoDB, Node.js and Steam lean towards no.
-- **In `docs/ui-boards/`** there are also Obsidian and Slack: not without permission.
+- **In `docs/ui-boards/`** there were also Obsidian and Slack: not without permission.
+- **Decided by the owner: no company logos at all.** Keeping the 7 allowed ones would mean credits and notices for a few logos among many letters. An installed app still shows its own icon, read from the Mac. Everything else shows its first letter, so command-line tools always do.
+- **The marks for the source** followed the same rule: "Apple" is a small Mac instead of Apple's logo, and "App Store" a shopping bag.
+- **The history was rewritten** before the first push, to take out the logo files, the pictures that showed them and the drawing of Apple's logo. Commits from before keep their message and date, but not their ID, and an old one may not pass its own tests. A full copy is outside the repository.
 
 ## 2026-12-27: Categories can be folded
 
