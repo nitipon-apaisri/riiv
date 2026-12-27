@@ -6,7 +6,7 @@ import { changeLook, useStore } from '../store'
 import { Icon } from './Icon'
 import { DRAG_TYPE, ItemRow, MARKS, ROWS, stepOf } from './ItemRow'
 
-const CATEGORY_TYPE = 'application/x-mac-in-time-category'
+const CATEGORY_TYPE = 'application/x-riiv-category'
 
 /** Shows a saved move, and keeps the keyboard where it was. */
 function show(saved: ListState, moved: string): void {

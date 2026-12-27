@@ -1,8 +1,8 @@
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { openStore } from '../src/main/store'
+import { bringOldSettings, openStore } from '../src/main/store'
 import { NO_EDITS } from '../src/shared/list'
 
 const DEFAULTS = {
@@ -26,7 +26,7 @@ const DEFAULTS = {
 let dir: string
 let file: string
 beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), 'mac-in-time-store-'))
+  dir = mkdtempSync(join(tmpdir(), 'riiv-store-'))
   file = join(dir, 'settings.json')
 })
 afterEach(() => {
@@ -63,6 +63,25 @@ test('starts with defaults, and reads back what it saved', () => {
     leftOut: ['git']
   })
   expect(readdirSync(join(dir, 'new-folder'))).toEqual(['settings.json'])
+})
+
+test('brings the settings of Mac In Time along once, and leaves the originals', () => {
+  const [old, now] = [join(dir, 'mac-in-time'), join(dir, 'riiv')]
+  bringOldSettings(now)
+  expect(openStore(now).isNew()).toBe(true)
+
+  mkdirSync(old)
+  openStore(old).set({ links: { git: '' }, theme: 'dark' })
+  bringOldSettings(now)
+  const store = openStore(now)
+  expect(store.isNew()).toBe(false)
+  expect(store.get()).toEqual({ ...DEFAULTS, links: { git: '' }, theme: 'dark' })
+  expect(openStore(old).get()).toEqual(store.get())
+
+  store.set({ theme: 'light' })
+  bringOldSettings(now)
+  expect(openStore(now).get().theme).toBe('light')
+  expect(readdirSync(now)).toEqual(['settings.json'])
 })
 
 test('is new until something is saved, and again after a damaged file', () => {

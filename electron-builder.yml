@@ -1,5 +1,5 @@
-appId: com.macintime.app
-productName: Mac In Time
+appId: io.github.nitipon-apaisri.riiv
+productName: RIIV
 directories:
   output: dist
 files:
@@ -34,7 +34,7 @@ mac:
 # together with scripts/dmg-background.mjs. The picture sets the window's size, and @2x is used too.
 dmg:
   # No spaces: GitHub renames files that have them.
-  artifactName: Mac-In-Time-${version}.${ext}
+  artifactName: RIIV-${version}.${ext}
   title: ${productName} ${version}
   background: build/background.png
   iconSize: 80

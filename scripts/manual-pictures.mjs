@@ -59,7 +59,7 @@ function drawNumbers() {
 }
 
 // Its own data folder, so the real settings are neither shown nor changed.
-const data = realpathSync(mkdtempSync(join(tmpdir(), 'mac-in-time-manual-')))
+const data = realpathSync(mkdtempSync(join(tmpdir(), 'riiv-manual-')))
 writeFileSync(join(data, 'settings.json'), JSON.stringify({ theme: 'light', light: 'cream' }))
 mkdirSync(OUT, { recursive: true })
 
