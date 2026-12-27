@@ -33,10 +33,10 @@ export const ROWS: Record<Layout, string> = {
  * description goes first, then the source. Fixed widths, so they line up across categories.
  */
 const columns = (badges: boolean): string =>
-  `grid items-center gap-x-3 pr-1.5 pl-2 grid-cols-[1.5rem_minmax(0,1fr)_7.5rem_5.25rem] ${
+  `grid items-center gap-x-3 pr-1.5 pl-2 grid-cols-[1.5rem_minmax(0,1fr)_3rem_5.25rem] ${
     badges
-      ? '@xl:grid-cols-[1.5rem_minmax(0,1fr)_7.5rem_7.5rem_5.25rem] @3xl:grid-cols-[1.5rem_minmax(0,1fr)_minmax(0,1.3fr)_7.5rem_7.5rem_5.25rem]'
-      : '@3xl:grid-cols-[1.5rem_minmax(0,1fr)_minmax(0,1.3fr)_7.5rem_5.25rem]'
+      ? '@xl:grid-cols-[1.5rem_minmax(0,1fr)_3rem_7.5rem_5.25rem] @3xl:grid-cols-[1.5rem_minmax(0,1fr)_minmax(0,1.3fr)_3rem_7.5rem_5.25rem]'
+      : '@3xl:grid-cols-[1.5rem_minmax(0,1fr)_minmax(0,1.3fr)_3rem_5.25rem]'
   }`
 const FROM_XL = '@max-xl:sr-only'
 const FROM_3XL = '@max-3xl:sr-only'
@@ -51,7 +51,7 @@ export function TableHead() {
     >
       <span className="col-start-2">Name</span>
       <span className={FROM_3XL}>Description</span>
-      <span>Status</span>
+      <span className="text-center">Status</span>
       {badges && <span className={FROM_XL}>Source</span>}
     </div>
   )
@@ -221,7 +221,7 @@ export function ItemRow({ item, mark, onMove, hidden = false }: Props) {
     if (error) edit({ focus: 'link', problem: { error, field: 'link' } })
   }
 
-  const missing = state === 'missing' && !isTable ? STATES.missing : undefined
+  const missing = state === 'missing' ? STATES.missing : undefined
   const tooltip = isGrid ? [`${item.name}: ${about}`, missing].filter(Boolean).join('\n') : missing
 
   return (
@@ -301,18 +301,19 @@ export function ItemRow({ item, mark, onMove, hidden = false }: Props) {
       </span>
       {isTable && (
         <>
-          <span className="flex items-center gap-1.75 whitespace-nowrap" title={status?.error}>
-            <span className="grid w-3 flex-none place-items-center">
-              {state === 'installed' && <span className="size-2 rounded-full bg-installed" />}
-              {state === 'missing' && (
-                <span className="size-2 rounded-full border-[1.5px] border-muted-foreground" />
-              )}
-              {state === 'error' && <Icon name="alert" strokeWidth={2.4} className="size-3" />}
-              {state === 'checking' && (
-                <Icon name="checking" className="size-3 text-ring motion-safe:animate-spin" />
-              )}
-            </span>
-            {STATES[state]}
+          <span
+            className="relative grid h-4 place-items-center"
+            title={status?.error ?? STATES[state]}
+          >
+            {state === 'installed' && <span className="size-2.5 rounded-full bg-installed" />}
+            {state === 'missing' && (
+              <span className="size-2.5 rounded-full border-[1.5px] border-muted-foreground" />
+            )}
+            {state === 'error' && <Icon name="alert" strokeWidth={2.4} className="size-3.5" />}
+            {state === 'checking' && (
+              <Icon name="checking" className="size-3.5 text-ring motion-safe:animate-spin" />
+            )}
+            <span className="sr-only">{STATES[state]}</span>
           </span>
           <span
             className={`flex items-center gap-1.75 whitespace-nowrap text-muted-foreground ${
