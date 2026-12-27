@@ -2,6 +2,13 @@
 
 Newest first. Each entry: the question, the decision and why, and what is not verified.
 
+## 2026-12-28: 0.1.0 is the first release
+
+- **Tested by the owner on a clean Mac** with the DMG of 0.1.0-rc.1 from GitHub: it works. That covers the "Open Anyway" steps of the manual, and Apple's install popup staying away, which earlier entries list as not verified.
+- **0.1.0 has the same code as 0.1.0-rc.1.** Only the version and documents differ.
+
+Not verified: VoiceOver.
+
 ## 2026-12-27: Company logos in the first release
 
 The question: may the 37 logos in `catalog/icons/` be in a public repository and app? Each company's own page was read on 2026-12-27. This is a reading of those pages, not legal advice.
