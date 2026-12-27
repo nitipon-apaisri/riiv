@@ -51,6 +51,8 @@ export function openStore(dir: string) {
   }
   return {
     get: (): Saved => saved,
+    /** Nothing was ever saved, or the file was damaged and set aside. */
+    isNew: (): boolean => !existsSync(file),
     set,
     /** For an import: keeps the old file beside the new one. */
     replace(next: Exported): void {

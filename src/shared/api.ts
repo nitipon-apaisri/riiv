@@ -31,8 +31,11 @@ export type ItemInput = {
 
 /** Everything the interface can ask of the main process. */
 export type Api = {
-  /** `leftOut` holds the IDs that were not in the last export. */
-  load(): Promise<SavedState & { snapshot: Snapshot; leftOut: string[] }>
+  /**
+   * `leftOut` holds the IDs that were not in the last export. `firstLaunch` is true once, when
+   * there were no settings yet.
+   */
+  load(): Promise<SavedState & { snapshot: Snapshot; leftOut: string[]; firstLaunch: boolean }>
   onSnapshot(listener: (snapshot: Snapshot) => void): void
   check(): Promise<void>
   /** The installed app's own icon, as a data URL. Null when there is none. */
@@ -40,6 +43,8 @@ export type Api = {
   setLook(change: Partial<Look>): Promise<void>
   /** Opens the item's link in the browser. Gives back what is wrong if it can't. */
   openLink(id: string): Promise<string | null>
+  /** Opens the user manual in the browser. */
+  openManual(): Promise<void>
   /** Lets the user choose an app on this Mac. Null when they cancel. */
   pickApp(): Promise<{ name: string; detect: Item['detect'] } | Problem | null>
   saveItem(input: ItemInput): Promise<ListState | Problem>

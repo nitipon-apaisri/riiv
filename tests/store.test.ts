@@ -62,6 +62,17 @@ test('starts with defaults, and reads back what it saved', () => {
   expect(readdirSync(join(dir, 'new-folder'))).toEqual(['settings.json'])
 })
 
+test('is new until something is saved, and again after a damaged file', () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  const store = openStore(dir)
+  expect(store.isNew()).toBe(true)
+  store.set({})
+  expect(store.isNew()).toBe(false)
+  expect(openStore(dir).isNew()).toBe(false)
+  writeFileSync(file, 'damaged')
+  expect(openStore(dir).isNew()).toBe(true)
+})
+
 test.each([
   ['cut off', '{"links": {"git": "htt'],
   ['empty', ''],

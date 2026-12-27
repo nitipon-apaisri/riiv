@@ -13,7 +13,13 @@ const logo = (file: string): string | undefined => LOGOS[`../../../../catalog/ic
 const appIcons = new Map<string, string | null>()
 
 /** The installed app's own icon, else a bundled logo, else the first letter. */
-export function ItemIcon({ item, appPath }: { item: Item; appPath?: string }) {
+export function ItemIcon({
+  item,
+  appPath
+}: {
+  item: Pick<Item, 'id' | 'name' | 'icon'>
+  appPath?: string
+}) {
   const [, redraw] = useReducer((n: number) => n + 1, 0)
   const own = appPath && appIcons.get(appPath)
 
