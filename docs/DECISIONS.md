@@ -2,6 +2,15 @@
 
 Newest first. Each entry: the question, the decision and why, and what is not verified.
 
+## 2026-12-27: Categories can be folded
+
+Asked for by the owner. The plan is `.claude/plans/2026-12-27-collapse-category.md`.
+
+- **The arrow and the name are one button.** The count and the progress line stay when a category is folded.
+- **Saved with the look,** as `collapsed`, because it is how the list is drawn, like sort and layout. So it is remembered, is the same in every tab, and goes along in an export.
+- **A search opens every category,** and the arrow waits until it is cleared. An app dropped on a folded category, or added to it, doesn't open it.
+- **In the list layout** folding one category can move others to the other column, because the columns share the height.
+
 ## 2026-12-27: Security fixes before the first release
 
 Approved by the owner after a review of the source, the build setup and the packaged app. The plan is `.claude/plans/2026-12-27-security-fixes.md`.

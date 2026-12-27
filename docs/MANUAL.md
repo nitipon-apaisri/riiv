@@ -79,6 +79,10 @@ Open **Hidden** and click the eye. For deleted apps, open **Settings**, then **B
 
 Drag an app or a category. With the keyboard, press Tab until you reach its pencil, then press ⌥↑ or ⌥↓. To sort by name, or with missing apps first, use the sort button at the top right. **Sequence** goes back to your own order.
 
+### Fold a category
+
+Click its name, or the arrow before it, to fold it away. Click again to open it. It stays that way the next time you open the app. A search also looks in folded categories.
+
 ### Change how it looks
 
 In **Settings**, **Appearance** has the theme, the app icon and four layouts: List, Cards, Icon grid and Table. **Window** has opacity, blur and zoom. In the icon grid, the buttons of an app are in its "…" menu.
