@@ -14,7 +14,7 @@ const git: Item = {
 }
 const added = { ...git, id: 'mine', name: 'Mine', url: '' as const, detect: { binaries: ['mine'] } }
 const saved: Exported = {
-  links: { git: '', mine: 'https://example.com/' },
+  links: { mine: 'https://example.com/' },
   list: {
     ...NO_EDITS,
     added: [added],
@@ -127,6 +127,18 @@ test('an app that is left out leaves nothing the user typed in the file', () => 
   expect(mergeList([git], read.list).categories.map((c) => c.id)).toEqual(['essentials', 'x'])
   // Leaving nothing out changes nothing.
   expect(readImport([git], exportText([git], full))).toEqual(full)
+})
+
+test('a deleted app leaves nothing the user typed in the file', () => {
+  const full: Exported = {
+    ...saved,
+    // The last one is from an older version of the built-in list.
+    links: { git: 'https://secret.example/', gone: 'https://secret.example/' },
+    list: { ...NO_EDITS, changed: { git: { name: 'secret' } }, deleted: ['git'] }
+  }
+  const text = exportText([git], full)
+  expect(text).not.toContain('secret')
+  expect(readImport([git], text)).toMatchObject({ links: {}, list: { deleted: ['git'] } })
 })
 
 test('an export never says what was left out of the last one', () => {
