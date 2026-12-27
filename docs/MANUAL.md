@@ -33,6 +33,8 @@ You need a Mac with Apple silicon and macOS 15 or later. You don't need Homebrew
 
 ## Your first ten minutes
 
+The app opens with a short guide the first time. The book at the bottom left opens it again.
+
 1. If you exported a list before the reset, open **Settings**, then **Backup**, and click **Import**.
 2. Click **Missing** at the top right.
 3. Point at an app and click the arrow at the end of its row. Its site opens in your browser.

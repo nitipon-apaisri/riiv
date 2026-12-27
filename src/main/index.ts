@@ -2,11 +2,9 @@ import { join } from 'node:path'
 import { app, BrowserWindow, Menu, nativeTheme, shell } from 'electron'
 import { lookOf, type Look } from '../shared/look'
 import { registerIpc } from './ipc'
+import { MANUAL } from './links'
 import { openStore } from './store'
 import { buttonPosition, setBlur, setDockIcon } from './window'
-
-/** `main` holds released code only, so this is the manual of the latest release. */
-const MANUAL = 'https://github.com/nitipon-apaisri/mac-in-time/blob/main/docs/MANUAL.md'
 
 function createWindow(look: Look, onFocus: () => void): void {
   const win = new BrowserWindow({

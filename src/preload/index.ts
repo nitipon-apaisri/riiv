@@ -10,6 +10,7 @@ const api: Api = {
   appIcon: (id) => ipcRenderer.invoke('appIcon', id),
   setLook: (change) => ipcRenderer.invoke('setLook', change),
   openLink: (id) => ipcRenderer.invoke('openLink', id),
+  openManual: () => ipcRenderer.invoke('openManual'),
   pickApp: () => ipcRenderer.invoke('pickApp'),
   saveItem: (input) => ipcRenderer.invoke('saveItem', input),
   moveItem: (id, category, before) => ipcRenderer.invoke('moveItem', id, category, before),

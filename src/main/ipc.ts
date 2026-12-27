@@ -16,7 +16,7 @@ import { appDirs, identifyApp } from './detect/apps'
 import { BREW_PATHS } from './detect/homebrew'
 import { run } from './detect/run'
 import * as edits from './edits'
-import { LINK_ERROR, webAddress } from './links'
+import { LINK_ERROR, MANUAL, webAddress } from './links'
 import type { openStore } from './store'
 import { setBlur, setDockIcon, setZoom } from './window'
 
@@ -73,7 +73,16 @@ export function registerIpc(store: ReturnType<typeof openStore>): ReturnType<typ
 
   type Handlers = { [K in keyof Api]: (...args: unknown[]) => ReturnType<Api[K]> }
   const handlers: Omit<Handlers, 'onSnapshot'> = {
-    load: async () => ({ ...savedState(), snapshot, leftOut: store.get().leftOut }),
+    load: async () => {
+      const firstLaunch = store.isNew()
+      try {
+        // From here on it is not the first launch.
+        if (firstLaunch) store.set({})
+      } catch (error) {
+        console.error("Couldn't write the settings file", error)
+      }
+      return { ...savedState(), snapshot, leftOut: store.get().leftOut, firstLaunch }
+    },
     check: async () => checker.request(),
     appIcon: async (id) => {
       const path = snapshot.statuses[itemById(id).id]?.path
@@ -99,6 +108,7 @@ export function registerIpc(store: ReturnType<typeof openStore>): ReturnType<typ
       await shell.openExternal(url)
       return null
     },
+    openManual: () => shell.openExternal(MANUAL),
     pickApp: async () => {
       const { filePaths } = await dialog.showOpenDialog({
         defaultPath: '/Applications',

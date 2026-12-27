@@ -4,6 +4,7 @@ import { CategoryForm } from './components/CategoryForm'
 import { Group } from './components/Group'
 import { ExportForm } from './components/ExportForm'
 import type { Layout } from '@shared/look'
+import { Guide } from './components/Guide'
 import { Header } from './components/Header'
 import { Hidden } from './components/Hidden'
 import { ImportForm } from './components/ImportForm'
@@ -98,6 +99,7 @@ export function App() {
           </Page>
         </div>
       </div>
+      {form?.kind === 'guide' && <Guide />}
       {form?.kind === 'choice' && <AddChoice />}
       {form?.kind === 'import' && <ImportForm />}
       {form?.kind === 'export' && <ExportForm />}

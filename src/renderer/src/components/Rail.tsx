@@ -42,6 +42,12 @@ export function Rail() {
         <Icon name="add" size={18} />
       </RailButton>
       <div className="flex-1" />
+      <RailButton
+        label="Getting started"
+        onClick={() => useStore.setState({ form: { kind: 'guide' } })}
+      >
+        <Icon name="guide" size={18} />
+      </RailButton>
       <RailButton label={`Switch to ${other} theme`} onClick={() => changeLook({ theme: other })}>
         <Icon name={other === 'light' ? 'sun' : 'moon'} size={18} />
       </RailButton>

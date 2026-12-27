@@ -2,6 +2,18 @@
 
 Newest first. Each entry: the question, the decision and why, and what is not verified.
 
+## 2026-12-27: A getting started guide in the app
+
+Asked for by the owner, with the [design](https://claude.ai/artifact/NCXKgVyednzYvZsaJmGko6). The plan is `.claude/plans/2026-12-27-getting-started.md`.
+
+- **Four steps in a dialog,** not the whole manual, so there is no second copy of the text to keep up. The last step links to the manual.
+- **A book on the rail** opens it, asked for by the owner. It replaces a second item in the Help menu, which would have needed a message from main to the window.
+- **It opens by itself on the first launch,** which is a launch without `settings.json`. The app writes that file at once, so no saved setting is needed. A damaged file is set aside and counts as a first launch too, which is when Import in step 1 helps.
+- **"1 of 4", not dots,** because the dialog has a place for it and screen readers can read it.
+- **The pictures are the app's own parts,** drawn in the page with fixed example apps, because any app on the list can be deleted. They can't be clicked or reached with Tab. In a very low window, such as the smallest one at 150% zoom, they are left out so the buttons stay in view.
+
+Not verified: VoiceOver.
+
 ## 2026-12-27: The user manual
 
 Chosen by the owner, from the questions before the [design](https://claude.ai/artifact/CkJKNrXUTzTagns2qa8vNn). The plan is `.claude/plans/2026-12-27-user-manual.md`.

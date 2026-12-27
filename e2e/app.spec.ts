@@ -1,7 +1,7 @@
 import {
+  existsSync,
   mkdirSync,
   mkdtempSync,
-  readdirSync,
   readFileSync,
   realpathSync,
   rmSync,
@@ -35,7 +35,13 @@ test.afterEach(async () => {
   expect(problems).toEqual([])
 })
 
-async function launch(count = catalog.length) {
+/** Not a first launch, or the guide would cover the window. */
+function launch(count = catalog.length) {
+  const file = join(dir, 'settings.json')
+  if (!existsSync(file)) writeFileSync(file, '{}')
+  return start(count)
+}
+async function start(count = catalog.length) {
   // Playwright pins the light theme unless told not to.
   app = await _electron.launch({ args: ['.', `--user-data-dir=${dir}`], colorScheme: null })
   expect(await app.evaluate(({ app }) => app.getPath('userData'))).toBe(dir)
@@ -222,6 +228,69 @@ test('the Help menu opens the manual', async () => {
   expect(await opened()).toEqual([
     'https://github.com/nitipon-apaisri/mac-in-time/blob/main/docs/MANUAL.md'
   ])
+})
+
+test('the guide opens on the first launch only, and from the rail, by keyboard', async () => {
+  let page = await start()
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  const guide = (name: string) => page.getByRole('dialog', { name, exact: true })
+  const heights: number[] = []
+  // Not its box on the screen, which is off by a hair while the guide slides in.
+  const height = async () =>
+    heights.push(
+      await page
+        .getByRole('dialog')
+        .evaluate((dialog) => (dialog as unknown as { offsetHeight: number }).offsetHeight)
+    )
+  const titles = [
+    'This is your list',
+    'Install what’s missing',
+    'What the marks mean',
+    'Before your next reset'
+  ]
+
+  for (const [index, title] of titles.entries()) {
+    await expect(guide(title)).toContainText(`${index + 1} of 4`)
+    await height()
+    await expect(button(index < 3 ? 'Next' : 'Done')).toBeFocused()
+    if (index < 3) await page.keyboard.press('Enter')
+  }
+  expect(new Set(heights).size).toBe(1)
+  await expect(button('Skip')).toHaveCount(0)
+  await button('Read the full manual').press('Enter')
+  expect(await opened()).toEqual([
+    'https://github.com/nitipon-apaisri/mac-in-time/blob/main/docs/MANUAL.md'
+  ])
+  for (const title of titles.slice(0, 3).reverse()) {
+    await button('Back').press('Enter')
+    await expect(guide(title)).toBeVisible()
+  }
+  await expect(button('Next')).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await app.close()
+
+  // Closed without a change, and still not a first launch.
+  page = await start()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await button('Getting started').press('Enter')
+  await expect(guide(titles[0]!)).toBeVisible()
+  await button('Skip').press('Enter')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(button('Getting started')).toBeFocused()
+
+  // With the largest zoom in the smallest window, the buttons are still in view.
+  await app.evaluate(({ BrowserWindow }) => {
+    const [win] = BrowserWindow.getAllWindows()
+    win!.setSize(860, 560)
+    win!.webContents.setZoomFactor(1.5)
+  })
+  await button('Getting started').press('Enter')
+  for (let step = 0; step < 4; step++) {
+    await expect(button(step < 3 ? 'Next' : 'Done')).toBeInViewport({ ratio: 1 })
+    await page.keyboard.press('Enter')
+  }
+  await expect(page.getByRole('dialog')).toHaveCount(0)
 })
 
 test('a browser that will not open is reported', async () => {
@@ -687,29 +756,34 @@ test('an exported list comes back on a Mac without any settings', async () => {
 
   // The reset.
   rmSync(join(dir, 'settings.json'))
-  page = await launch()
-  await button('Settings').press('Enter')
-  await openSection(page, 'Backup')
+  page = await start()
   await button('Import').press('Enter')
   await expect(button('Cancel')).toBeFocused()
 
   // Files that are refused change nothing.
   const bad = join(dir, 'bad.json')
   const good = readFileSync(file, 'utf8')
+  const settings = () => readFileSync(join(dir, 'settings.json'), 'utf8')
+  const before = settings()
   for (const text of ['{"links":', '{}', good.replace('https://example.com/git', 'javascript:x')]) {
     writeFileSync(bad, text)
     await choosePath(bad)
     await button('Choose a file…').press('Enter')
     await expect(page.getByRole('alert')).toContainText("isn't a list exported")
   }
-  expect(readdirSync(dir)).not.toContain('settings.json')
+  expect(settings()).toBe(before)
 
   await choosePath(file)
   await button('Choose a file…').press('Enter')
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect.poll(() => windowLook(page)).toEqual({ zoom: 110, opacity: 100 })
-  await expect(page.getByText('Imported your list')).toBeVisible()
   expect(await icons()).toEqual([expect.stringMatching(/amber.*\.png$/)])
+  // Again, from Settings.
+  await button('Settings').press('Enter')
+  await openSection(page, 'Backup')
+  await button('Import').press('Enter')
+  await button('Choose a file…').press('Enter')
+  await expect(page.getByText('Imported your list')).toBeVisible()
   await expect(page.getByText('Brings back 3 built-in items')).toBeVisible()
   await openSection(page, 'Appearance')
   await expect(page.getByRole('radio', { name: 'Amber' })).toBeChecked()

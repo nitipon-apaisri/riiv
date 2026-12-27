@@ -81,7 +81,13 @@ const ACTIONS: Record<Layout, string> = {
 export const DRAG_TYPE = 'application/x-mac-in-time-item'
 
 /** At the top right of the logo. A missing app has none. */
-function Mark({ state, isNew }: { state: 'installed' | 'error' | 'checking'; isNew: boolean }) {
+export function Mark({
+  state,
+  isNew
+}: {
+  state: 'installed' | 'error' | 'checking'
+  isNew: boolean
+}) {
   const look = {
     // The fade is for a change, not for a row that comes back from a search.
     installed: `-top-px -right-px size-2.5 bg-installed ${isNew ? 'motion-safe:animate-fade' : ''}`,
@@ -99,7 +105,7 @@ function Mark({ state, isNew }: { state: 'installed' | 'error' | 'checking'; isN
   )
 }
 /** Cuts room for the mark out of the logo, so no logo color touches it, on any background. */
-const CUT = {
+export const CUT = {
   installed: '[mask:radial-gradient(circle_at_28px_4px,transparent_7px,black_7.5px)]',
   error: '[mask:radial-gradient(circle_at_28px_4px,transparent_9px,black_9.5px)]',
   checking: '[mask:radial-gradient(circle_at_28px_4px,transparent_9px,black_9.5px)]',
