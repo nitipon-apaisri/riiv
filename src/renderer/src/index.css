@@ -9,28 +9,95 @@
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 /* Design tokens, from docs/ui-boards/App.dc.html. The only place with hex values. */
-:root {
-  --window: #1c1d20; /* Graphite. Still open, see PLAN.md section 2. */
+/* `color-scheme` is for what the browser draws, such as the scrollbar. */
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
   --text: #f6f3ee;
-  --text-muted: #c8cbd1;
   --panel: rgb(255 255 255 / 6.5%);
   --hover: rgb(255 255 255 / 7%);
   --control: rgb(255 255 255 / 14%);
   --line: rgb(255 255 255 / 13%);
-  --mark: #f4ae52; /* checks, progress and focus ring */
+  --mark: #f4ae52; /* progress, sliders and the spinner */
+  --installed: #4cc38a; /* the dot of an installed app */
   --primary: #f4ae52;
   --on-primary: #2a1a0e;
+  --danger: #ff8a80;
+  --on-danger: #2a1a0e;
 }
 
 [data-theme='light'] {
+  color-scheme: light;
+  --panel: rgb(255 255 255 / 58%);
+  --hover: color-mix(in srgb, var(--text) 6%, transparent);
+  --control: color-mix(in srgb, var(--text) 10%, transparent);
+  --line: color-mix(in srgb, var(--text) 15%, transparent);
+  --mark: #d4621a;
+  --installed: #19773f;
+  --danger: #b3261e;
+  --on-danger: #ffffff;
+}
+
+/*
+ * The backgrounds of each theme. `data-tone` is on <html>, and on the previews in Settings. In dark
+ * the popover, for forms, is lighter than the window, because forms have no border.
+ */
+[data-tone='cream'] {
   --window: #fef3e2;
+  --popover: #fef3e2;
   --text: #2a1a0e;
   --text-muted: #634833;
-  --panel: rgb(255 255 255 / 58%);
-  --hover: rgb(42 26 14 / 6%);
-  --control: rgb(42 26 14 / 10%);
-  --line: rgb(42 26 14 / 15%);
-  --mark: #d4621a;
+}
+[data-tone='white'] {
+  --window: #e9ebf0;
+  --popover: #f3f4f7;
+  --text: #1f2329;
+  --text-muted: #474d58;
+}
+[data-tone='graphite'] {
+  --window: #1c1d20;
+  --popover: #2b2c30;
+  --text-muted: #c8cbd1;
+}
+[data-tone='charcoal'] {
+  --window: #1d1a18;
+  --popover: #2d2926;
+  --text-muted: #d0c8bf;
+}
+[data-tone='midnight'] {
+  --window: #101826;
+  --popover: #1e2839;
+  --text-muted: #b6c1d1;
+}
+[data-tone='pine'] {
+  --window: #0f1d19;
+  --popover: #1c2e28;
+  --text-muted: #b5c7c0;
+}
+[data-tone='black'] {
+  --window: #000000;
+  --popover: #1c1c1e;
+  --text-muted: #bcbcbf;
+  --panel: rgb(255 255 255 / 9%);
+}
+[data-tone='brown'] {
+  --window: #2a1a0e;
+  --popover: #3b291b;
+  --text: #fef3e2;
+  --text-muted: #dccab3;
+  --panel: rgb(254 243 226 / 7.5%);
+}
+
+/*
+ * See-through windows: denser panels, or text would be lost over a white or black wallpaper. All
+ * text on them keeps 4.5:1 at 50% opacity, which tests/tones.test.ts checks.
+ */
+[data-theme='dark'][data-glass='true'] {
+  --panel: color-mix(in srgb, var(--popover) 70%, transparent);
+  --hover: rgb(255 255 255 / 5%); /* also behind the text of a card */
+}
+[data-theme='light'][data-glass='true'] {
+  --panel: rgb(255 255 255 / 62%);
 }
 
 /* shadcn's color names, pointed at the tokens above. */
@@ -38,6 +105,7 @@
   --color-background: var(--window);
   --color-foreground: var(--text);
   --color-card: var(--panel);
+  --color-popover: var(--popover);
   --color-card-foreground: var(--text);
   --color-muted-foreground: var(--text-muted);
   --color-secondary: var(--control);
@@ -46,9 +114,119 @@
   --color-accent-foreground: var(--text);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--on-primary);
+  --color-destructive: var(--danger);
+  --color-destructive-foreground: var(--on-danger);
   --color-border: var(--line);
   --color-input: var(--line);
   --color-ring: var(--mark);
+  --color-installed: var(--installed);
+  --animate-appear: appear 180ms ease-out;
+  --animate-fade: fade 200ms ease-out;
+  @keyframes appear {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
   --font-sans: 'Inter', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+@layer base {
+  body {
+    /* --opacity is the user's setting. */
+    background: color-mix(in srgb, var(--window) var(--opacity, 100%), transparent);
+    color: var(--text);
+    font: 13px/18px var(--font-sans);
+    cursor: default;
+    user-select: none;
+  }
+  /* Chromium picks the thumb from the panel's own color, near-white even in dark, so it vanished. */
+  * {
+    scrollbar-color: color-mix(in srgb, var(--text-muted) 55%, transparent) transparent;
+  }
+  input[type='range'] {
+    appearance: none;
+    height: 4px;
+    border-radius: 2px;
+    /* --fill is how far along the thumb is. */
+    background: linear-gradient(var(--mark), var(--mark)) 0 0 / var(--fill) 100% no-repeat
+      var(--control);
+  }
+  input[type='range']::-webkit-slider-thumb {
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: white;
+    box-shadow:
+      0 0 0 1px rgb(42 26 14 / 20%),
+      0 2px 5px rgb(42 26 14 / 35%);
+  }
+  progress {
+    appearance: none;
+  }
+  progress::-webkit-progress-bar {
+    border-radius: 2px;
+    background: var(--control);
+  }
+  progress::-webkit-progress-value {
+    border-radius: 2px;
+    background: var(--mark);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  progress::-webkit-progress-value {
+    transition: inline-size 200ms ease-out;
+  }
+  button {
+    transition: opacity 120ms ease-out;
+  }
+  button:active {
+    /* Not smaller: a press near the edge would end outside the button and not count. */
+    opacity: 0.6;
+  }
+}
+
+/*
+ * No focus ring: what has the keyboard gets a stronger fill. Outside the layers, so it wins over a
+ * control's own fill. The main and red buttons brighten instead, and a radio button, checkbox or switch marks its label.
+ */
+:focus-visible {
+  outline: none;
+}
+button:not(.bg-primary, .bg-destructive):focus-visible,
+select:focus-visible,
+label:has([type='radio']:focus-visible, [type='checkbox']:focus-visible) {
+  background-color: color-mix(in srgb, var(--text) 20%, transparent);
+  color: var(--text);
+}
+input[type='range']:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 7px color-mix(in srgb, var(--text) 20%, transparent);
+}
+/* Text fields also show a cursor, so they need less. */
+dialog input:focus-visible,
+label:has([type='search']:focus-visible) {
+  background-color: var(--control);
+}
+/* Increase Contrast in the Mac's accessibility settings brings the ring back. */
+@media (prefers-contrast: more) {
+  :focus-visible {
+    outline: 2px solid var(--mark);
+    outline-offset: 2px;
+  }
+}
+
+/* The header moves the window, like a title bar. */
+@utility drag {
+  -webkit-app-region: drag;
+}
+@utility no-drag {
+  -webkit-app-region: no-drag;
 }

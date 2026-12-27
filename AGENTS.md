@@ -10,20 +10,22 @@ Mac desktop app (Electron + React + TypeScript) that lists apps and developer to
 
 ## Workflow
 
-- One milestone at a time. Write its step-by-step plan and wait for the user's OK before editing code. Finish when every "Done when" box is checked with evidence, tick them in `PLAN.md`, then stop.
+- **Plan, review, approve** comes before every change, not only milestones: write the plan, let the user review it, and start once they approve. A direct instruction for one specific action is its own approval. Reading and running checks need none.
+- Save each plan as `.claude/plans/YYYY-MM-DD-<topic>.md`, with a status line (waiting for review, approved, done) and a checkbox per step. Tick the boxes as the work goes.
+- One milestone at a time. Finish when every "Done when" box is checked with evidence, tick them in `PLAN.md`, then stop.
 - When something is ambiguous, take the default in `PLAN.md` and log the call in `docs/DECISIONS.md`.
 - Say plainly what was not checked, such as anything that needs a display, a clean Mac or an App Store app.
-- `pnpm dev`, `pnpm build` and `pnpm package` need `src/main/index.ts`, `src/preload/index.ts` and `src/renderer/index.html`, which arrive in M2.
-- Before reporting work done: `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, and `pnpm build` from M2 on.
+- Before reporting work done: `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, and the end-to-end tests that cover the change, not the whole suite: `pnpm e2e -g "<part of the test's name>"`, which also builds. Say which ones ran. Run `pnpm lint` before or after a build, not during one: electron-vite's temporary config file trips it.
 
 ## Code
 
 - pnpm only.
 - `package.json` `dependencies` holds only `node-pty`, which is loaded at run time. Vite bundles everything else, so it goes in `devDependencies`.
+- `native/blur.m` is compiled by `pnpm build:native`, which `dev`, `build`, `e2e` and `package` run first. It needs Apple's `clang`.
 - `electron` is imported only in files that need it. `src/main/detect/`, the link check and `src/shared/` stay free of it, so Vitest and scripts can run them.
 - Main, preload and shared use relative imports. The renderer may use `@/` and `@shared/`.
 - Keep `"type": "module"` out of `package.json`: a sandboxed preload must be CommonJS.
-- Playwright files go in `e2e/`. Vitest reads only `tests/`.
+- Playwright files go in `e2e/`. Vitest reads only `tests/`. Launch with `colorScheme: null`, or Playwright pins the light theme, and with its own `--user-data-dir`, or the test changes the real settings.
 
 ## Guardrails
 
@@ -37,7 +39,7 @@ Mac desktop app (Electron + React + TypeScript) that lists apps and developer to
 ## UI
 
 - shadcn/ui and Tailwind. Colors come from the tokens in `index.css`; components contain no hex values.
-- Every status has a word or icon as well as a color. Everything works from the keyboard, and icon-only buttons have an `aria-label`.
+- Every status has a word or icon as well as a color, except a missing app: its row is faded, with a tooltip. The user can also turn the mark on the logo off. Everything works from the keyboard, and icon-only buttons have an `aria-label`.
 
 ## Already solved in GitDeck
 
@@ -49,7 +51,8 @@ Mac desktop app (Electron + React + TypeScript) that lists apps and developer to
 
 ## Git
 
-- Branch from `main`, one branch per milestone or change: `m1-detection`, `feat/<slug>`, `fix/<slug>`, `chore/<slug>`.
+- Work flows feature branch → `develop` → `stage` (testing) → `main` (release). These three take merges only, never direct commits.
+- Branch from `develop`, one branch per milestone or change. Milestones and features are always `feat/<slug>`, such as `feat/m1-detection`. Bug fixes are `fix/<slug>`, tooling and docs `chore/<slug>`.
 - Commit, merge and push only when the user asks. Merge with `--no-ff` and the message `🔀 (merge): <what the branch did>`.
 - One logical change per commit, as `{emoji} ({type}): {imperative message}`:
   ✨ feat, 🐛 bug, ⚡️ improve, 💄 ui, ♻️ refactor, 🔧 config, ➕ ➖ ⬆️ deps, 📝 docs, ✅ test, 🚨 lint, 🔥 remove, 🔒 security, 🔖 release.
