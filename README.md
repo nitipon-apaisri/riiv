@@ -1,10 +1,12 @@
 <img src="docs/app-icon/icon.png" alt="" width="96">
 
-# Mac In Time
+# RIIV
 
-Set up your Mac after a reset. The app lists your apps and developer tools, shows which ones are missing, and links to each one's site. You install them yourself.
+**Bring your Mac back to life.**
 
-**[Download](https://github.com/nitipon-apaisri/mac-in-time/releases/latest)** · **[Read the manual](docs/MANUAL.md)**
+Set up your Mac after a reset. RIIV lists your apps and developer tools, shows which ones are missing, and links to each one's site. You install them yourself.
+
+**[Download](https://github.com/nitipon-apaisri/riiv/releases/latest)** · **[Read the manual](docs/MANUAL.md)**
 
 **Resetting your Mac?** [Export your list first.](docs/MANUAL.md#before-you-reset-your-mac) The reset erases it.
 

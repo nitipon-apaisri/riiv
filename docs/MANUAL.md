@@ -1,6 +1,6 @@
-# Mac In Time manual
+# RIIV manual
 
-Mac In Time shows which of your apps and developer tools are on this Mac and which are missing, with a link to each one's site. It never installs anything itself. You do that, from the site.
+RIIV shows which of your apps and developer tools are on this Mac and which are missing, with a link to each one's site. It never installs anything itself. You do that, from the site.
 
 **The list starts with the author's own picks.** They aren't recommendations. Hide or delete what you don't want, and add your own.
 
@@ -26,8 +26,8 @@ Do this first. A reset erases your list along with everything else.
 
 You need a Mac with Apple silicon and macOS 15 or later. You don't need Homebrew or any other tool first.
 
-1. In Safari, open the [latest release](https://github.com/nitipon-apaisri/mac-in-time/releases/latest) and download the DMG file.
-2. Open the file and drag Mac In Time to Applications.
+1. In Safari, open the [latest release](https://github.com/nitipon-apaisri/riiv/releases/latest) and download the DMG file.
+2. Open the file and drag RIIV to Applications.
 3. Open the app. macOS blocks it, because it hasn't been through Apple's check. Close the message.
 4. In System Settings, open **Privacy & Security**, scroll down and click **Open Anyway**. You do this once.
 
@@ -39,7 +39,7 @@ The app opens with a short guide the first time. The book at the bottom left ope
 2. Click **Missing** at the top right.
 3. Point at an app and click the arrow at the end of its row. Its site opens in your browser.
 4. Install the app the way its site says.
-5. Come back to Mac In Time. It checks again, and the app moves to **Installed**.
+5. Come back to RIIV. It checks again, and the app moves to **Installed**.
 
 If you use command-line tools, start with the **Essentials** category. Many other tools need what's in it.
 
@@ -101,9 +101,13 @@ Homebrew still has it on record. In Terminal, run `brew uninstall` followed by t
 
 The settings file was damaged, so the app put it aside and started fresh. Import your last export to get your list back.
 
+### I used Mac In Time before
+
+RIIV is its new name. It takes your list and settings along the first time you open it, and it can import a list you exported from Mac In Time. Then move the old app to the Trash, because the new one doesn't replace it.
+
 ## Your data
 
-- Your settings are in `~/Library/Application Support/mac-in-time`. In Finder, choose **Go**, then **Go to Folder**, and paste that.
+- Your settings are in `~/Library/Application Support/riiv`. In Finder, choose **Go**, then **Go to Folder**, and paste that.
 - An exported file holds your list, categories, links and appearance. It doesn't hold the apps themselves.
 - An import replaces your list, links and appearance. The old ones stay in the settings folder, in a file that starts with `settings.before-import`.
 - Only import a file you trust. Its links replace the official ones, so a bad file could send you to a fake site.
