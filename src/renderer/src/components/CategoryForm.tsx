@@ -126,7 +126,7 @@ export function CategoryForm({ category }: { category?: Category }) {
                 >
                   <SmallIcon item={item} className="[zoom:0.6875]" />
                   <span className="flex-1 truncate font-medium">{item.name}</span>
-                  <ShowButton item={item} quiet />
+                  <ShowButton item={item} />
                 </li>
               ))}
             </ul>

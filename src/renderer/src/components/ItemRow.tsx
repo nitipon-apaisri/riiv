@@ -180,20 +180,18 @@ async function hide(event: MouseEvent<HTMLElement>, item: Item, hidden: boolean)
   }
 }
 
-/** For an item in a list of hidden ones. With `quiet` it is only an icon. */
-export function ShowButton({ item, quiet = false }: { item: Item; quiet?: boolean }) {
+/** For an item in a list of hidden ones. */
+export function ShowButton({ item }: { item: Item }) {
   return (
     <button
       type="button"
       data-hide
       aria-label={`Show ${item.name}`}
-      title={quiet ? 'Show' : undefined}
+      title="Show"
       onClick={(event) => void hide(event, item, false)}
-      className={
-        quiet ? ICON_BUTTON : 'h-7 flex-none rounded-[7px] bg-secondary px-2.5 font-medium'
-      }
+      className={ICON_BUTTON}
     >
-      {quiet ? <Icon name="show" /> : 'Show'}
+      <Icon name="show" />
     </button>
   )
 }
