@@ -1,4 +1,4 @@
-# Releasing Mac In Time
+# Releasing RIIV
 
 `develop` is where work lands, `stage` is the candidate under test, and `main` is released code only. A candidate is a `vX.Y.Z-rc.N` tag on `stage`, a release is a `vX.Y.Z` tag on `main`. `/stage` and `/release` run the local steps. Pushing a tag builds nothing: the DMG is built on a Mac and attached to a GitHub release.
 
@@ -16,7 +16,7 @@
 3. Read `docs/MANUAL.md` and `README.md` against that entry. Run `pnpm manual:pictures` and look at the pictures.
 4. Scan for secrets: `pnpm audit:secrets` reads the whole history.
 5. `git switch -c chore/release-X.Y.Z-rc.N develop`, set the version in `package.json`, commit `🔖 (release): X.Y.Z-rc.N`.
-6. `git switch stage`, merge that branch with `--no-ff` as `🔀 (merge): stage X.Y.Z-rc.N`, then `git tag -a vX.Y.Z-rc.N -m "Mac In Time X.Y.Z-rc.N"`.
+6. `git switch stage`, merge that branch with `--no-ff` as `🔀 (merge): stage X.Y.Z-rc.N`, then `git tag -a vX.Y.Z-rc.N -m "RIIV X.Y.Z-rc.N"`.
 7. Hand over: `git push origin develop stage vX.Y.Z-rc.N`.
 
 ## Release: `/release X.Y.Z`
@@ -41,11 +41,11 @@ After the owner pushed the tag and asked to publish. Stop at the first line that
    ```
 
 2. `pnpm install --frozen-lockfile && pnpm package`
-3. Start it once with an empty data folder and look at the window: `"dist/mac-arm64/Mac In Time.app/Contents/MacOS/Mac In Time" --user-data-dir="$(mktemp -d)"`
+3. Start it once with an empty data folder and look at the window: `"dist/mac-arm64/RIIV.app/Contents/MacOS/RIIV" --user-data-dir="$(mktemp -d)"`
 4. Publish. Add `--prerelease` for a `-rc.` version, or it becomes the latest release:
 
    ```sh
-   gh release create "v$V" --verify-tag --title "Mac In Time $V" --notes-file <notes file> "dist/Mac-In-Time-$V.dmg"
+   gh release create "v$V" --verify-tag --title "RIIV $V" --notes-file <notes file> "dist/RIIV-$V.dmg"
    ```
 
 5. Compare the upload with the local file. It must print `OK`:

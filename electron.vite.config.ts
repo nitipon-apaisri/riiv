@@ -8,7 +8,7 @@ import type { Plugin } from 'vite'
 // for React refresh. Strip the CSP meta tag in dev only.
 function stripCspInDev(): Plugin {
   return {
-    name: 'macintime:strip-csp-in-dev',
+    name: 'riiv:strip-csp-in-dev',
     transformIndexHtml: {
       order: 'pre',
       handler(html, ctx) {

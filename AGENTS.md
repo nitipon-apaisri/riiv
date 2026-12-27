@@ -1,4 +1,4 @@
-# Mac In Time
+# RIIV
 
 Mac desktop app (Electron + React + TypeScript) that lists apps and developer tools, detects which are installed, and links to their official sites. The user installs things; the app never does.
 

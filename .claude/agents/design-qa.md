@@ -5,7 +5,7 @@ tools: Read, Grep, Glob, Bash
 model: opus
 ---
 
-You review Mac In Time's UI against its design. You do not edit files.
+You review RIIV's UI against its design. You do not edit files.
 
 1. Read `docs/ui-boards/README.md`, `docs/ui-boards/App.dc.html` and `PLAN.md` section 8.
 2. Read the changed files under `src/renderer/src/`.

@@ -26,7 +26,7 @@ let problems: string[]
 
 test.beforeEach(() => {
   // The real path, because the temporary folder is behind a symlink.
-  dir = realpathSync(mkdtempSync(join(tmpdir(), 'mac-in-time-e2e-')))
+  dir = realpathSync(mkdtempSync(join(tmpdir(), 'riiv-e2e-')))
   problems = []
 })
 test.afterEach(async () => {
@@ -96,7 +96,7 @@ test('a missing app is faded until it is used, and its buttons wait for that too
     description: 'Not on any Mac',
     category: 'essentials',
     url: '',
-    detect: { binaries: ['mac-in-time-no-such-tool'] }
+    detect: { binaries: ['riiv-no-such-tool'] }
   }
   writeFileSync(join(dir, 'settings.json'), JSON.stringify({ list: { added: [added] } }))
   const page = await launch(catalog.length + 1)
@@ -223,11 +223,26 @@ test('the Help menu opens the manual', async () => {
   await launch()
   await app.evaluate(({ Menu }) => {
     const help = Menu.getApplicationMenu()!.items.find((item) => item.role === 'help')!
-    help.submenu!.items.find((item) => item.label === 'Mac In Time Manual')!.click()
+    help.submenu!.items.find((item) => item.label === 'RIIV Manual')!.click()
   })
   expect(await opened()).toEqual([
-    'https://github.com/nitipon-apaisri/mac-in-time/blob/main/docs/MANUAL.md'
+    'https://github.com/nitipon-apaisri/riiv/blob/main/docs/MANUAL.md'
   ])
+})
+
+test('settings from Mac In Time, the old name, come along', async () => {
+  const root = dir
+  mkdirSync(join(root, 'mac-in-time'))
+  writeFileSync(join(root, 'mac-in-time', 'settings.json'), '{"theme": "dark"}')
+  dir = join(root, 'riiv')
+  try {
+    const page = await start()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    expect(await app.evaluate(({ nativeTheme }) => nativeTheme.themeSource)).toBe('dark')
+    expect(await app.evaluate(({ app }) => app.name)).toBe('riiv')
+  } finally {
+    dir = root
+  }
 })
 
 test('the guide opens on the first launch only, and from the rail, by keyboard', async () => {
@@ -259,7 +274,7 @@ test('the guide opens on the first launch only, and from the rail, by keyboard',
   await expect(button('Skip')).toHaveCount(0)
   await button('Read the full manual').press('Enter')
   expect(await opened()).toEqual([
-    'https://github.com/nitipon-apaisri/mac-in-time/blob/main/docs/MANUAL.md'
+    'https://github.com/nitipon-apaisri/riiv/blob/main/docs/MANUAL.md'
   ])
   for (const title of titles.slice(0, 3).reverse()) {
     await button('Back').press('Enter')

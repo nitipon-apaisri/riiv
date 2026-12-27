@@ -182,7 +182,7 @@ export function registerIpc(store: ReturnType<typeof openStore>): ReturnType<typ
       if ('error' in check)
         return { error: "Your settings file has a mistake, so it can't be exported." }
       const { filePath } = await dialog.showSaveDialog({
-        defaultPath: 'Mac In Time.json',
+        defaultPath: 'RIIV.json',
         filters: [{ name: 'JSON', extensions: ['json'] }]
       })
       if (!filePath) return null
