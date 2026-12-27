@@ -30,7 +30,7 @@ pnpm detect   # prints what is installed on this Mac
 
 ## Add an item to the list
 
-Edit `catalog/catalog.json`, then run `pnpm test`. It checks the file against `src/shared/catalog.schema.ts`. A logo is optional: put `name.svg` in `catalog/icons/`, and `name-dark.svg` beside it if the dark theme needs its own. Read a bundle ID from the real app:
+Edit `catalog/catalog.json`, then run `pnpm test`. It checks the file against `src/shared/catalog.schema.ts`. Don't add logos: most companies' rules don't allow it, so the app shows an installed app's own icon or a letter. Read a bundle ID from the real app:
 
 ```sh
 plutil -extract CFBundleIdentifier raw -o - "/Applications/Slack.app/Contents/Info.plist"
@@ -41,5 +41,11 @@ plutil -extract CFBundleIdentifier raw -o - "/Applications/Slack.app/Contents/In
 - [docs/MANUAL.md](docs/MANUAL.md): the user manual
 - [PLAN.md](PLAN.md): the build brief
 - [AGENTS.md](AGENTS.md): rules for coding agents, loaded by `CLAUDE.md`
+- [CHANGELOG.md](CHANGELOG.md): what changed in each release
+- [docs/RELEASING.md](docs/RELEASING.md): how a release is made
 - [docs/DECISIONS.md](docs/DECISIONS.md): choices and why
 - [docs/ui-boards](docs/ui-boards/README.md): screen designs
+
+## License
+
+[MIT](LICENSE). The names of the apps on the list belong to their owners, who have nothing to do with this project.

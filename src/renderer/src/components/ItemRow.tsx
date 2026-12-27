@@ -134,13 +134,7 @@ export function stepOf(key: string, sideways: boolean): -1 | 1 | undefined {
 }
 
 function SourceIcon({ source }: { source: keyof typeof SOURCES }) {
-  return (
-    <Icon
-      name={source}
-      strokeWidth={1.7}
-      className={`size-3 ${source === 'system' ? 'fill-current stroke-0' : ''}`}
-    />
-  )
+  return <Icon name={source} strokeWidth={1.7} className="size-3" />
 }
 
 const ICON_BUTTON =

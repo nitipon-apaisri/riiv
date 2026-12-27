@@ -61,7 +61,7 @@ src/
   renderer/        React UI
   shared/          types.ts  catalog.schema.ts
 native/            blur.m          window blur add-on
-catalog/           catalog.json  icons/
+catalog/           catalog.json
 ```
 
 ### Security rules
@@ -81,7 +81,6 @@ type Item = {
   description: string
   category: string // ID of a category
   url: string // official site, "" if unknown
-  icon?: string // file in catalog/icons
   detect: {
     brew?: { type: 'formula' | 'cask'; token: string }
     bundleIds?: string[] // GUI apps
@@ -327,7 +326,7 @@ Homebrew (https://brew.sh), Command Line Tools (https://developer.apple.com/xcod
 | `redis`       | Redis         | `redis-server`       | `redis`                 | https://redis.io/                                                                       |
 | `mongodb`     | MongoDB 7     | `mongod`             | `mongodb-community@7.0` | https://www.mongodb.com/try/download/community                                          |
 
-**Icons:** for an installed app, use its real icon. For a missing one, use the bundled svgl file. When svgl has none, show a plain tile with the first letter. Check each company's logo rules before a public release.
+**Icons:** for an installed app, use its real icon. For anything else, show a plain tile with the first letter. Companies' logos are not bundled: most of their rules don't allow it.
 
 Confirm each bundle ID against the real app before adding it. Don't guess them.
 

@@ -25,7 +25,7 @@ export default defineConfig({
   renderer: {
     // Small files stay files, so the content policy needs no exception for fonts.
     build: { assetsInlineLimit: 0 },
-    // The logos live outside the renderer's folder.
+    // The app's icons live outside the renderer's folder.
     server: { fs: { allow: [resolve('.')] } },
     resolve: { alias: { '@shared': resolve('src/shared'), '@': resolve('src/renderer/src') } },
     plugins: [react(), tailwindcss(), stripCspInDev()]
