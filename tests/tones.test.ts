@@ -50,12 +50,18 @@ test.each(TONES)('text can be read in %s, %s', (theme, tone) => {
   const window = token('window', ...plain)
   const seenThrough = (wallpaper: number) =>
     over(token('panel', ...glass), over(window, Array(3).fill(wallpaper), MIN_OPACITY / 100))
+  /** A card in the list, on its panel. */
+  const card = (panel: number[], rules = plain) => over(token('hover', ...rules), panel)
+  const panel = over(token('panel', ...plain), window.rgb)
   const behind = {
     window: window.rgb,
     popover: token('popover', ...plain).rgb,
-    panel: over(token('panel', ...plain), window.rgb),
+    panel,
+    card: card(panel),
     'panel over a white wallpaper': seenThrough(255),
-    'panel over a black wallpaper': seenThrough(0)
+    'panel over a black wallpaper': seenThrough(0),
+    'card over a white wallpaper': card(seenThrough(255), glass),
+    'card over a black wallpaper': card(seenThrough(0), glass)
   }
   for (const [place, color] of Object.entries(behind)) {
     for (const text of ['text', 'text-muted']) {

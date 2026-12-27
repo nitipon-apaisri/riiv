@@ -30,6 +30,7 @@ const saved: Exported = {
   blur: 20,
   zoom: 125,
   sort: 'name',
+  layout: 'cards',
   badges: false,
   marks: false
 }
@@ -54,6 +55,10 @@ test('a file from before there were backgrounds and icons gets the defaults', ()
 test('a file from before the badges and marks could be hidden shows them', () => {
   const old = file({ badges: undefined, marks: undefined })
   expect(readImport([git], old)).toEqual({ ...saved, badges: true, marks: true })
+})
+
+test.each([undefined, 'from-a-newer-version'])('the layout %s becomes the list', (layout) => {
+  expect(readImport([git], file({ layout }))).toEqual({ ...saved, layout: 'list' })
 })
 
 test('settings this version does not know are left out', () => {

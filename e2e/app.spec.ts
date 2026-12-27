@@ -933,3 +933,120 @@ test('categories can be put in another order, by dragging and by keyboard', asyn
   page = await launch()
   expect(await labels()).toEqual(['Essentials', 'Productivity', 'Development'])
 })
+
+test('the layout is chosen by keyboard, previewed at once, and remembered', async () => {
+  let page = await launch()
+  await checked(page)
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  const layout = (name: string) => page.getByRole('radio', { name, exact: true })
+  const box = (name: string) => page.getByRole('checkbox', { name, exact: true })
+  const preview = () => page.locator('[data-preview] li').first()
+  const height = async () => (await preview().boundingBox())!.height
+
+  await button('Settings').press('Enter')
+  await expect(layout('List')).toBeChecked()
+  const inList = await height()
+  await layout('List').press('ArrowRight')
+  await expect(layout('Cards')).toBeChecked()
+  expect(await height()).toBeGreaterThan(inList)
+  await expect(preview().locator('[class*="h-4.5"][title]')).toBeVisible()
+
+  await page.keyboard.press('ArrowRight')
+  await expect(layout('Icon grid')).toBeChecked()
+  await expect(box('Source badge')).toBeDisabled()
+  await expect(box('Status on the logo')).toBeEnabled()
+
+  await page.keyboard.press('ArrowRight')
+  await expect(layout('Table')).toBeChecked()
+  expect(await height()).toBeLessThan(inList)
+  await expect(preview().getByText('Installed', { exact: true })).toBeVisible()
+  await expect(box('Source badge')).toBeEnabled()
+  await expect(box('Status on the logo')).toBeDisabled()
+  await app.close()
+
+  page = await launch()
+  await checked(page)
+  const git = page.getByRole('listitem').filter({ hasText: 'Version control' })
+  await expect(git.getByText('Installed', { exact: true })).toBeVisible()
+  // The columns line up across categories.
+  const starts = await page
+    .getByText('Installed', { exact: true })
+    .evaluateAll((all) => all.map((cell) => cell.getBoundingClientRect().x))
+  expect(new Set(starts.filter((x) => x > 200)).size).toBe(1)
+})
+
+for (const layout of ['cards', 'icon-grid', 'table']) {
+  test(`apps can be moved, hidden and reached by keyboard in the layout ${layout}`, async () => {
+    writeFileSync(join(dir, 'settings.json'), JSON.stringify({ layout }))
+    const page = await launch()
+    await checked(page)
+    const rows = (name: string) =>
+      page
+        .getByRole('region', { name, exact: true })
+        .getByRole('listitem')
+        .evaluateAll((all) => all.map((row) => row.dataset['glide']))
+    const row = (id: string) => page.locator(`li[data-glide="${id}"]`)
+    const button = (name: string) => page.getByRole('button', { name, exact: true })
+    /** A point in the first or last part of a row, in the direction that the rows go. */
+    const part = async (id: string, share: number) => {
+      const { width, height } = (await row(id).boundingBox())!
+      return layout === 'table'
+        ? { x: 100, y: height * share }
+        : { x: width * share, y: height / 2 }
+    }
+    expect(await rows('Essentials')).toEqual(['homebrew', 'clt', 'git'])
+
+    await row('git').dragTo(row('homebrew'), { targetPosition: await part('homebrew', 0.2) })
+    await expect.poll(() => rows('Essentials')).toEqual(['git', 'homebrew', 'clt'])
+    await row('homebrew').dragTo(row('clt'), { targetPosition: await part('clt', 0.8) })
+    await expect.poll(() => rows('Essentials')).toEqual(['git', 'clt', 'homebrew'])
+    // To a category that is in view, because a scroll in mid-drag makes Playwright take another row.
+    await row('git').dragTo(row('cursor'), { targetPosition: await part('cursor', 0.2) })
+    await expect
+      .poll(async () => (await rows('Development')).slice(0, 3))
+      .toEqual(['vscode', 'git', 'cursor'])
+
+    const [back, on] = layout === 'table' ? ['ArrowUp', 'ArrowDown'] : ['ArrowLeft', 'ArrowRight']
+    await button('Edit Git').press(`Alt+${back}`)
+    await expect.poll(async () => (await rows('Development'))[0]).toBe('git')
+    await expect(button('Edit Git')).toBeFocused()
+    await page.keyboard.press(`Alt+${on}`)
+    await expect.poll(async () => (await rows('Development'))[1]).toBe('git')
+
+    // All three buttons show once one of them has the keyboard.
+    await button('Hide Git').focus()
+    await page.keyboard.press('Tab')
+    await expect(button('Edit Git')).toBeFocused()
+    await page.keyboard.press('Tab')
+    await expect(button('Open the site for Git')).toBeFocused()
+    await expect(button('Hide Git').locator('..')).toHaveCSS('opacity', '1')
+    await button('Hide Git').press('Enter')
+    await expect(row('git')).toHaveCount(0)
+    await button('Hidden 1').press('Enter')
+    await button('Show Git').press('Enter')
+    await expect.poll(async () => (await rows('Development'))[1]).toBe('git')
+  })
+}
+
+test('small categories sit side by side in the icon grid, and can be moved past each other', async () => {
+  writeFileSync(join(dir, 'settings.json'), JSON.stringify({ layout: 'icon-grid' }))
+  const page = await launch()
+  await checked(page)
+  const heading = (name: string) =>
+    page.getByRole('region', { name, exact: true }).locator('header')
+  const labels = () => page.locator('main h2').allTextContents()
+  const [essentials, development] = (await labels()) as [string, string]
+  const third = (await labels())[2]!
+  const fourth = (await labels())[3]!
+  expect((await heading(third).boundingBox())!.y).toBe((await heading(fourth).boundingBox())!.y)
+
+  await page.getByRole('button', { name: `Edit the category ${fourth}` }).press('Alt+ArrowLeft')
+  await expect
+    .poll(async () => (await labels()).slice(0, 4))
+    .toEqual([essentials, development, fourth, third])
+  await page.waitForTimeout(300)
+  await heading(third).dragTo(heading(fourth), { targetPosition: { x: 10, y: 8 } })
+  await expect
+    .poll(async () => (await labels()).slice(0, 4))
+    .toEqual([essentials, development, third, fourth])
+})

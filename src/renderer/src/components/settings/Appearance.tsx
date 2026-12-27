@@ -1,8 +1,8 @@
 import { useId, type ReactNode } from 'react'
-import { DARK_TONES, iconFile, ICONS, LIGHT_TONES } from '@shared/look'
+import { DARK_TONES, iconFile, ICONS, LAYOUTS, LIGHT_TONES, type Layout } from '@shared/look'
 import { SOURCES } from '../../lib/list'
 import { changeLook, useStore } from '../../store'
-import { ItemRow } from '../ItemRow'
+import { ItemRow, ROWS, TableHead } from '../ItemRow'
 import { Title } from './parts'
 
 const THEMES = ['system', 'light', 'dark'] as const
@@ -29,9 +29,11 @@ type ChoicesProps<T extends string> = {
   narrow?: boolean
   /** Shown above the name. */
   picture: (id: T) => ReactNode
+  /** More about the same thing, below the choices. */
+  children?: ReactNode
 }
 function Choices<T extends string>(props: ChoicesProps<T>) {
-  const { title, hint, ids, value, onChange, narrow, picture } = props
+  const { title, hint, ids, value, onChange, narrow, picture, children } = props
   return (
     <section className="pb-7">
       <h3 className="text-[14px] font-medium">{title}</h3>
@@ -48,7 +50,9 @@ function Choices<T extends string>(props: ChoicesProps<T>) {
         {ids.map((id) => (
           <label
             key={id}
-            className="relative flex flex-wrap items-center gap-2 rounded-lg p-2 hover:bg-accent has-checked:bg-secondary has-[img]:justify-center"
+            className={`relative flex flex-wrap items-center gap-2 rounded-lg p-2 hover:bg-accent has-checked:bg-secondary ${
+              narrow ? 'justify-center' : ''
+            }`}
           >
             <input
               type="radio"
@@ -64,6 +68,7 @@ function Choices<T extends string>(props: ChoicesProps<T>) {
           </label>
         ))}
       </div>
+      {children}
     </section>
   )
 }
@@ -73,14 +78,17 @@ type CheckProps = {
   hint: string
   checked: boolean
   onChange: (checked: boolean) => void
+  /** Why the chosen layout can't show it. */
+  blocked?: string | false
 }
 /** The whole row is the label, which also shows that the checkbox has the keyboard. */
-function Check({ title, hint, checked, onChange }: CheckProps) {
+function Check({ title, hint, checked, onChange, blocked }: CheckProps) {
   const id = useId()
   return (
-    <label className="-mx-2 flex items-center gap-2.5 rounded-lg p-2 hover:bg-accent">
+    <label className="-mx-2 flex items-center gap-2.5 rounded-lg p-2 hover:bg-accent has-disabled:opacity-60 has-disabled:hover:bg-transparent">
       <input
         type="checkbox"
+        disabled={!!blocked}
         aria-labelledby={id}
         aria-describedby={`${id}-hint`}
         checked={checked}
@@ -90,7 +98,7 @@ function Check({ title, hint, checked, onChange }: CheckProps) {
       <span className="flex min-w-0 flex-col">
         <span id={id}>{title}</span>
         <span id={`${id}-hint`} className="text-muted-foreground">
-          {hint}
+          {blocked || hint}
         </span>
       </span>
     </label>
@@ -99,21 +107,29 @@ function Check({ title, hint, checked, onChange }: CheckProps) {
 
 /** Real rows, one for each kind of source. Only to look at. */
 function RowsPreview() {
-  const { items, statuses } = useStore()
+  const { items, statuses, look } = useStore()
   const rows = Object.keys(SOURCES).flatMap(
     (source) => items.find((item) => statuses[item.id]?.source === source) ?? []
   )
   if (rows.length === 0) return null
   return (
-    <ul
+    <div
       inert
       data-preview
-      className="mb-1 grid grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] rounded-lg border border-border p-1 [&_button]:hidden"
+      className="@container my-2 rounded-lg border border-border p-1 [&_button]:hidden"
     >
-      {rows.map((item) => (
-        <ItemRow key={item.id} item={item} />
-      ))}
-    </ul>
+      {look.layout === 'table' && <TableHead />}
+      <ul
+        className={
+          ROWS[look.layout] ||
+          (look.layout === 'list' ? 'grid grid-cols-[repeat(auto-fill,minmax(14rem,1fr))]' : '')
+        }
+      >
+        {rows.map((item) => (
+          <ItemRow key={item.id} item={item} />
+        ))}
+      </ul>
+    </div>
   )
 }
 
@@ -153,8 +169,56 @@ function Preview({
   )
 }
 
+const LOGO = 'flex-none rounded-full bg-ring'
+const WORD = 'h-1 rounded-full bg-muted-foreground'
+/** Each layout in small, in the colors that are on. */
+const LAYOUT_PICTURES: Record<Layout, ReactNode> = {
+  list: (
+    <span className="grid h-full grid-cols-2 gap-x-3">
+      {['w-3/4', 'w-1/2', 'w-2/3', 'w-3/5', 'w-1/2', 'w-3/4'].map((width, index) => (
+        <span key={index} className="flex items-center gap-1">
+          <span className={`size-1.5 ${LOGO}`} />
+          <span className={`${WORD} ${width}`} />
+        </span>
+      ))}
+    </span>
+  ),
+  cards: (
+    <span className="grid h-full grid-cols-3 gap-1">
+      {['w-3/4', 'w-1/2', 'w-2/3', 'w-full', 'w-1/2', 'w-3/4'].map((width, index) => (
+        <span key={index} className="flex flex-col justify-between rounded-sm bg-secondary p-1">
+          <span className={`size-1.5 ${LOGO}`} />
+          <span className={`${WORD} ${width}`} />
+        </span>
+      ))}
+    </span>
+  ),
+  'icon-grid': (
+    <span className="grid h-full grid-cols-5 place-items-center">
+      {Array.from({ length: 10 }, (_, index) => (
+        <span key={index} className="flex flex-col items-center gap-1">
+          <span className={`size-2.5 ${LOGO}`} />
+          <span className="h-0.5 w-3 rounded-full bg-muted-foreground" />
+        </span>
+      ))}
+    </span>
+  ),
+  table: (
+    <span className="flex h-full flex-col divide-y divide-border">
+      {['w-1/4', 'w-1/3', 'w-1/5', 'w-1/4'].map((width, index) => (
+        <span key={index} className="flex flex-1 items-center gap-1">
+          <span className={`size-1.5 ${LOGO}`} />
+          <span className={`${WORD} ${width}`} />
+          <span className={`${WORD} ml-auto w-1/5`} />
+          <span className={`${WORD} w-1/5`} />
+        </span>
+      ))}
+    </span>
+  )
+}
+
 export function Appearance() {
-  const { theme, light, dark, icon, badges, marks } = useStore((s) => s.look)
+  const { theme, light, dark, icon, layout, badges, marks } = useStore((s) => s.look)
   return (
     <>
       <Title>Appearance</Title>
@@ -192,22 +256,38 @@ export function Appearance() {
         onChange={(id) => changeLook({ dark: id })}
         picture={(id) => <Preview theme="dark" tone={id} />}
       />
-      <section className="pb-7">
-        <h3 className="pb-2 text-[14px] font-medium">App list</h3>
+      <Choices
+        narrow
+        title="App list"
+        ids={LAYOUTS}
+        value={layout}
+        onChange={(id) => changeLook({ layout: id })}
+        picture={(id) => (
+          <span className="block h-16 w-full rounded-md border border-border bg-background p-1.5">
+            {LAYOUT_PICTURES[id]}
+          </span>
+        )}
+      >
         <RowsPreview />
         <Check
           title="Source badge"
-          hint="Where an app came from, after its name"
+          hint={
+            layout === 'table'
+              ? 'Where an app came from, in its own column'
+              : 'Where an app came from, after its name'
+          }
           checked={badges}
+          blocked={layout === 'icon-grid' && 'The icon grid has no room for it'}
           onChange={(on) => changeLook({ badges: on })}
         />
         <Check
           title="Status on the logo"
           hint="A mark for installed, checking and couldn’t check"
           checked={marks}
+          blocked={layout === 'table' && 'The table has a column for it'}
           onChange={(on) => changeLook({ marks: on })}
         />
-      </section>
+      </Choices>
       <Choices
         narrow
         title="App icon"
