@@ -2,6 +2,18 @@
 
 Newest first. Each entry: the question, the decision and why, and what is not verified.
 
+## 2026-12-27: The installer window
+
+Chosen by the owner: design D, "ASCII circles", of the [design](https://claude.ai/artifact/GuKytzeMDJwX5ZUSnu9XH9). The plan is `.claude/plans/2026-12-27-dmg-window.md`.
+
+- **The picture** behind the icons is the two circles of the logo, drawn in characters, with an empty center for each icon. The overlap is filled with `>`, which points from the app to Applications.
+- **It says how to get past the macOS block,** because the app isn't notarized and this window is the last thing people see before the first launch.
+- **`scripts/dmg-background.mjs`** draws it, with the installed Google Chrome. It is run by hand and the PNGs are in git, so a release build doesn't need Chrome. The icon positions in `electron-builder.yml` belong to the picture.
+- **The bottom 32 px of the picture are never seen.** electron-builder makes the window as high as the picture, and Finder counts the title bar in that height.
+- **One light picture for both modes,** because a DMG can't switch pictures.
+
+Checked in Finder on macOS 27, in light mode. Not verified: dark mode, where user reports say Finder keeps the names black, and macOS 15 and 26, whose title bar may have another height.
+
 ## 2026-12-27: A line under each category heading
 
 Chosen by the owner: version B of the [design](https://claude.ai/artifact/5gSSY3PyGNCq9xDauKAWRB). The plan is `.claude/plans/2026-12-27-category-heading.md`.
