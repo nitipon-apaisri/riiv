@@ -1,9 +1,9 @@
 {
-  "name": "mac-in-time",
-  "version": "0.1.0",
+  "name": "riiv",
+  "version": "0.2.0",
   "private": true,
   "license": "MIT",
-  "description": "Mac In Time - checklist for setting up a new Mac",
+  "description": "Bring your Mac back to life.",
   "packageManager": "pnpm@10.0.0",
   "engines": {
     "node": ">=22.12"

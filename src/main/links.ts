@@ -2,7 +2,7 @@ import type { Item } from '../shared/catalog.schema'
 import type { Links } from '../shared/link'
 
 /** `main` holds released code only, so this is the manual of the latest release. */
-export const MANUAL = 'https://github.com/nitipon-apaisri/mac-in-time/blob/main/docs/MANUAL.md'
+export const MANUAL = 'https://github.com/nitipon-apaisri/riiv/blob/main/docs/MANUAL.md'
 
 export const LINK_ERROR = 'Enter a web address, such as https://example.com'
 

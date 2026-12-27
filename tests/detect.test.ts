@@ -21,7 +21,7 @@ let plists: Record<string, Record<string, string> | Error>
 const timeout = () => Object.assign(new Error('Command failed'), { killed: true })
 
 beforeEach(() => {
-  root = mkdtempSync(join(tmpdir(), 'mac-in-time-'))
+  root = mkdtempSync(join(tmpdir(), 'riiv-'))
   calls = []
   plists = {}
   output = {

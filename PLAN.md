@@ -1,4 +1,4 @@
-# Mac In Time: build plan
+# RIIV: build plan
 
 A Mac desktop app for setting up a machine after a factory reset. It lists apps and developer tools, checks which ones are already installed (however they were installed), and links to each one's official site. You install things yourself, from the site or in the built-in terminal.
 

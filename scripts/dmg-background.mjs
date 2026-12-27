@@ -59,7 +59,7 @@ const html = `<!doctype html>
 <pre style="color: #d4621a">${layers.applications}</pre>
 <pre>${layers.overlap}</pre>
 <dl>
-  <dt>install</dt><dd>Drag Mac In Time into Applications</dd>
+  <dt>install</dt><dd>Drag RIIV into Applications</dd>
   <dt>first open</dt><dd>macOS blocks it. System Settings &gt; Privacy &amp; Security &gt; Open Anyway</dd>
 </dl>`
 
