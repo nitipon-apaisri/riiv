@@ -1,6 +1,6 @@
 # Mac In Time: design
 
-Status: waiting for approval. This adds to `PLAN.md`, which stays the build brief. Where they differ, this document wins, and `PLAN.md` gets updated on approval.
+Status: approved on 2026-12-26. `PLAN.md` stays the build brief and has been updated to match.
 
 ## Why
 

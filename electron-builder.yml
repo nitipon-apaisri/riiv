@@ -5,19 +5,43 @@ directories:
 files:
   - out/**
   - package.json
+  # Nothing uses it before the terminal. Remove this line in M4, or the terminal can't start.
+  - '!node_modules/node-pty/**'
 # node-pty loads a native addon and spawn-helper: both must live outside app.asar.
 asarUnpack:
   - node_modules/node-pty/**
+  # The window blur add-on, for the same reason.
+  - out/native/**
 # node-pty ships Node-API prebuilds for macOS, so there is nothing to rebuild for Electron.
 npmRebuild: false
+# Off: a finished app doesn't need them, and other programs could use them to run code as this app.
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
 mac:
   category: public.app-category.utilities
   icon: build/icon.icns
   minimumSystemVersion: '15.0'
-  # Ad-hoc signed ('-'): enough for this Mac, not for others. M6 replaces these two lines with a
-  # Developer ID, the hardened runtime and notarization.
+  # Ad-hoc signed ('-'), with no Developer ID: a downloaded copy opens after one "Open Anyway".
+  # Hardened runtime off: under an ad-hoc signature it rejects Electron's own frameworks.
   identity: '-'
   hardenedRuntime: false
   target:
     - target: dmg
       arch: [arm64]
+# The window of the DMG. x and y are the centers of the icons, and belong to the picture: change them
+# together with scripts/dmg-background.mjs. The picture sets the window's size, and @2x is used too.
+dmg:
+  title: ${productName} ${version}
+  background: build/background.png
+  iconSize: 80
+  iconTextSize: 13
+  contents:
+    - x: 229
+      y: 157
+      type: file
+    - x: 455
+      y: 175
+      type: link
+      path: /Applications

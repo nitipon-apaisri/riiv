@@ -1,8 +1,18 @@
+<img src="docs/app-icon/icon.png" alt="" width="96">
+
 # Mac In Time
 
-A Mac desktop app for setting up a new machine. It lists apps and developer tools, checks which ones are already installed (however they were installed), and links to each one's official site. You install things yourself, from the site or in the built-in terminal.
+Set up your Mac after a reset. The app lists your apps and developer tools, shows which ones are missing, and links to each one's site. You install them yourself.
 
-**Status:** project setup only. There is no app to run yet. Milestones are in [PLAN.md](PLAN.md#10-milestones).
+**[Download](https://github.com/nitipon-apaisri/mac-in-time/releases/latest)** · **[Read the manual](docs/MANUAL.md)**
+
+**Resetting your Mac?** [Export your list first.](docs/MANUAL.md#before-you-reset-your-mac) The reset erases it.
+
+![The list of apps, with installed and missing ones](docs/manual/list.png)
+
+## Download
+
+For Macs with Apple silicon and macOS 15 or later. macOS blocks the app the first time. The [manual](docs/MANUAL.md#install-and-open-it) shows how to open it.
 
 ## Develop
 
@@ -11,13 +21,16 @@ Needs macOS 15 or later, Node 22.12 or later, pnpm, and gitleaks (`brew install 
 ```sh
 pnpm install
 pnpm test
+pnpm dev      # opens the app
+pnpm e2e      # builds it and tests it in a real window
+pnpm detect   # prints what is installed on this Mac
 ```
 
-`pnpm dev` starts working in M2, when the window exists.
+`pnpm package` makes the DMG in `dist/`. `pnpm manual:pictures` retakes the pictures of the manual and this page.
 
 ## Add an item to the list
 
-Edit `catalog/catalog.json`, then run `pnpm test`. It checks the file against `src/shared/catalog.schema.ts`. Read a bundle ID from the real app:
+Edit `catalog/catalog.json`, then run `pnpm test`. It checks the file against `src/shared/catalog.schema.ts`. A logo is optional: put `name.svg` in `catalog/icons/`, and `name-dark.svg` beside it if the dark theme needs its own. Read a bundle ID from the real app:
 
 ```sh
 plutil -extract CFBundleIdentifier raw -o - "/Applications/Slack.app/Contents/Info.plist"
@@ -25,6 +38,7 @@ plutil -extract CFBundleIdentifier raw -o - "/Applications/Slack.app/Contents/In
 
 ## Docs
 
+- [docs/MANUAL.md](docs/MANUAL.md): the user manual
 - [PLAN.md](PLAN.md): the build brief
 - [AGENTS.md](AGENTS.md): rules for coding agents, loaded by `CLAUDE.md`
 - [docs/DECISIONS.md](docs/DECISIONS.md): choices and why

@@ -5,6 +5,7 @@
     "description": "Package manager for the Mac",
     "category": "essentials",
     "url": "https://brew.sh",
+    "icon": "homebrew.svg",
     "detect": {
       "paths": ["/opt/homebrew/bin/brew", "/usr/local/bin/brew"]
     }
@@ -15,6 +16,7 @@
     "description": "Compilers and headers from Apple",
     "category": "essentials",
     "url": "https://developer.apple.com/xcode/resources/",
+    "icon": "apple.svg",
     "detect": {
       "paths": ["/Library/Developer/CommandLineTools", "/Applications/Xcode.app/Contents/Developer"]
     }
@@ -25,6 +27,7 @@
     "description": "Version control",
     "category": "essentials",
     "url": "https://git-scm.com",
+    "icon": "git.svg",
     "detect": {
       "brew": {
         "type": "formula",
@@ -38,7 +41,8 @@
     "name": "Visual Studio Code",
     "description": "Code editor",
     "category": "development",
-    "url": "https://code.visualstudio.com",
+    "url": "https://code.visualstudio.com/",
+    "icon": "vscode.svg",
     "detect": {
       "brew": {
         "type": "cask",
@@ -48,11 +52,52 @@
     }
   },
   {
+    "id": "cursor",
+    "name": "Cursor",
+    "description": "Code editor with AI",
+    "category": "development",
+    "url": "https://cursor.com",
+    "icon": "cursor.svg",
+    "detect": {
+      "bundleIds": ["com.todesktop.230313mzl4w4u92"]
+    }
+  },
+  {
+    "id": "datagrip",
+    "name": "DataGrip",
+    "description": "Database client",
+    "category": "development",
+    "url": "https://www.jetbrains.com/datagrip/",
+    "detect": {
+      "brew": {
+        "type": "cask",
+        "token": "datagrip"
+      },
+      "bundleIds": ["com.jetbrains.datagrip"]
+    }
+  },
+  {
+    "id": "jetbrains-toolbox",
+    "name": "JetBrains Toolbox",
+    "description": "Installs and updates JetBrains apps",
+    "category": "development",
+    "url": "https://www.jetbrains.com/toolbox-app/",
+    "icon": "jetbrains.svg",
+    "detect": {
+      "brew": {
+        "type": "cask",
+        "token": "jetbrains-toolbox"
+      },
+      "bundleIds": ["com.jetbrains.toolbox"]
+    }
+  },
+  {
     "id": "docker",
     "name": "Docker Desktop",
     "description": "Run containers locally",
     "category": "development",
     "url": "https://www.docker.com/products/docker-desktop",
+    "icon": "docker.svg",
     "detect": {
       "brew": {
         "type": "cask",
@@ -62,16 +107,256 @@
     }
   },
   {
-    "id": "tableplus",
-    "name": "TablePlus",
-    "description": "Database client",
+    "id": "warp",
+    "name": "Warp",
+    "description": "Terminal",
     "category": "development",
-    "url": "https://tableplus.com",
+    "url": "https://www.warp.dev/terminal",
+    "icon": "warp.svg",
     "detect": {
       "brew": {
         "type": "cask",
-        "token": "tableplus"
-      }
+        "token": "warp"
+      },
+      "bundleIds": ["dev.warp.Warp-Stable"]
+    }
+  },
+  {
+    "id": "bruno",
+    "name": "Bruno",
+    "description": "API client that saves to files",
+    "category": "development",
+    "url": "https://www.usebruno.com/",
+    "detect": {
+      "brew": {
+        "type": "cask",
+        "token": "bruno"
+      },
+      "bundleIds": ["com.usebruno.app"]
+    }
+  },
+  {
+    "id": "postman",
+    "name": "Postman",
+    "description": "API client",
+    "category": "development",
+    "url": "https://www.postman.com/",
+    "icon": "postman.svg",
+    "detect": {
+      "brew": {
+        "type": "cask",
+        "token": "postman"
+      },
+      "bundleIds": ["com.postmanlabs.mac"]
+    }
+  },
+  {
+    "id": "redis-insight",
+    "name": "Redis Insight",
+    "description": "Browse Redis data",
+    "category": "development",
+    "url": "https://redis.io/insight/",
+    "icon": "redis.svg",
+    "detect": {
+      "brew": {
+        "type": "cask",
+        "token": "redis-insight"
+      },
+      "bundleIds": ["org.RedisLabs.RedisInsight-V2"]
+    }
+  },
+  {
+    "id": "mongodb-compass",
+    "name": "MongoDB Compass",
+    "description": "Browse MongoDB data",
+    "category": "development",
+    "url": "https://www.mongodb.com/products/compass",
+    "icon": "mongodb.svg",
+    "detect": {
+      "brew": {
+        "type": "cask",
+        "token": "mongodb-compass"
+      },
+      "bundleIds": ["com.mongodb.compass"]
+    }
+  },
+  {
+    "id": "gitdeck",
+    "name": "GitDeck",
+    "description": "Git client",
+    "category": "development",
+    "url": "https://github.com/nitipon-apaisri/git-deck",
+    "detect": {
+      "bundleIds": ["com.gitdeck.app"]
+    }
+  },
+  {
+    "id": "gitkraken",
+    "name": "GitKraken",
+    "description": "Git client",
+    "category": "development",
+    "url": "https://www.gitkraken.com/",
+    "detect": {
+      "brew": {
+        "type": "cask",
+        "token": "gitkraken"
+      },
+      "bundleIds": ["com.axosoft.gitkraken"]
+    }
+  },
+  {
+    "id": "sourcetree",
+    "name": "Sourcetree",
+    "description": "Git client",
+    "category": "development",
+    "url": "https://www.sourcetreeapp.com/",
+    "detect": {
+      "brew": {
+        "type": "cask",
+        "token": "sourcetree"
+      },
+      "bundleIds": ["com.torusknot.SourceTreeNotMAS"]
+    }
+  },
+  {
+    "id": "diffchecker",
+    "name": "Diffchecker",
+    "description": "Compare files and text",
+    "category": "development",
+    "url": "https://www.diffchecker.com/desktop/",
+    "detect": {
+      "bundleIds": ["com.checkersoftware.diffchecker"]
+    }
+  },
+  {
+    "id": "jsoneditor",
+    "name": "JSON Editor",
+    "description": "Edit and compare JSON",
+    "category": "development",
+    "url": "https://apps.apple.com/app/id6759851743",
+    "detect": {
+      "bundleIds": ["com.suykorng.JSONEditor"]
+    }
+  },
+  {
+    "id": "craft-anything",
+    "name": "Craft Anything",
+    "description": "Reverse-engineering and app rebuilding",
+    "category": "development",
+    "url": "https://getartcraft.com/apps/craft-anything",
+    "detect": {
+      "brew": {
+        "type": "cask",
+        "token": "craft-anything"
+      },
+      "bundleIds": ["ai.storyteller.craft-anything"]
+    }
+  },
+  {
+    "id": "homebrew-app",
+    "name": "Homebrew app",
+    "description": "Window for Homebrew packages",
+    "category": "development",
+    "url": "https://github.com/Homebrew/BrewUI",
+    "icon": "homebrew.svg",
+    "detect": {
+      "brew": {
+        "type": "cask",
+        "token": "homebrew-app"
+      },
+      "bundleIds": ["sh.brew.app"]
+    }
+  },
+  {
+    "id": "claude",
+    "name": "Claude",
+    "description": "AI assistant",
+    "category": "ai",
+    "url": "https://claude.com/download",
+    "icon": "claude.svg",
+    "detect": {
+      "brew": {
+        "type": "cask",
+        "token": "claude"
+      },
+      "bundleIds": ["com.anthropic.claudefordesktop"]
+    }
+  },
+  {
+    "id": "gemini",
+    "name": "Gemini",
+    "description": "AI assistant from Google",
+    "category": "ai",
+    "url": "https://gemini.google/",
+    "icon": "gemini.svg",
+    "detect": {
+      "brew": {
+        "type": "cask",
+        "token": "google-gemini"
+      },
+      "bundleIds": ["com.google.GeminiMacOS"]
+    }
+  },
+  {
+    "id": "claude-usage",
+    "name": "Claude Usage",
+    "description": "Claude usage in the menu bar",
+    "category": "ai",
+    "url": "https://github.com/hamed-elfayome/Claude-Usage-Tracker",
+    "detect": {
+      "bundleIds": ["HamedElfayome.Claude-Usage"]
+    }
+  },
+  {
+    "id": "orca",
+    "name": "Orca",
+    "description": "Run coding agents side by side",
+    "category": "ai",
+    "url": "https://github.com/stablyai/orca",
+    "detect": {
+      "bundleIds": ["com.stablyai.orca"]
+    }
+  },
+  {
+    "id": "herdr",
+    "name": "Herdr",
+    "description": "Terminals and coding agents",
+    "category": "ai",
+    "url": "https://herdr.dev/",
+    "detect": {
+      "brew": {
+        "type": "cask",
+        "token": "herdr-app"
+      },
+      "bundleIds": ["dev.herdr.app"]
+    }
+  },
+  {
+    "id": "rex",
+    "name": "Rex",
+    "description": "Terminal with sessions that persist",
+    "category": "ai",
+    "url": "https://www.superlogical.com/rex",
+    "detect": {
+      "brew": {
+        "type": "cask",
+        "token": "rex-app"
+      },
+      "bundleIds": ["com.superlogical.rex"]
+    }
+  },
+  {
+    "id": "nvm",
+    "name": "nvm",
+    "description": "Switch between Node.js versions",
+    "category": "cli",
+    "url": "https://github.com/nvm-sh/nvm",
+    "detect": {
+      "brew": {
+        "type": "formula",
+        "token": "nvm"
+      },
+      "paths": ["~/.nvm/nvm.sh"]
     }
   },
   {
@@ -79,7 +364,8 @@
     "name": "Node.js",
     "description": "JavaScript runtime",
     "category": "cli",
-    "url": "https://nodejs.org",
+    "url": "https://nodejs.org/",
+    "icon": "node.svg",
     "detect": {
       "brew": {
         "type": "formula",
@@ -89,17 +375,123 @@
     }
   },
   {
+    "id": "pnpm",
+    "name": "pnpm",
+    "description": "JavaScript package manager",
+    "category": "cli",
+    "url": "https://pnpm.io/",
+    "icon": "pnpm.svg",
+    "detect": {
+      "brew": {
+        "type": "formula",
+        "token": "pnpm"
+      },
+      "binaries": ["pnpm"]
+    }
+  },
+  {
+    "id": "bun",
+    "name": "Bun",
+    "description": "JavaScript runtime and package manager",
+    "category": "cli",
+    "url": "https://bun.com/",
+    "icon": "bun.svg",
+    "detect": {
+      "brew": {
+        "type": "formula",
+        "token": "bun"
+      },
+      "binaries": ["bun"]
+    }
+  },
+  {
+    "id": "uv",
+    "name": "uv",
+    "description": "Python package manager",
+    "category": "cli",
+    "url": "https://docs.astral.sh/uv/",
+    "icon": "uv.svg",
+    "detect": {
+      "brew": {
+        "type": "formula",
+        "token": "uv"
+      },
+      "binaries": ["uv"]
+    }
+  },
+  {
+    "id": "go",
+    "name": "Go",
+    "description": "Go language",
+    "category": "cli",
+    "url": "https://go.dev/",
+    "icon": "go.svg",
+    "detect": {
+      "brew": {
+        "type": "formula",
+        "token": "go"
+      },
+      "binaries": ["go"]
+    }
+  },
+  {
+    "id": "claude-code",
+    "name": "Claude Code",
+    "description": "Coding agent in the terminal",
+    "category": "cli",
+    "url": "https://claude.com/product/claude-code",
+    "icon": "claude-code.svg",
+    "detect": {
+      "brew": {
+        "type": "cask",
+        "token": "claude-code"
+      },
+      "binaries": ["claude"]
+    }
+  },
+  {
+    "id": "opencode",
+    "name": "opencode",
+    "description": "Coding agent in the terminal",
+    "category": "cli",
+    "url": "https://opencode.ai",
+    "icon": "opencode.svg",
+    "detect": {
+      "brew": {
+        "type": "formula",
+        "token": "opencode-v2"
+      },
+      "binaries": ["opencode"]
+    }
+  },
+  {
     "id": "gh",
     "name": "GitHub CLI",
     "description": "Pull requests and issues from the shell",
     "category": "cli",
-    "url": "https://cli.github.com",
+    "url": "https://cli.github.com/",
+    "icon": "github.svg",
     "detect": {
       "brew": {
         "type": "formula",
         "token": "gh"
       },
       "binaries": ["gh"]
+    }
+  },
+  {
+    "id": "neovim",
+    "name": "Neovim",
+    "description": "Text editor in the terminal",
+    "category": "cli",
+    "url": "https://neovim.io/",
+    "icon": "neovim.svg",
+    "detect": {
+      "brew": {
+        "type": "formula",
+        "token": "neovim"
+      },
+      "binaries": ["nvim"]
     }
   },
   {
@@ -117,11 +509,303 @@
     }
   },
   {
+    "id": "lazygit",
+    "name": "lazygit",
+    "description": "Git in the terminal",
+    "category": "cli",
+    "url": "https://github.com/jesseduffield/lazygit/",
+    "detect": {
+      "brew": {
+        "type": "formula",
+        "token": "lazygit"
+      },
+      "binaries": ["lazygit"]
+    }
+  },
+  {
+    "id": "lazydocker",
+    "name": "lazydocker",
+    "description": "Docker in the terminal",
+    "category": "cli",
+    "url": "https://github.com/jesseduffield/lazydocker",
+    "detect": {
+      "brew": {
+        "type": "formula",
+        "token": "lazydocker"
+      },
+      "binaries": ["lazydocker"]
+    }
+  },
+  {
+    "id": "btop",
+    "name": "btop",
+    "description": "Watch processor, memory and disks",
+    "category": "cli",
+    "url": "https://github.com/aristocratos/btop",
+    "detect": {
+      "brew": {
+        "type": "formula",
+        "token": "btop"
+      },
+      "binaries": ["btop"]
+    }
+  },
+  {
+    "id": "mole",
+    "name": "mole",
+    "description": "Clean up disk space",
+    "category": "cli",
+    "url": "https://mole.fit",
+    "detect": {
+      "brew": {
+        "type": "formula",
+        "token": "mole"
+      },
+      "binaries": ["mole"]
+    }
+  },
+  {
+    "id": "sem",
+    "name": "sem",
+    "description": "Git diffs by function",
+    "category": "cli",
+    "url": "https://ataraxy-labs.github.io/sem/",
+    "detect": {
+      "brew": {
+        "type": "formula",
+        "token": "sem-cli"
+      },
+      "binaries": ["sem"]
+    }
+  },
+  {
+    "id": "awscli",
+    "name": "AWS CLI",
+    "description": "Control AWS from the shell",
+    "category": "cli",
+    "url": "https://aws.amazon.com/cli/",
+    "icon": "aws.svg",
+    "detect": {
+      "brew": {
+        "type": "formula",
+        "token": "awscli"
+      },
+      "binaries": ["aws"]
+    }
+  },
+  {
+    "id": "terraform",
+    "name": "Terraform",
+    "description": "Infrastructure as code",
+    "category": "cli",
+    "url": "https://www.terraform.io",
+    "icon": "terraform.svg",
+    "detect": {
+      "brew": {
+        "type": "formula",
+        "token": "terraform"
+      },
+      "binaries": ["terraform"]
+    }
+  },
+  {
+    "id": "supabase",
+    "name": "Supabase CLI",
+    "description": "Run Supabase locally",
+    "category": "cli",
+    "url": "https://supabase.com",
+    "icon": "supabase.svg",
+    "detect": {
+      "brew": {
+        "type": "formula",
+        "token": "supabase"
+      },
+      "binaries": ["supabase"]
+    }
+  },
+  {
+    "id": "railway",
+    "name": "Railway CLI",
+    "description": "Deploy to Railway",
+    "category": "cli",
+    "url": "https://railway.com/",
+    "icon": "railway.svg",
+    "detect": {
+      "brew": {
+        "type": "formula",
+        "token": "railway"
+      },
+      "binaries": ["railway"]
+    }
+  },
+  {
+    "id": "stripe",
+    "name": "Stripe CLI",
+    "description": "Test Stripe payments and webhooks",
+    "category": "cli",
+    "url": "https://docs.stripe.com/stripe-cli",
+    "icon": "stripe.svg",
+    "detect": {
+      "brew": {
+        "type": "formula",
+        "token": "stripe-cli"
+      },
+      "binaries": ["stripe"]
+    }
+  },
+  {
+    "id": "livekit-cli",
+    "name": "LiveKit CLI",
+    "description": "Control LiveKit servers",
+    "category": "cli",
+    "url": "https://livekit.io",
+    "detect": {
+      "brew": {
+        "type": "formula",
+        "token": "livekit-cli"
+      },
+      "binaries": ["lk"]
+    }
+  },
+  {
+    "id": "cloudflared",
+    "name": "cloudflared",
+    "description": "Cloudflare Tunnel client",
+    "category": "cli",
+    "url": "https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/",
+    "icon": "cloudflare.svg",
+    "detect": {
+      "brew": {
+        "type": "formula",
+        "token": "cloudflared"
+      },
+      "binaries": ["cloudflared"]
+    }
+  },
+  {
+    "id": "ngrok",
+    "name": "ngrok",
+    "description": "Public address for a local server",
+    "category": "cli",
+    "url": "https://ngrok.com/",
+    "icon": "ngrok.svg",
+    "detect": {
+      "brew": {
+        "type": "cask",
+        "token": "ngrok"
+      },
+      "binaries": ["ngrok"]
+    }
+  },
+  {
+    "id": "k6",
+    "name": "k6",
+    "description": "Load testing",
+    "category": "cli",
+    "url": "https://k6.io",
+    "detect": {
+      "brew": {
+        "type": "formula",
+        "token": "k6"
+      },
+      "binaries": ["k6"]
+    }
+  },
+  {
+    "id": "gitleaks",
+    "name": "gitleaks",
+    "description": "Find secrets in git repos",
+    "category": "cli",
+    "url": "https://gitleaks.io/",
+    "detect": {
+      "brew": {
+        "type": "formula",
+        "token": "gitleaks"
+      },
+      "binaries": ["gitleaks"]
+    }
+  },
+  {
+    "id": "osv-scanner",
+    "name": "OSV-Scanner",
+    "description": "Find vulnerable packages",
+    "category": "cli",
+    "url": "https://google.github.io/osv-scanner/",
+    "detect": {
+      "brew": {
+        "type": "formula",
+        "token": "osv-scanner"
+      },
+      "binaries": ["osv-scanner"]
+    }
+  },
+  {
+    "id": "postgresql",
+    "name": "PostgreSQL 18",
+    "description": "SQL database",
+    "category": "cli",
+    "url": "https://www.postgresql.org/",
+    "icon": "postgresql.svg",
+    "detect": {
+      "brew": {
+        "type": "formula",
+        "token": "postgresql@18"
+      },
+      "binaries": ["psql"]
+    }
+  },
+  {
+    "id": "redis",
+    "name": "Redis",
+    "description": "In-memory database",
+    "category": "cli",
+    "url": "https://redis.io/",
+    "icon": "redis.svg",
+    "detect": {
+      "brew": {
+        "type": "formula",
+        "token": "redis"
+      },
+      "binaries": ["redis-server"]
+    }
+  },
+  {
+    "id": "mongodb",
+    "name": "MongoDB 7",
+    "description": "Document database",
+    "category": "cli",
+    "url": "https://www.mongodb.com/try/download/community",
+    "icon": "mongodb.svg",
+    "detect": {
+      "brew": {
+        "type": "formula",
+        "token": "mongodb-community@7.0"
+      },
+      "binaries": ["mongod"]
+    }
+  },
+  {
+    "id": "brave",
+    "name": "Brave",
+    "description": "Web browser with ad blocking",
+    "category": "browsers",
+    "url": "https://brave.com/",
+    "icon": "brave.svg",
+    "detect": {
+      "brew": {
+        "type": "cask",
+        "token": "brave-browser"
+      },
+      "bundleIds": ["com.brave.Browser"]
+    }
+  },
+  {
     "id": "chrome",
     "name": "Google Chrome",
     "description": "Web browser",
     "category": "browsers",
     "url": "https://www.google.com/chrome/",
+    "icon": "chrome.svg",
     "detect": {
       "brew": {
         "type": "cask",
@@ -131,16 +815,67 @@
     }
   },
   {
-    "id": "slack",
-    "name": "Slack",
-    "description": "Team chat",
-    "category": "productivity",
-    "url": "https://slack.com",
+    "id": "line",
+    "name": "LINE",
+    "description": "Messaging",
+    "category": "chat",
+    "url": "https://line.me",
+    "detect": {
+      "bundleIds": ["jp.naver.line.mac"]
+    }
+  },
+  {
+    "id": "teams",
+    "name": "Microsoft Teams",
+    "description": "Chat and meetings",
+    "category": "chat",
+    "url": "https://www.microsoft.com/en/microsoft-teams/group-chat-software/",
+    "icon": "teams.svg",
     "detect": {
       "brew": {
         "type": "cask",
-        "token": "slack"
-      }
+        "token": "microsoft-teams"
+      },
+      "bundleIds": ["com.microsoft.teams2"]
+    }
+  },
+  {
+    "id": "spark",
+    "name": "Spark",
+    "description": "Email",
+    "category": "chat",
+    "url": "https://sparkmailapp.com/",
+    "detect": {
+      "brew": {
+        "type": "cask",
+        "token": "readdle-spark"
+      },
+      "bundleIds": ["com.readdle.SparkDesktop"]
+    }
+  },
+  {
+    "id": "discord",
+    "name": "Discord",
+    "description": "Voice and text chat",
+    "category": "chat",
+    "url": "https://discord.com/",
+    "icon": "discord.svg",
+    "detect": {
+      "brew": {
+        "type": "cask",
+        "token": "discord"
+      },
+      "bundleIds": ["com.hnc.Discord"]
+    }
+  },
+  {
+    "id": "gather",
+    "name": "Gather",
+    "description": "Virtual office",
+    "category": "chat",
+    "url": "https://www.gather.town",
+    "detect": {
+      "bundleIds": ["com.gather.GatherV2"]
     }
   },
   {
@@ -148,7 +883,8 @@
     "name": "Raycast",
     "description": "Launcher and shortcuts",
     "category": "productivity",
-    "url": "https://raycast.com",
+    "url": "https://raycast.com/",
+    "icon": "raycast.svg",
     "detect": {
       "brew": {
         "type": "cask",
@@ -158,29 +894,179 @@
     }
   },
   {
-    "id": "rectangle",
-    "name": "Rectangle",
-    "description": "Snap windows with the keyboard",
+    "id": "shottr",
+    "name": "Shottr",
+    "description": "Screenshots with notes and measuring",
     "category": "productivity",
-    "url": "https://rectangleapp.com",
+    "url": "https://shottr.cc/",
     "detect": {
       "brew": {
         "type": "cask",
-        "token": "rectangle"
-      }
+        "token": "shottr"
+      },
+      "bundleIds": ["cc.ffitch.shottr"]
     }
   },
   {
-    "id": "obsidian",
-    "name": "Obsidian",
-    "description": "Notes in plain Markdown",
+    "id": "figma",
+    "name": "Figma",
+    "description": "Interface design",
     "category": "productivity",
-    "url": "https://obsidian.md",
+    "url": "https://www.figma.com/",
+    "icon": "figma.svg",
     "detect": {
       "brew": {
         "type": "cask",
-        "token": "obsidian"
-      }
+        "token": "figma"
+      },
+      "bundleIds": ["com.figma.Desktop"]
+    }
+  },
+  {
+    "id": "craft",
+    "name": "Craft",
+    "description": "Documents and notes",
+    "category": "productivity",
+    "url": "https://www.craft.do/",
+    "detect": {
+      "brew": {
+        "type": "cask",
+        "token": "craft"
+      },
+      "bundleIds": ["com.lukilabs.lukiapp"]
+    }
+  },
+  {
+    "id": "forklift",
+    "name": "ForkLift",
+    "description": "File manager with SFTP and S3",
+    "category": "productivity",
+    "url": "https://binarynights.com/",
+    "detect": {
+      "brew": {
+        "type": "cask",
+        "token": "forklift"
+      },
+      "bundleIds": ["com.binarynights.ForkLift"]
+    }
+  },
+  {
+    "id": "openvpn",
+    "name": "OpenVPN Connect",
+    "description": "VPN client",
+    "category": "productivity",
+    "url": "https://openvpn.net/client/",
+    "detect": {
+      "brew": {
+        "type": "cask",
+        "token": "openvpn-connect"
+      },
+      "bundleIds": ["org.openvpn.client.app"]
+    }
+  },
+  {
+    "id": "wireguard",
+    "name": "WireGuard",
+    "description": "VPN client",
+    "category": "productivity",
+    "url": "https://www.wireguard.com/install/",
+    "detect": {
+      "bundleIds": ["com.wireguard.macos"]
+    }
+  },
+  {
+    "id": "vorssaint",
+    "name": "Vorssaint",
+    "description": "Menu bar tools, such as keep awake",
+    "category": "productivity",
+    "url": "https://github.com/vorssaint/vorssaint-utils",
+    "detect": {
+      "brew": {
+        "type": "cask",
+        "token": "vorssaint"
+      },
+      "bundleIds": ["com.vorssaint.utils"]
+    }
+  },
+  {
+    "id": "numbers",
+    "name": "Numbers",
+    "description": "Spreadsheets from Apple",
+    "category": "productivity",
+    "url": "https://www.apple.com/numbers/",
+    "detect": {
+      "bundleIds": ["com.apple.Numbers"]
+    }
+  },
+  {
+    "id": "artcraft",
+    "name": "ArtCraft Launcher",
+    "description": "Installs and updates the Craft apps",
+    "category": "productivity",
+    "url": "https://github.com/storytold/craft-launcher",
+    "detect": {
+      "brew": {
+        "type": "cask",
+        "token": "artcraft-launcher"
+      },
+      "bundleIds": ["ai.storyteller.artcraft-launcher"]
+    }
+  },
+  {
+    "id": "deckcraft",
+    "name": "DeckCraft",
+    "description": "Presentations",
+    "category": "productivity",
+    "url": "https://github.com/storytold/deckcraft",
+    "detect": {
+      "brew": {
+        "type": "cask",
+        "token": "deckcraft"
+      },
+      "bundleIds": ["ai.storyteller.deckcraft"]
+    }
+  },
+  {
+    "id": "gridcraft",
+    "name": "GridCraft",
+    "description": "Spreadsheets",
+    "category": "productivity",
+    "url": "https://github.com/storytold/gridcraft",
+    "detect": {
+      "brew": {
+        "type": "cask",
+        "token": "gridcraft"
+      },
+      "bundleIds": ["ai.storyteller.gridcraft"]
+    }
+  },
+  {
+    "id": "wordcraft",
+    "name": "WordCraft",
+    "description": "Word processor",
+    "category": "productivity",
+    "url": "https://github.com/storytold/wordcraft",
+    "detect": {
+      "brew": {
+        "type": "cask",
+        "token": "wordcraft"
+      },
+      "bundleIds": ["ai.storyteller.wordcraft"]
+    }
+  },
+  {
+    "id": "steam",
+    "name": "Steam",
+    "description": "Games",
+    "category": "productivity",
+    "url": "https://store.steampowered.com/about/",
+    "icon": "steam.svg",
+    "detect": {
+      "brew": {
+        "type": "cask",
+        "token": "steam"
+      },
+      "bundleIds": ["com.valvesoftware.steam"]
     }
   }
 ]
