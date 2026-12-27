@@ -92,6 +92,7 @@
  */
 [data-theme='dark'][data-glass='true'] {
   --panel: color-mix(in srgb, var(--popover) 70%, transparent);
+  --hover: rgb(255 255 255 / 5%); /* also behind the text of a card */
 }
 [data-theme='light'][data-glass='true'] {
   --panel: rgb(255 255 255 / 62%);
@@ -192,7 +193,7 @@
 
 /*
  * No focus ring: what has the keyboard gets a stronger fill. Outside the layers, so it wins over a
- * control's own fill. The main and red buttons brighten instead, and a radio button or checkbox marks its label.
+ * control's own fill. The main and red buttons brighten instead, and a radio button, checkbox or switch marks its label.
  */
 :focus-visible {
   outline: none;

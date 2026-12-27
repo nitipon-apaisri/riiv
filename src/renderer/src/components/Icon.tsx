@@ -22,6 +22,11 @@ const PATHS = {
     'M2.5 4.5h11M6 4.5V3a.8.8 0 0 1 .8-.8h2.4a.8.8 0 0 1 .8.8v1.5M4 4.5l.6 8.2a1 1 0 0 0 1 .9h4.8a1 1 0 0 0 1-.9l.6-8.2M6.7 7.2V11M9.3 7.2V11',
   pencil: 'M10.8 2.9l2.3 2.3L5.5 12.8l-3 .7.7-3zM9.2 4.5l2.3 2.3',
   list: 'M2.5 5l1.3 1.3L6 4M2.5 12l1.3 1.3L6 11M9 5.2h6.5M9 12.2h6.5',
+  // The layouts of the list.
+  rows: 'M2 4.2h.1M2 8h.1M2 11.8h.1M5.5 4.2H14M5.5 8H14M5.5 11.8H14',
+  cards: 'M2 2.5h5v4.5H2zM9 2.5h5v4.5H9zM2 9h5v4.5H2zM9 9h5v4.5H9z',
+  dots: 'M3 3h.1M8 3h.1M13 3h.1M3 8h.1M8 8h.1M13 8h.1M3 13h.1M8 13h.1M13 13h.1',
+  table: 'M2 3h12v10H2zM2 6.4h12M2 9.7h12M7 3v10',
   refresh: 'M15 9a6 6 0 1 1-1.8-4.3L15 6.5M15 3v3.5h-3.5',
   sort: 'M3 5h12M3 9h8M3 13h4',
   settings:

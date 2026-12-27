@@ -2,16 +2,80 @@ import { useState, type ComponentProps, type MouseEvent } from 'react'
 import type { Problem } from '@shared/api'
 import type { Item } from '@shared/catalog.schema'
 import { linkOf } from '@shared/link'
+import type { Layout } from '@shared/look'
 import { glide } from '../glide'
 import { SOURCES, STATES } from '../lib/list'
 import { useStore } from '../store'
 import { Icon } from './Icon'
 import { ItemIcon } from './ItemIcon'
 
-const LINE =
-  'relative after:absolute after:inset-x-2.5 after:h-0.5 after:rounded-full after:bg-ring'
+const LINE = 'relative after:absolute after:rounded-full after:bg-ring'
+const ACROSS = `${LINE} after:inset-x-2.5 after:h-0.5`
+const UPRIGHT = `${LINE} after:inset-y-2 after:w-0.5`
 /** A line where a dragged row or category would go. */
-export const MARKS = { above: `${LINE} after:-top-px`, below: `${LINE} after:-bottom-px` }
+export const MARKS = {
+  above: `${ACROSS} after:-top-px`,
+  below: `${ACROSS} after:-bottom-px`,
+  left: `${UPRIGHT} after:-left-1`,
+  right: `${UPRIGHT} after:-right-1`
+}
+
+/** The rows of one category, in each layout. */
+export const ROWS: Record<Layout, string> = {
+  list: '',
+  cards: 'grid grid-cols-[repeat(auto-fill,minmax(min(13.75rem,100%),1fr))] gap-2',
+  'icon-grid': 'grid grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] gap-1',
+  table: ''
+}
+
+/**
+ * The columns of the table: logo, name, description, status, source, buttons. With less room the
+ * description goes first, then the source. Fixed widths, so they line up across categories.
+ */
+const columns = (badges: boolean): string =>
+  `grid items-center gap-x-3 pr-1.5 pl-2 grid-cols-[1.5rem_minmax(0,1fr)_7.5rem_5.25rem] ${
+    badges
+      ? '@xl:grid-cols-[1.5rem_minmax(0,1fr)_7.5rem_7.5rem_5.25rem] @3xl:grid-cols-[1.5rem_minmax(0,1fr)_minmax(0,1.3fr)_7.5rem_7.5rem_5.25rem]'
+      : '@3xl:grid-cols-[1.5rem_minmax(0,1fr)_minmax(0,1.3fr)_7.5rem_5.25rem]'
+  }`
+const FROM_XL = '@max-xl:sr-only'
+const FROM_3XL = '@max-3xl:sr-only'
+
+/** The titles of the table's columns. The rows say the same to screen readers in words. */
+export function TableHead() {
+  const badges = useStore((s) => s.look.badges)
+  return (
+    <div
+      aria-hidden="true"
+      className={`${columns(badges)} relative h-7 text-[12px] text-muted-foreground`}
+    >
+      <span className="col-start-2">Name</span>
+      <span className={FROM_3XL}>Description</span>
+      <span>Status</span>
+      {badges && <span className={FROM_XL}>Source</span>}
+    </div>
+  )
+}
+
+const ROW: Record<Exclude<Layout, 'table'>, string> = {
+  list: 'flex min-h-12 items-center gap-3 rounded-[9px] pr-1.5 pl-2 hover:bg-accent',
+  cards: 'flex min-h-29.5 flex-col gap-3 rounded-[10px] bg-accent p-3.5 hover:bg-secondary',
+  'icon-grid': 'flex flex-col items-center gap-2 rounded-[10px] px-1 pt-2.5 pb-2 hover:bg-accent'
+}
+/** The logo and its mark are drawn at 32 px, then scaled together. */
+const LOGO: Record<Layout, string> = {
+  list: '',
+  cards: 'self-start [zoom:1.25]',
+  'icon-grid': '[zoom:1.5]',
+  table: '[zoom:0.75]'
+}
+const ACTIONS: Record<Layout, string> = {
+  list: '',
+  cards: 'absolute top-2.5 right-2.5',
+  // In place of the name.
+  'icon-grid': 'absolute inset-x-0 bottom-2.5 justify-center',
+  table: 'justify-end'
+}
 
 /** Our own type, so text or files from elsewhere can't be dropped on a category. */
 export const DRAG_TYPE = 'application/x-mac-in-time-item'
@@ -48,6 +112,31 @@ const BADGE =
 const FADED =
   'opacity-60 group-focus-within:opacity-100 group-hover:opacity-100 contrast-more:opacity-100'
 
+/** In the icon grid the buttons take the place of the name. */
+const SWAPPED = 'group-focus-within:opacity-0 group-hover:opacity-0'
+const TEXT: Record<Exclude<Layout, 'table'>, string> = {
+  list: 'flex-1',
+  cards: 'gap-0.5',
+  'icon-grid': 'w-full items-center'
+}
+
+/** One place back or forward, for an arrow key. Left and right only count where rows sit side by side. */
+export function stepOf(key: string, sideways: boolean): -1 | 1 | undefined {
+  if (key === 'ArrowUp' || (sideways && key === 'ArrowLeft')) return -1
+  if (key === 'ArrowDown' || (sideways && key === 'ArrowRight')) return 1
+  return undefined
+}
+
+function SourceIcon({ source }: { source: keyof typeof SOURCES }) {
+  return (
+    <Icon
+      name={source}
+      strokeWidth={1.7}
+      className={`size-3 ${source === 'system' ? 'fill-current stroke-0' : ''}`}
+    />
+  )
+}
+
 const ICON_BUTTON =
   'grid size-7 flex-none place-items-center rounded-[7px] text-muted-foreground hover:bg-secondary hover:text-foreground'
 
@@ -61,7 +150,7 @@ function RowButton({
 type Props = {
   item: Item
   /** Where a line shows that a dragged row would go. */
-  mark?: 'above' | 'below'
+  mark?: keyof typeof MARKS
   /** One place up or down. Missing while the list is sorted. */
   onMove?: (step: -1 | 1) => void
   /** In the Hidden section, where a row can only be shown again. */
@@ -112,9 +201,17 @@ export function ShowButton({ item, quiet = false }: { item: Item; quiet?: boolea
 export function ItemRow({ item, mark, onMove, hidden = false }: Props) {
   const status = useStore((s) => s.statuses[item.id])
   const link = useStore((s) => linkOf(item, s.links))
-  const { badges, marks } = useStore((s) => s.look)
+  const { badges, marks, ...look } = useStore((s) => s.look)
+  const layout = hidden ? 'list' : look.layout
+  const isTable = layout === 'table'
+  const isGrid = layout === 'icon-grid'
   const state = status?.state ?? 'checking'
   const [first] = useState(state)
+  const faded = state === 'missing' ? FADED : ''
+  const about = status?.error ?? item.description
+  // The table has columns for both. The icon grid has no room for the source.
+  const hasMark = marks && !isTable
+  const hasBadge = badges && !isTable && !isGrid
   const appPath = status?.path?.endsWith('.app') ? status.path : undefined
   const edit = (form: { focus?: 'link'; problem?: Problem } = {}) =>
     useStore.setState({ form: { kind: 'item', id: item.id, ...form } })
@@ -123,6 +220,9 @@ export function ItemRow({ item, mark, onMove, hidden = false }: Props) {
     const error = await window.api.openLink(item.id).catch(() => "Couldn't open this link")
     if (error) edit({ focus: 'link', problem: { error, field: 'link' } })
   }
+
+  const missing = state === 'missing' && !isTable ? STATES.missing : undefined
+  const tooltip = isGrid ? [`${item.name}: ${about}`, missing].filter(Boolean).join('\n') : missing
 
   return (
     <li
@@ -134,44 +234,55 @@ export function ItemRow({ item, mark, onMove, hidden = false }: Props) {
         useStore.setState({ problem: null })
       }}
       onKeyDown={(event) => {
-        if (!onMove || !event.altKey || (event.key !== 'ArrowUp' && event.key !== 'ArrowDown'))
-          return
+        const step = event.altKey && stepOf(event.key, layout === 'cards' || isGrid)
+        if (!onMove || !step) return
         event.preventDefault()
-        onMove(event.key === 'ArrowUp' ? -1 : 1)
+        onMove(step)
       }}
-      title={state === 'missing' ? STATES.missing : undefined}
-      className={`${mark ? MARKS[mark] : ''} group flex min-h-12 break-inside-avoid items-center gap-3 rounded-[9px] pr-1.5 pl-2 hover:bg-accent`}
+      title={tooltip}
+      className={`${mark ? MARKS[mark] : ''} group relative break-inside-avoid ${
+        isTable ? `${columns(badges)} min-h-9 border-t border-border hover:bg-accent` : ROW[layout]
+      }`}
     >
-      <span className={`relative flex-none ${state === 'missing' ? FADED : ''}`}>
-        <span className={`grid size-8 place-items-center ${marks ? CUT[state] : ''}`}>
+      <span className={`relative flex-none ${LOGO[layout]} ${faded}`}>
+        <span className={`grid size-8 place-items-center ${hasMark ? CUT[state] : ''}`}>
           <ItemIcon item={item} appPath={appPath} />
         </span>
         {state !== 'missing' &&
-          (marks ? (
+          !isTable &&
+          (hasMark ? (
             <Mark state={state} isNew={first !== 'installed'} />
           ) : (
             <span className="sr-only">{STATES[state]}</span>
           ))}
       </span>
-      <span className={`flex min-w-0 flex-1 flex-col ${state === 'missing' ? FADED : ''}`}>
-        <span className="flex items-center gap-1.75">
-          <span className="truncate font-medium">{item.name}</span>
-          {status?.source && !badges && (
+      <span className={isTable ? 'contents' : `flex min-w-0 flex-col ${TEXT[layout]} ${faded}`}>
+        <span
+          className={`flex min-w-0 items-center gap-1.75 ${isTable ? faded : ''} ${
+            isGrid ? `min-h-8 flex-col justify-start ${SWAPPED}` : ''
+          }`}
+        >
+          <span
+            className={`font-medium ${
+              isGrid
+                ? 'line-clamp-2 text-center text-[12px] leading-4 text-balance wrap-anywhere'
+                : 'truncate'
+            }`}
+          >
+            {item.name}
+          </span>
+          {status?.source && !hasBadge && !isTable && (
             <span className="relative">
               <span className="sr-only">{SOURCES[status.source]}</span>
             </span>
           )}
-          {status?.source && badges && (
+          {status?.source && hasBadge && (
             <span title={SOURCES[status.source]} className={`flex ${BADGE}`}>
-              <Icon
-                name={status.source}
-                strokeWidth={1.7}
-                className={`size-3 ${status.source === 'system' ? 'fill-current stroke-0' : ''}`}
-              />
+              <SourceIcon source={status.source} />
               <span className="sr-only">{SOURCES[status.source]}</span>
             </span>
           )}
-          {state === 'missing' && (
+          {state === 'missing' && !isTable && (
             <>
               <span className="relative contrast-more:hidden">
                 <span className="sr-only">{STATES.missing}</span>
@@ -180,14 +291,49 @@ export function ItemRow({ item, mark, onMove, hidden = false }: Props) {
             </>
           )}
         </span>
-        <span className="truncate text-[12px] leading-4 text-muted-foreground">
-          {status?.error ?? item.description}
+        <span
+          className={`text-[12px] leading-4 text-muted-foreground ${
+            isGrid ? 'sr-only' : layout === 'cards' ? 'wrap-anywhere' : 'truncate'
+          } ${isTable ? `${FROM_3XL} ${faded}` : ''}`}
+        >
+          {about}
         </span>
       </span>
+      {isTable && (
+        <>
+          <span className="flex items-center gap-1.75 whitespace-nowrap" title={status?.error}>
+            <span className="grid w-3 flex-none place-items-center">
+              {state === 'installed' && <span className="size-2 rounded-full bg-ring" />}
+              {state === 'missing' && (
+                <span className="size-2 rounded-full border-[1.5px] border-muted-foreground" />
+              )}
+              {state === 'error' && <Icon name="alert" strokeWidth={2.4} className="size-3" />}
+              {state === 'checking' && (
+                <Icon name="checking" className="size-3 text-ring motion-safe:animate-spin" />
+              )}
+            </span>
+            {STATES[state]}
+          </span>
+          <span
+            className={`flex items-center gap-1.75 whitespace-nowrap text-muted-foreground ${
+              badges ? FROM_XL : 'sr-only'
+            }`}
+          >
+            {status?.source && (
+              <>
+                <SourceIcon source={status.source} />
+                {SOURCES[status.source]}
+              </>
+            )}
+          </span>
+        </>
+      )}
       {hidden ? (
         <ShowButton item={item} />
       ) : (
-        <span className="flex flex-none opacity-0 group-focus-within:opacity-100 group-hover:opacity-100">
+        <span
+          className={`flex flex-none opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 ${ACTIONS[layout]}`}
+        >
           <RowButton
             data-hide
             label={`Hide ${item.name}`}

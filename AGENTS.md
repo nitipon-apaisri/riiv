@@ -15,7 +15,7 @@ Mac desktop app (Electron + React + TypeScript) that lists apps and developer to
 - One milestone at a time. Finish when every "Done when" box is checked with evidence, tick them in `PLAN.md`, then stop.
 - When something is ambiguous, take the default in `PLAN.md` and log the call in `docs/DECISIONS.md`.
 - Say plainly what was not checked, such as anything that needs a display, a clean Mac or an App Store app.
-- Before reporting work done: `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test` and `pnpm e2e`, which also builds. Run `pnpm lint` before or after a build, not during one: electron-vite's temporary config file trips it.
+- Before reporting work done: `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, and the end-to-end tests that cover the change, not the whole suite: `pnpm e2e -g "<part of the test's name>"`, which also builds. Say which ones ran. Run `pnpm lint` before or after a build, not during one: electron-vite's temporary config file trips it.
 
 ## Code
 

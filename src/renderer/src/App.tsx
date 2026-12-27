@@ -3,10 +3,12 @@ import { AddChoice } from './components/AddChoice'
 import { CategoryForm } from './components/CategoryForm'
 import { Group } from './components/Group'
 import { ExportForm } from './components/ExportForm'
+import type { Layout } from '@shared/look'
 import { Header } from './components/Header'
 import { Hidden } from './components/Hidden'
 import { ImportForm } from './components/ImportForm'
 import { ItemForm } from './components/ItemForm'
+import { TableHead } from './components/ItemRow'
 import { Rail } from './components/Rail'
 import { Sections, Settings } from './components/settings/Settings'
 import { groupItems, hiddenItems, inView, summary } from './lib/list'
@@ -23,6 +25,14 @@ function Page({ children }: { children: ReactNode }) {
       <div className={searching ? '' : 'motion-safe:animate-appear'}>{children}</div>
     </main>
   )
+}
+
+/** Around the categories, in each layout. */
+const LIST: Record<Layout, string> = {
+  list: 'columns-[380px_2] gap-6',
+  cards: '',
+  'icon-grid': 'flex flex-wrap gap-x-5',
+  table: '@container'
 }
 
 export function App() {
@@ -71,7 +81,8 @@ export function App() {
               <Settings />
             ) : (
               <>
-                <div className="columns-[380px_2] gap-6">
+                <div className={LIST[look.layout]}>
+                  {look.layout === 'table' && shown > 0 && <TableHead />}
                   {groups.map((group, index) => (
                     <Group key={group.id} groups={groups} index={index} />
                   ))}

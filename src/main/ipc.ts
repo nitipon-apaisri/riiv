@@ -79,9 +79,10 @@ export function registerIpc(store: ReturnType<typeof openStore>): ReturnType<typ
       const path = snapshot.statuses[itemById(id).id]?.path
       if (!path?.endsWith('.app')) return null
       // Not app.getFileIcon: on macOS 27 it gives every app the same blank icon.
+      // As large as the icon grid draws it.
       const icon = await nativeImage.createThumbnailFromPath(await realpath(path), {
-        width: 32,
-        height: 32
+        width: 48,
+        height: 48
       })
       return icon.toDataURL({ scaleFactor: 2 })
     },

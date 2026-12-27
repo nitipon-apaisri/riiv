@@ -4,7 +4,7 @@ import { glide } from '../glide'
 import { inView, type Group as GroupData } from '../lib/list'
 import { useStore } from '../store'
 import { Icon } from './Icon'
-import { DRAG_TYPE, ItemRow, MARKS } from './ItemRow'
+import { DRAG_TYPE, ItemRow, MARKS, ROWS, stepOf } from './ItemRow'
 
 const CATEGORY_TYPE = 'application/x-mac-in-time-category'
 
@@ -50,22 +50,23 @@ async function moveCategory(id: string, before: string | null): Promise<void> {
   }
 }
 
-/** The row that a drop at this point goes before. Null is the end of the category. */
-function placeAt(event: DragEvent, group: GroupData): string | null {
-  const target = event.target as Element
-  const row = target.closest('li')
-  if (row) {
-    const { top, height } = row.getBoundingClientRect()
-    const next = event.clientY < top + height / 2 ? row : row.nextElementSibling
-    return (next as HTMLElement | null)?.dataset['glide'] ?? null
-  }
-  return target.closest('header') ? (group.items[0]?.id ?? null) : null
+/**
+ * The row that a drop at this point goes before: the first one whose middle is still ahead, as in
+ * reading. Null is the end of the category. A drop between two rows counts too.
+ */
+function placeAt({ currentTarget, clientX, clientY }: DragEvent, sideways: boolean): string | null {
+  const next = [...currentTarget.querySelectorAll('li')].find((row) => {
+    const { top, bottom, left, width, height } = row.getBoundingClientRect()
+    if (!sideways) return clientY < top + height / 2
+    return clientY < top || (clientY <= bottom && clientX < left + width / 2)
+  })
+  return next?.dataset['glide'] ?? null
 }
 
-/** In the upper half of a category, a dragged one goes above it. */
-function sideAt(event: DragEvent): 'above' | 'below' {
-  const { top, height } = event.currentTarget.getBoundingClientRect()
-  return event.clientY < top + height / 2 ? 'above' : 'below'
+/** In the first half of a category, a dragged one goes before it. */
+function isFirstHalf(event: DragEvent, sideways: boolean): boolean {
+  const { top, height, left, width } = event.currentTarget.getBoundingClientRect()
+  return sideways ? event.clientX < left + width / 2 : event.clientY < top + height / 2
 }
 
 type Props = {
@@ -81,9 +82,13 @@ type Props = {
 export function Group({ groups, index }: Props) {
   const group = groups[index]!
   const isSorted = useStore((s) => s.look.sort !== 'mine')
+  const layout = useStore((s) => s.look.layout)
+  /** Apps sit side by side, and in the icon grid small categories do too. */
+  const isGrid = layout === 'icon-grid'
+  const sideways = isGrid || layout === 'cards'
   // Where a drop would go, undefined while nothing is over it.
   const [over, setOver] = useState<string | null>()
-  const [side, setSide] = useState<'above' | 'below'>()
+  const [side, setSide] = useState<keyof typeof MARKS>()
   const next = groups[index + 1]?.id ?? null
   function clear(): void {
     setOver(undefined)
@@ -94,8 +99,10 @@ export function Group({ groups, index }: Props) {
       aria-label={group.label}
       onDragOver={(event) => {
         const { types } = event.dataTransfer
-        if (types.includes(CATEGORY_TYPE)) setSide(sideAt(event))
-        else if (types.includes(DRAG_TYPE)) setOver(isSorted ? null : placeAt(event, group))
+        if (types.includes(CATEGORY_TYPE)) {
+          const first = isFirstHalf(event, isGrid)
+          setSide(isGrid ? (first ? 'left' : 'right') : first ? 'above' : 'below')
+        } else if (types.includes(DRAG_TYPE)) setOver(isSorted ? null : placeAt(event, sideways))
         else return
         event.preventDefault()
         event.dataTransfer.dropEffect = 'move'
@@ -109,13 +116,15 @@ export function Group({ groups, index }: Props) {
         const category = event.dataTransfer.getData(CATEGORY_TYPE)
         const id = event.dataTransfer.getData(DRAG_TYPE)
         if (category) {
-          const before = sideAt(event) === 'above' ? group.id : next
+          const before = isFirstHalf(event, isGrid) ? group.id : next
           // Dropped where it already is.
           const after = groups[groups.findIndex((g) => g.id === category) + 1]?.id ?? null
           if (before !== category && before !== after) void moveCategory(category, before)
-        } else if (id) void move(id, group, isSorted ? null : placeAt(event, group))
+        } else if (id) void move(id, group, isSorted ? null : placeAt(event, sideways))
       }}
-      className={`group/category mb-1 break-inside-avoid rounded-[9px] pt-2 pb-2 ${
+      // Room for its apps, so small categories share a line. Two at least, for the heading.
+      style={isGrid ? { flexBasis: `${Math.max(group.items.length, 2) * 6 - 0.25}rem` } : undefined}
+      className={`group/category mb-1 min-w-0 break-inside-avoid rounded-[9px] pt-2 pb-2 ${
         over === undefined ? '' : 'bg-secondary'
       } ${side ? MARKS[side] : ''}`}
     >
@@ -128,9 +137,9 @@ export function Group({ groups, index }: Props) {
           useStore.setState({ problem: null })
         }}
         onKeyDown={(event) => {
-          if (!event.altKey || (event.key !== 'ArrowUp' && event.key !== 'ArrowDown')) return
+          const step = event.altKey && stepOf(event.key, isGrid)
+          if (!step) return
           event.preventDefault()
-          const step = event.key === 'ArrowUp' ? -1 : 1
           if (!groups[index + step]) return
           // Before the one above, or before the one after the next.
           void moveCategory(group.id, groups[step < 0 ? index - 1 : index + 2]?.id ?? null)
@@ -152,23 +161,27 @@ export function Group({ groups, index }: Props) {
           aria-label={`${group.label} installed`}
           value={group.installed}
           max={group.total || 1}
-          className="h-0.75 min-w-16 flex-1"
+          className={`h-0.75 flex-1 ${isGrid ? 'min-w-6' : 'min-w-16'}`}
         />
         <span className="text-[12px] text-muted-foreground tabular-nums">
           {group.installed}/{group.total}
         </span>
       </header>
       {group.items.length > 0 ? (
-        <ul>
+        <ul className={ROWS[layout]}>
           {group.items.map((item, place) => (
             <ItemRow
               key={item.id}
               item={item}
               mark={
                 over === item.id
-                  ? 'above'
+                  ? sideways
+                    ? 'left'
+                    : 'above'
                   : over === null && !isSorted && place === group.items.length - 1
-                    ? 'below'
+                    ? sideways
+                      ? 'right'
+                      : 'below'
                     : undefined
               }
               onMove={

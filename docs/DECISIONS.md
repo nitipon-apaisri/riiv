@@ -2,6 +2,22 @@
 
 Newest first. Each entry: the question, the decision and why, and what is not verified.
 
+## 2026-12-27: Layouts for the app list
+
+Asked for by the owner, who chose three of the six layouts in the [design](https://claude.ai/artifact/B8smCPhskF5VHyLw4bTNoS). The plan is `.claude/plans/2026-12-27-list-layouts.md`.
+
+- **List, Cards, Icon grid or Table,** under App list in Appearance. List is the default. The choice is saved and exported with the look.
+- **The App list section** is one panel, version A of its own [design](https://claude.ai/artifact/Ms8C6amzVxE8X2smGVUNyF): a preview with real apps, then the layout, then the two options. The preview has the same height in every layout, so nothing below it moves. It shows one app for each kind of source first, then others from the list.
+- **Switches** in place of the two checkboxes, only there. The export form keeps checkboxes, because they pick items from a list. The side of the knob shows the state too, not only the color.
+- **Theme and background previews** are about half as wide, so all six dark backgrounds fit in one row. Light and Dark only show their own backgrounds. System shows both, because it can use both.
+- **The table keeps the category headings,** unlike the design, which has one long table with a Category column. The headings are where a category is edited, moved and shows its progress.
+- **The table is still a list for screen readers,** like the other layouts, so hiding, editing, links and moving are the same code. Its column titles are only for the eye, because every row says its status and source in words. With less room the description goes first, then the source.
+- **Icon grid:** small categories share a line. The description, or why a check failed, is in the tooltip and for screen readers. The buttons take the place of the name while the app is pointed at or has the keyboard.
+- **Choices that don't apply** are greyed out and say why: the source badge in the icon grid, and the status on the logo in the table.
+- **Moving:** where apps sit side by side a drop looks at their left and right halves, and Option with the left and right arrows works too. A drop between two apps goes between them.
+- **The Hidden section** is a list in every layout, because its rows only have a Show button.
+- **App pictures** are read at 48 px, not 32, so they are sharp in the icon grid.
+
 ## 2026-12-27: Settings for the app list
 
 Asked for by the owner. The plan is `.claude/plans/2026-12-27-list-settings.md`.

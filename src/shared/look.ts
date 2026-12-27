@@ -29,6 +29,10 @@ export const iconFile = (icon: AppIcon): string =>
 export const SORTS = ['mine', 'name', 'missing'] as const
 export type Sort = (typeof SORTS)[number]
 
+/** How the list is drawn. */
+export const LAYOUTS = ['list', 'cards', 'icon-grid', 'table'] as const
+export type Layout = (typeof LAYOUTS)[number]
+
 export const lookSchema = z.strictObject({
   theme: z.enum(['system', 'light', 'dark']),
   /** The background while the theme is light, and while it is dark. */
@@ -42,6 +46,7 @@ export const lookSchema = z.strictObject({
   blur: z.int().min(0).max(MAX_BLUR),
   zoom: z.literal(ZOOMS),
   sort: z.enum(SORTS),
+  layout: z.enum(LAYOUTS),
   /** On a row of the list: where an app came from, and its status on the logo. */
   badges: z.boolean(),
   marks: z.boolean()

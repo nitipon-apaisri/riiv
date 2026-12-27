@@ -548,10 +548,10 @@ test('the background of each theme and the app icon are remembered, by keyboard'
       .evaluate((body) => body.ownerDocument.defaultView!.getComputedStyle(body).backgroundColor)
 
   await page.getByRole('button', { name: 'Settings' }).press('Enter')
-  await theme('Dark')
+  const group = (name: string) => page.getByRole('radiogroup', { name })
+  // System can use both backgrounds. Their previews keep their own colors, whichever theme is on.
+  await page.emulateMedia({ colorScheme: 'dark' })
   await expect(page.locator('html')).toHaveAttribute('data-tone', 'graphite')
-  const graphite = await background()
-  // Every background's preview keeps its own colors, whichever theme is on.
   const previews = () =>
     page
       .locator('[aria-label$=background] [data-tone], [aria-label$=background] [data-tone] *')
@@ -559,14 +559,26 @@ test('the background of each theme and the app icon are remembered, by keyboard'
         parts.map((part) => part.ownerDocument.defaultView!.getComputedStyle(part).backgroundColor)
       )
   const inDark = await previews()
+  await expect(group('Light background')).toBeVisible()
+  await expect(group('Dark background')).toBeVisible()
+  await page.emulateMedia({ colorScheme: 'light' })
+  await expect(page.locator('html')).toHaveAttribute('data-tone', 'cream')
+  expect(await previews()).toEqual(inDark)
+  await page.emulateMedia({ colorScheme: null })
+
+  // Light and Dark only show their own.
+  await theme('Dark')
+  await expect(page.locator('html')).toHaveAttribute('data-tone', 'graphite')
+  await expect(group('Light background')).toHaveCount(0)
+  const graphite = await background()
   await radio('Dark background', 'Graphite').press('ArrowRight')
   await expect(radio('Dark background', 'Charcoal')).toBeChecked()
   await expect.poll(background).not.toBe(graphite)
-  await radio('Light background', 'Cream').press('ArrowRight')
   await expect(page.locator('html')).toHaveAttribute('data-tone', 'charcoal')
   await theme('Light')
+  await expect(group('Dark background')).toHaveCount(0)
+  await radio('Light background', 'Cream').press('ArrowRight')
   await expect(page.locator('html')).toHaveAttribute('data-tone', 'white')
-  expect(await previews()).toEqual(inDark)
 
   await radio('App icon', 'Cream').press('ArrowLeft')
   await expect(radio('App icon', 'Two squares')).toBeChecked()
@@ -583,6 +595,7 @@ test('the background of each theme and the app icon are remembered, by keyboard'
   await expect(page.locator('html')).toHaveAttribute('data-tone', 'white')
   await page.getByRole('button', { name: 'Settings' }).press('Enter')
   await expect(radio('Light background', 'White')).toBeChecked()
+  await theme('Dark')
   await expect(radio('Dark background', 'Charcoal')).toBeChecked()
   await expect(radio('App icon', 'Two squares')).toBeChecked()
 })
@@ -593,7 +606,7 @@ test('the source badge and the status mark can be hidden, by keyboard, and stay 
   const badge = () => git().locator('[title="Apple"], [title="Homebrew"], [title="Added by hand"]')
   const mark = () => git().getByTitle('Installed', { exact: true })
   const logo = () => git().locator('[class*="mask:"]')
-  const box = (name: string) => page.getByRole('checkbox', { name, exact: true })
+  const box = (name: string) => page.getByRole('switch', { name, exact: true })
   await checked(page)
   for (const part of [badge(), mark(), logo()]) await expect(part).toHaveCount(1)
 
@@ -932,4 +945,128 @@ test('categories can be put in another order, by dragging and by keyboard', asyn
 
   page = await launch()
   expect(await labels()).toEqual(['Essentials', 'Productivity', 'Development'])
+})
+
+test('the layout is chosen by keyboard, previewed at once, and remembered', async () => {
+  let page = await launch()
+  await checked(page)
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  const layout = (name: string) => page.getByRole('radio', { name, exact: true })
+  const box = (name: string) => page.getByRole('switch', { name, exact: true })
+  const preview = () => page.locator('[data-preview] li').first()
+  const height = async () => (await preview().boundingBox())!.height
+  /** The preview keeps its height, so nothing below it moves. */
+  const steady = async () =>
+    expect((await page.locator('[data-preview]').boundingBox())!.height).toBeCloseTo(268)
+
+  await button('Settings').press('Enter')
+  await expect(layout('List')).toBeChecked()
+  await steady()
+  const inList = await height()
+  await layout('List').press('ArrowRight')
+  await expect(layout('Cards')).toBeChecked()
+  await steady()
+  expect(await height()).toBeGreaterThan(inList)
+  await expect(preview().locator('[class*="h-4.5"][title]')).toBeVisible()
+
+  await page.keyboard.press('ArrowRight')
+  await expect(layout('Icon grid')).toBeChecked()
+  await steady()
+  await expect(box('Source badge')).toBeDisabled()
+  await expect(box('Status on the logo')).toBeEnabled()
+
+  await page.keyboard.press('ArrowRight')
+  await expect(layout('Table')).toBeChecked()
+  await steady()
+  expect(await height()).toBeLessThan(inList)
+  await expect(preview().getByText('Installed', { exact: true })).toBeVisible()
+  await expect(box('Source badge')).toBeEnabled()
+  await expect(box('Status on the logo')).toBeDisabled()
+  await app.close()
+
+  page = await launch()
+  await checked(page)
+  const git = page.getByRole('listitem').filter({ hasText: 'Version control' })
+  await expect(git.getByText('Installed', { exact: true })).toBeVisible()
+  // The columns line up across categories.
+  const starts = await page
+    .getByText('Installed', { exact: true })
+    .evaluateAll((all) => all.map((cell) => cell.getBoundingClientRect().x))
+  expect(new Set(starts.filter((x) => x > 200)).size).toBe(1)
+})
+
+for (const layout of ['cards', 'icon-grid', 'table']) {
+  test(`apps can be moved, hidden and reached by keyboard in the layout ${layout}`, async () => {
+    writeFileSync(join(dir, 'settings.json'), JSON.stringify({ layout }))
+    const page = await launch()
+    await checked(page)
+    const rows = (name: string) =>
+      page
+        .getByRole('region', { name, exact: true })
+        .getByRole('listitem')
+        .evaluateAll((all) => all.map((row) => row.dataset['glide']))
+    const row = (id: string) => page.locator(`li[data-glide="${id}"]`)
+    const button = (name: string) => page.getByRole('button', { name, exact: true })
+    /** A point in the first or last part of a row, in the direction that the rows go. */
+    const part = async (id: string, share: number) => {
+      const { width, height } = (await row(id).boundingBox())!
+      return layout === 'table'
+        ? { x: 100, y: height * share }
+        : { x: width * share, y: height / 2 }
+    }
+    expect(await rows('Essentials')).toEqual(['homebrew', 'clt', 'git'])
+
+    await row('git').dragTo(row('homebrew'), { targetPosition: await part('homebrew', 0.2) })
+    await expect.poll(() => rows('Essentials')).toEqual(['git', 'homebrew', 'clt'])
+    await row('homebrew').dragTo(row('clt'), { targetPosition: await part('clt', 0.8) })
+    await expect.poll(() => rows('Essentials')).toEqual(['git', 'clt', 'homebrew'])
+    // To a category that is in view, because a scroll in mid-drag makes Playwright take another row.
+    await row('git').dragTo(row('cursor'), { targetPosition: await part('cursor', 0.2) })
+    await expect
+      .poll(async () => (await rows('Development')).slice(0, 3))
+      .toEqual(['vscode', 'git', 'cursor'])
+
+    const [back, on] = layout === 'table' ? ['ArrowUp', 'ArrowDown'] : ['ArrowLeft', 'ArrowRight']
+    await button('Edit Git').press(`Alt+${back}`)
+    await expect.poll(async () => (await rows('Development'))[0]).toBe('git')
+    await expect(button('Edit Git')).toBeFocused()
+    await page.keyboard.press(`Alt+${on}`)
+    await expect.poll(async () => (await rows('Development'))[1]).toBe('git')
+
+    // All three buttons show once one of them has the keyboard.
+    await button('Hide Git').focus()
+    await page.keyboard.press('Tab')
+    await expect(button('Edit Git')).toBeFocused()
+    await page.keyboard.press('Tab')
+    await expect(button('Open the site for Git')).toBeFocused()
+    await expect(button('Hide Git').locator('..')).toHaveCSS('opacity', '1')
+    await button('Hide Git').press('Enter')
+    await expect(row('git')).toHaveCount(0)
+    await button('Hidden 1').press('Enter')
+    await button('Show Git').press('Enter')
+    await expect.poll(async () => (await rows('Development'))[1]).toBe('git')
+  })
+}
+
+test('small categories sit side by side in the icon grid, and can be moved past each other', async () => {
+  writeFileSync(join(dir, 'settings.json'), JSON.stringify({ layout: 'icon-grid' }))
+  const page = await launch()
+  await checked(page)
+  const heading = (name: string) =>
+    page.getByRole('region', { name, exact: true }).locator('header')
+  const labels = () => page.locator('main h2').allTextContents()
+  const [essentials, development] = (await labels()) as [string, string]
+  const third = (await labels())[2]!
+  const fourth = (await labels())[3]!
+  expect((await heading(third).boundingBox())!.y).toBe((await heading(fourth).boundingBox())!.y)
+
+  await page.getByRole('button', { name: `Edit the category ${fourth}` }).press('Alt+ArrowLeft')
+  await expect
+    .poll(async () => (await labels()).slice(0, 4))
+    .toEqual([essentials, development, fourth, third])
+  await page.waitForTimeout(300)
+  await heading(third).dragTo(heading(fourth), { targetPosition: { x: 10, y: 8 } })
+  await expect
+    .poll(async () => (await labels()).slice(0, 4))
+    .toEqual([essentials, development, third, fourth])
 })
