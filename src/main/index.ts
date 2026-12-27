@@ -1,9 +1,12 @@
 import { join } from 'node:path'
-import { app, BrowserWindow, Menu, nativeTheme } from 'electron'
+import { app, BrowserWindow, Menu, nativeTheme, shell } from 'electron'
 import { lookOf, type Look } from '../shared/look'
 import { registerIpc } from './ipc'
 import { openStore } from './store'
 import { buttonPosition, setBlur, setDockIcon } from './window'
+
+/** `main` holds released code only, so this is the manual of the latest release. */
+const MANUAL = 'https://github.com/nitipon-apaisri/mac-in-time/blob/main/docs/MANUAL.md'
 
 function createWindow(look: Look, onFocus: () => void): void {
   const win = new BrowserWindow({
@@ -69,7 +72,20 @@ if (!app.requestSingleInstanceLock()) {
             { role: 'togglefullscreen' }
           ]
         },
-        { role: 'windowMenu' }
+        { role: 'windowMenu' },
+        {
+          role: 'help',
+          submenu: [
+            {
+              label: 'Mac In Time Manual',
+              click: () => {
+                shell
+                  .openExternal(MANUAL)
+                  .catch((error) => console.error("Couldn't open the manual", error))
+              }
+            }
+          ]
+        }
       ])
     )
     createWindow(lookOf(store.get()), checker.focus)
