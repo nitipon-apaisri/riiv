@@ -2,6 +2,7 @@
   "name": "mac-in-time",
   "version": "0.0.0",
   "private": true,
+  "license": "MIT",
   "description": "Mac In Time - checklist for setting up a new Mac",
   "packageManager": "pnpm@10.0.0",
   "engines": {

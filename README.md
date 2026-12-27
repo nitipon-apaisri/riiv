@@ -41,5 +41,11 @@ plutil -extract CFBundleIdentifier raw -o - "/Applications/Slack.app/Contents/In
 - [docs/MANUAL.md](docs/MANUAL.md): the user manual
 - [PLAN.md](PLAN.md): the build brief
 - [AGENTS.md](AGENTS.md): rules for coding agents, loaded by `CLAUDE.md`
+- [CHANGELOG.md](CHANGELOG.md): what changed in each release
+- [docs/RELEASING.md](docs/RELEASING.md): how a release is made
 - [docs/DECISIONS.md](docs/DECISIONS.md): choices and why
 - [docs/ui-boards](docs/ui-boards/README.md): screen designs
+
+## License
+
+[MIT](LICENSE). The names and logos of the apps on the list belong to their owners, who have nothing to do with this project.
