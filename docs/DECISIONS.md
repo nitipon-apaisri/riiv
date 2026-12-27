@@ -2,6 +2,15 @@
 
 Newest first. Each entry: the question, the decision and why, and what is not verified.
 
+## 2026-12-27: A line under each category heading
+
+Chosen by the owner: version B of the [design](https://claude.ai/artifact/5gSSY3PyGNCq9xDauKAWRB). The plan is `.claude/plans/2026-12-27-category-heading.md`.
+
+- **The progress bar is a thin line below the name and the count,** as wide as the heading. Between the two, its length depended on both, so finished categories got bars of different lengths.
+- **Always amber,** also once all of it is installed. The design had gray for that, but on a Mac with everything installed no line had any color. An empty category has the plain line.
+- **In the icon grid** the line is as wide as its category, and shows which apps belong together.
+- **In the table** the first row of a category has no line above it, because the progress line is there.
+
 ## 2026-12-27: Green for installed
 
 Chosen by the owner. The dot of an installed app is green, `#4CC38A` in dark and `#19773F` in light, in the list, in the table and in the previews in Settings. It has its own token, `--installed`. Amber stays for the progress bars, the sliders and the spinner, and a failed check stays gray. `tests/tones.test.ts` checks the dot at 3:1 on every background.

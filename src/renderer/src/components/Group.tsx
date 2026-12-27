@@ -144,28 +144,30 @@ export function Group({ groups, index }: Props) {
           // Before the one above, or before the one after the next.
           void moveCategory(group.id, groups[step < 0 ? index - 1 : index + 2]?.id ?? null)
         }}
-        className="flex items-center gap-3 px-2.5 pb-2"
+        className="px-2.5 pb-2"
       >
-        <h2 className="truncate font-semibold">{group.label}</h2>
-        <button
-          type="button"
-          aria-label={`Edit the category ${group.label}`}
-          title="Edit category (⌥↑ and ⌥↓ move it)"
-          aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
-          onClick={() => useStore.setState({ form: { kind: 'category', id: group.id } })}
-          className="-mx-3 -my-0.75 grid size-6 flex-none place-items-center rounded-[7px] text-muted-foreground opacity-0 group-hover/category:opacity-100 hover:bg-secondary hover:text-foreground focus-visible:opacity-100"
-        >
-          <Icon name="pencil" />
-        </button>
+        <div className="flex items-center gap-3">
+          <h2 className="truncate font-semibold">{group.label}</h2>
+          <button
+            type="button"
+            aria-label={`Edit the category ${group.label}`}
+            title="Edit category (⌥↑ and ⌥↓ move it)"
+            aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
+            onClick={() => useStore.setState({ form: { kind: 'category', id: group.id } })}
+            className="-mx-3 -my-0.75 grid size-6 flex-none place-items-center rounded-[7px] text-muted-foreground opacity-0 group-hover/category:opacity-100 hover:bg-secondary hover:text-foreground focus-visible:opacity-100"
+          >
+            <Icon name="pencil" />
+          </button>
+          <span className="ml-auto flex-none text-[12px] text-muted-foreground tabular-nums">
+            {group.installed}/{group.total}
+          </span>
+        </div>
         <progress
           aria-label={`${group.label} installed`}
           value={group.installed}
           max={group.total || 1}
-          className={`h-0.75 flex-1 ${isGrid ? 'min-w-6' : 'min-w-16'}`}
+          className="mt-1.5 block h-0.5 w-full"
         />
-        <span className="text-[12px] text-muted-foreground tabular-nums">
-          {group.installed}/{group.total}
-        </span>
       </header>
       {group.items.length > 0 ? (
         <ul className={ROWS[layout]}>

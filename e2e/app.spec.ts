@@ -1049,6 +1049,32 @@ for (const layout of ['cards', 'icon-grid', 'table']) {
   })
 }
 
+test('the progress lines match, whatever the name and the count of a category', async () => {
+  const added = {
+    id: 'here',
+    name: 'Here',
+    description: '',
+    category: 'long',
+    url: '',
+    detect: { binaries: ['which'] }
+  }
+  const categories = [{ id: 'long', label: 'A category with quite a long name' }]
+  writeFileSync(
+    join(dir, 'settings.json'),
+    JSON.stringify({ list: { added: [added], categories } })
+  )
+  const page = await launch(catalog.length + 1)
+  await checked(page)
+  const bars = await page.getByRole('progressbar').evaluateAll((all) =>
+    all.map((bar) => {
+      const { x, width } = bar.getBoundingClientRect()
+      return { x, width }
+    })
+  )
+  expect(new Set(bars.map((bar) => bar.x)).size).toBe(2) // columns
+  expect(new Set(bars.map((bar) => bar.width)).size).toBe(1)
+})
+
 test('small categories sit side by side in the icon grid, and can be moved past each other', async () => {
   writeFileSync(join(dir, 'settings.json'), JSON.stringify({ layout: 'icon-grid' }))
   const page = await launch()

@@ -239,7 +239,9 @@ export function ItemRow({ item, mark, onMove, hidden = false }: Props) {
       }}
       title={tooltip}
       className={`${mark ? MARKS[mark] : ''} group relative break-inside-avoid ${
-        isTable ? `${columns(badges)} min-h-9 border-t border-border hover:bg-accent` : ROW[layout]
+        isTable
+          ? `${columns(badges)} min-h-9 border-t border-border first:border-t-0 hover:bg-accent`
+          : ROW[layout]
       }`}
     >
       <span className={`relative flex-none ${LOGO[layout]} ${faded}`}>
