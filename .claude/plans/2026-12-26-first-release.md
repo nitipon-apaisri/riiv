@@ -24,20 +24,21 @@ Goal: a DMG on a public GitHub release that works on a freshly reset Mac.
 
 - [x] Merge to `develop`, then to `stage`. Set the version, run all checks and the full end-to-end suite, and tag it. All local.
 - [x] Scan the files and the whole history for secrets again, right before the push.
-- [ ] **You:** push `main` first, so it becomes the default branch, then `develop`, `stage` and the tag. The repo exists and is empty. I give you the exact commands. **From here on, everything is public.**
-- [ ] I build the DMG from the tag, publish it as a pre-release and compare checksums.
+- [x] **You:** push `main` first, so it becomes the default branch, then `develop`, `stage` and the tag. The repo exists and is empty. I give you the exact commands. **From here on, everything is public.**
+- [x] I build the DMG from the tag, publish it as a pre-release and compare checksums.
 
 ## 4. Test on a clean Mac
 
-- [ ] **You:** set up a macOS virtual machine, for example with UTM, without Homebrew or the Command Line Tools. It needs a large download and tens of GB; 142 GB is free.
-- [ ] **You:** download the DMG there with Safari and follow the manual word for word. Two differences in a trial: read the manual on the `stage` branch, and use the pre-release's own page, because "latest release" skips it.
-- [ ] It opens after one "Open Anyway", the guide opens by itself, and Apple's install popup never appears.
-- [ ] Nearly everything shows as missing, without errors. One app and one tool turn to installed once you install them.
-- [ ] A link opens in the browser, and VoiceOver reads the category headings and says whether they are folded.
+- [x] **You:** set up a macOS virtual machine, for example with UTM, without Homebrew or the Command Line Tools. It needs a large download and tens of GB; 142 GB is free.
+- [x] **You:** download the DMG there with Safari and follow the manual word for word. Two differences in a trial: read the manual on the `stage` branch, and use the pre-release's own page, because "latest release" skips it.
+- [x] It opens after one "Open Anyway", the guide opens by itself, and Apple's install popup never appears.
+- [x] Nearly everything shows as missing, without errors. One app and one tool turn to installed once you install them.
+- [x] A link opens in the browser.
+- [ ] VoiceOver reads the category headings and says whether they are folded. No result was noted.
 
 ## 5. Release 0.1.0
 
-- [ ] Fix what the test finds, and repeat as `-rc.2` if needed.
+- [x] Fix what the test finds, and repeat as `-rc.2` if needed.
 - [ ] Merge `stage` into `main`, tag `v0.1.0`, and merge back. **You** push.
 - [ ] I build and publish, download it again to check it, and open the README, manual and Help menu links.
-- [ ] Tick the M1 box and the M6 boxes that apply in `PLAN.md`. The terminal box waits for M4.
+- [x] Tick the M1 box and the M6 boxes that apply in `PLAN.md`. The terminal box waits for M4.

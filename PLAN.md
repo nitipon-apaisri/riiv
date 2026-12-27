@@ -337,7 +337,7 @@ Finish and check each one before starting the next.
 **M1: Detection, no UI.** Build `detect/` and a script that prints a status table.
 
 - [x] Done when it's correct for one Homebrew app, one hand-installed app, one App Store app and one missing app (made up, because this Mac has the whole list)
-- [ ] Done when it never triggers Apple's Command Line Tools popup on a Mac without them
+- [x] Done when it never triggers Apple's Command Line Tools popup on a Mac without them
 
 **M2: The list.** Window, header, rail, groups, search, tabs, both themes, Check again.
 
@@ -360,8 +360,8 @@ Finish and check each one before starting the next.
 
 **M6: Release.** DMG, signed ad hoc, on a public GitHub release. The first release comes after M3 and covers what exists by then.
 
-- [ ] Done when the DMG, downloaded from GitHub on a clean Mac without Homebrew or the Command Line Tools, opens after one "Open Anyway"
-- [ ] Done when the statuses are right there and Apple's install popup never appears
+- [x] Done when the DMG, downloaded from GitHub on a clean Mac without Homebrew or the Command Line Tools, opens after one "Open Anyway"
+- [x] Done when the statuses are right there and Apple's install popup never appears
 - [ ] Done when the terminal works in that build (from M4 on). Native modules often fail only there.
 
 Notarization needs a paid Apple Developer account, so it is left out.
