@@ -2,6 +2,17 @@
 
 Newest first. Each entry: the question, the decision and why, and what is not verified.
 
+## 2026-12-27: Security fixes before the first release
+
+Approved by the owner after a review of the source, the build setup and the packaged app. The plan is `.claude/plans/2026-12-27-security-fixes.md`.
+
+- **An export holds nothing the user typed for a deleted app.** Its name, description and link were still in the file, where the export form didn't show them. `settings.json` keeps them, so Restore on the same Mac brings them back. After an import, a restored app has its own text and link again.
+- **The import form and the manual** say to import only a file you trust, because its links replace the official ones. Changed links have no mark in the list.
+- **Electron's developer switches** (`runAsNode`, `NODE_OPTIONS` and `--inspect`) are off in the packaged app. Its check that the app's files are unchanged stays off: without a Developer ID signature it adds little.
+- **`node-pty` is left out of the package** until M4, by one line in `electron-builder.yml`. It stays in `package.json`.
+- **`.mcp.json` names a version of shadcn,** so contributors don't run whatever is newest that day.
+- **`pnpm audit`** found 25 known problems on 2026-12-27, all in `tar`, `minimatch` and `semver`, which only `electron-builder` uses. None of them is in the app. Look again when `electron-builder` is updated.
+
 ## 2026-12-27: A getting started guide in the app
 
 Asked for by the owner, with the [design](https://claude.ai/artifact/NCXKgVyednzYvZsaJmGko6). The plan is `.claude/plans/2026-12-27-getting-started.md`.
