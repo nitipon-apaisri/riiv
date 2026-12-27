@@ -102,3 +102,4 @@ The settings file was damaged, so the app put it aside and started fresh. Import
 - Your settings are in `~/Library/Application Support/mac-in-time`. In Finder, choose **Go**, then **Go to Folder**, and paste that.
 - An exported file holds your list, categories, links and appearance. It doesn't hold the apps themselves.
 - An import replaces your list, links and appearance. The old ones stay in the settings folder, in a file that starts with `settings.before-import`.
+- Only import a file you trust. Its links replace the official ones, so a bad file could send you to a fake site.
