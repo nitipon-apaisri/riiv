@@ -49,7 +49,9 @@ export const lookSchema = z.strictObject({
   layout: z.enum(LAYOUTS),
   /** On a row of the list: where an app came from, and its status on the logo. */
   badges: z.boolean(),
-  marks: z.boolean()
+  marks: z.boolean(),
+  /** IDs of the categories that are folded. */
+  collapsed: z.array(z.string())
 })
 export type Look = z.infer<typeof lookSchema>
 /** Only the look, out of everything that is saved. */

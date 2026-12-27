@@ -32,7 +32,8 @@ const saved: Exported = {
   sort: 'name',
   layout: 'cards',
   badges: false,
-  marks: false
+  marks: false,
+  collapsed: ['x']
 }
 const file = (change: object) =>
   JSON.stringify({ ...JSON.parse(exportText([git], saved)), ...change })
@@ -55,6 +56,10 @@ test('a file from before there were backgrounds and icons gets the defaults', ()
 test('a file from before the badges and marks could be hidden shows them', () => {
   const old = file({ badges: undefined, marks: undefined })
   expect(readImport([git], old)).toEqual({ ...saved, badges: true, marks: true })
+})
+
+test('a file from before categories could be folded opens them all', () => {
+  expect(readImport([git], file({ collapsed: undefined }))).toEqual({ ...saved, collapsed: [] })
 })
 
 test.each([undefined, 'from-a-newer-version'])('the layout %s becomes the list', (layout) => {
