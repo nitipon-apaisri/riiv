@@ -2,7 +2,7 @@ import { useState, type DragEvent } from 'react'
 import type { ListState } from '@shared/api'
 import { glide } from '../glide'
 import { inView, type Group as GroupData } from '../lib/list'
-import { useStore } from '../store'
+import { changeLook, useStore } from '../store'
 import { Icon } from './Icon'
 import { DRAG_TYPE, ItemRow, MARKS, ROWS, stepOf } from './ItemRow'
 
@@ -83,6 +83,11 @@ export function Group({ groups, index }: Props) {
   const group = groups[index]!
   const isSorted = useStore((s) => s.look.sort !== 'mine')
   const layout = useStore((s) => s.look.layout)
+  const collapsed = useStore((s) => s.look.collapsed)
+  /** A search opens every category, or what it found would be out of view. */
+  const searching = useStore((s) => s.query.trim() !== '')
+  const folded = collapsed.includes(group.id)
+  const open = searching || !folded
   /** Apps sit side by side, and in the icon grid small categories do too. */
   const isGrid = layout === 'icon-grid'
   const sideways = isGrid || layout === 'cards'
@@ -147,7 +152,22 @@ export function Group({ groups, index }: Props) {
         className="px-2.5 pb-2"
       >
         <div className="flex items-center gap-3">
-          <h2 className="truncate font-semibold">{group.label}</h2>
+          <h2 className="min-w-0 font-semibold">
+            <button
+              type="button"
+              aria-expanded={open}
+              aria-disabled={searching}
+              onClick={() => {
+                if (searching) return
+                const others = collapsed.filter((id) => id !== group.id)
+                glide(() => changeLook({ collapsed: folded ? others : [...others, group.id] }))
+              }}
+              className="-mx-1 flex max-w-[calc(100%+0.5rem)] items-center gap-1 rounded-[7px] px-1 not-aria-disabled:hover:bg-accent"
+            >
+              <Icon name="chevron" className={`flex-none ${open ? '' : '-rotate-90'}`} />
+              <span className="truncate">{group.label}</span>
+            </button>
+          </h2>
           <button
             type="button"
             aria-label={`Edit the category ${group.label}`}
@@ -169,7 +189,7 @@ export function Group({ groups, index }: Props) {
           className="mt-1.5 block h-0.5 w-full"
         />
       </header>
-      {group.items.length > 0 ? (
+      {!open ? null : group.items.length > 0 ? (
         <ul className={ROWS[layout]}>
           {group.items.map((item, place) => (
             <ItemRow

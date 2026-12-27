@@ -11,7 +11,7 @@ import { z } from 'zod'
 import { editsSchema } from '../shared/list'
 import { DEFAULT_BLUR, lookSchema } from '../shared/look'
 
-const { theme, light, dark, icon, opacity, blur, zoom, sort, layout, badges, marks } =
+const { theme, light, dark, icon, opacity, blur, zoom, sort, layout, badges, marks, collapsed } =
   lookSchema.shape
 export const savedShape = {
   links: z.record(z.string(), z.string()).default({}),
@@ -27,6 +27,7 @@ export const savedShape = {
   layout: layout.catch('list'),
   badges: badges.catch(true),
   marks: marks.catch(true),
+  collapsed: collapsed.catch([]),
   /** Items that were not in the last export. Stays on this Mac. */
   leftOut: z.array(z.string()).catch([])
 }

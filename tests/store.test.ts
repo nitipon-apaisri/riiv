@@ -19,6 +19,7 @@ const DEFAULTS = {
   layout: 'list',
   badges: true,
   marks: true,
+  collapsed: [],
   leftOut: []
 }
 
@@ -42,7 +43,8 @@ test('starts with defaults, and reads back what it saved', () => {
   store.set({ list })
   store.set({ light: 'white', dark: 'pine', icon: 'eclipse' })
   store.set({ opacity: 74, blur: 20, zoom: 125 })
-  store.set({ sort: 'missing', layout: 'table', badges: false, marks: false, leftOut: ['git'] })
+  store.set({ sort: 'missing', layout: 'table', badges: false, marks: false })
+  store.set({ collapsed: ['ai'], leftOut: ['git'] })
   expect(openStore(join(dir, 'new-folder')).get()).toEqual({
     links: { git: '' },
     list,
@@ -57,6 +59,7 @@ test('starts with defaults, and reads back what it saved', () => {
     layout: 'table',
     badges: false,
     marks: false,
+    collapsed: ['ai'],
     leftOut: ['git']
   })
   expect(readdirSync(join(dir, 'new-folder'))).toEqual(['settings.json'])

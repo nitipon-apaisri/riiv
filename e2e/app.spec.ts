@@ -1165,7 +1165,7 @@ test('in the icon grid the name stays, and the menu opens, fits and closes', asy
   await expect(more).toBeFocused()
 
   await more.click()
-  await page.locator('main h2').first().click()
+  await page.getByRole('progressbar').first().click()
   await expect(edit).toBeHidden()
 
   await more.click()
@@ -1202,6 +1202,49 @@ test('in the icon grid the name stays, and the menu opens, fits and closes', asy
     expect(box.y + box.height).toBeLessThanOrEqual(height)
     await page.keyboard.press('Escape')
   }
+})
+
+test('categories can be folded, by keyboard, and stay that way', async () => {
+  let page = await launch()
+  await checked(page)
+  const category = (name: string) => page.getByRole('region', { name, exact: true })
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  const rows = (name: string) => category(name).getByRole('listitem')
+  const count = await rows('Development').count()
+
+  await button('Development').press('Enter')
+  await expect(button('Development')).toHaveAttribute('aria-expanded', 'false')
+  await expect(button('Development')).toBeFocused()
+  await expect(rows('Development')).toHaveCount(0)
+  await expect(category('Development').getByRole('progressbar')).toBeVisible()
+  await expect(rows('Essentials')).toHaveCount(3)
+
+  // It takes an app without opening.
+  await page.waitForTimeout(300)
+  const git = category('Essentials').getByText('Git', { exact: true })
+  await git.dragTo(category('Development'), { targetPosition: { x: 100, y: 20 } })
+  await expect(rows('Essentials')).toHaveCount(2)
+  await expect(rows('Development')).toHaveCount(0)
+  await expect(category('Development')).toContainText(`/${count + 1}`)
+  await app.close()
+
+  page = await launch(catalog.length - count - 1)
+  await expect(button('Development')).toHaveAttribute('aria-expanded', 'false')
+  await page.getByRole('button', { name: /^Installed/ }).click()
+  await expect(rows('Development')).toHaveCount(0)
+  await page.getByRole('button', { name: /^All/ }).click()
+
+  // A search opens it, and the arrow waits until the search is cleared.
+  await page.getByRole('searchbox').fill('version control')
+  await expect(rows('Development')).toHaveCount(1)
+  await button('Development').press('Enter')
+  await expect(rows('Development')).toHaveCount(1)
+  await page.getByRole('searchbox').fill('')
+  await expect(rows('Development')).toHaveCount(0)
+
+  await button('Development').press('Space')
+  await expect(rows('Development')).toHaveCount(count + 1)
+  await expect(rows('Development').last()).toContainText('Git')
 })
 
 test('the progress lines match, whatever the name and the count of a category', async () => {
