@@ -84,7 +84,7 @@ export const DRAG_TYPE = 'application/x-mac-in-time-item'
 function Mark({ state, isNew }: { state: 'installed' | 'error' | 'checking'; isNew: boolean }) {
   const look = {
     // The fade is for a change, not for a row that comes back from a search.
-    installed: `-top-px -right-px size-2.5 bg-ring ${isNew ? 'motion-safe:animate-fade' : ''}`,
+    installed: `-top-px -right-px size-2.5 bg-installed ${isNew ? 'motion-safe:animate-fade' : ''}`,
     error: '-top-0.75 -right-0.75 size-3.5 bg-muted-foreground text-background',
     checking: '-top-0.75 -right-0.75 size-3.5 text-ring'
   }[state]
@@ -303,7 +303,7 @@ export function ItemRow({ item, mark, onMove, hidden = false }: Props) {
         <>
           <span className="flex items-center gap-1.75 whitespace-nowrap" title={status?.error}>
             <span className="grid w-3 flex-none place-items-center">
-              {state === 'installed' && <span className="size-2 rounded-full bg-ring" />}
+              {state === 'installed' && <span className="size-2 rounded-full bg-installed" />}
               {state === 'missing' && (
                 <span className="size-2 rounded-full border-[1.5px] border-muted-foreground" />
               )}

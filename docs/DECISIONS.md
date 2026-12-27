@@ -2,6 +2,10 @@
 
 Newest first. Each entry: the question, the decision and why, and what is not verified.
 
+## 2026-12-27: Green for installed
+
+Chosen by the owner. The dot of an installed app is green, `#4CC38A` in dark and `#19773F` in light, in the list, in the table and in the previews in Settings. It has its own token, `--installed`. Amber stays for the progress bars, the sliders and the spinner, and a failed check stays gray. `tests/tones.test.ts` checks the dot at 3:1 on every background.
+
 ## 2026-12-27: Layouts for the app list
 
 Asked for by the owner, who chose three of the six layouts in the [design](https://claude.ai/artifact/B8smCPhskF5VHyLw4bTNoS). The plan is `.claude/plans/2026-12-27-list-layouts.md`.
