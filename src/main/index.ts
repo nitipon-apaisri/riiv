@@ -3,7 +3,7 @@ import { app, BrowserWindow, Menu, nativeTheme, shell } from 'electron'
 import { lookOf, type Look } from '../shared/look'
 import { registerIpc } from './ipc'
 import { MANUAL } from './links'
-import { openStore } from './store'
+import { bringOldSettings, openStore } from './store'
 import { buttonPosition, setBlur, setDockIcon } from './window'
 
 function createWindow(look: Look, onFocus: () => void): void {
@@ -13,7 +13,7 @@ function createWindow(look: Look, onFocus: () => void): void {
     minWidth: 860,
     minHeight: 560,
     show: false,
-    title: 'Mac In Time',
+    title: 'RIIV',
     // Lets the opacity setting show what is behind. The page paints the background.
     transparent: true,
     titleBarStyle: 'hiddenInset',
@@ -51,7 +51,9 @@ if (!app.requestSingleInstanceLock()) {
   })
 
   void app.whenReady().then(() => {
-    const store = openStore(app.getPath('userData'))
+    const dir = app.getPath('userData')
+    bringOldSettings(dir)
+    const store = openStore(dir)
     // Before the window exists, so it opens in the right theme.
     nativeTheme.themeSource = store.get().theme
     // The default is the app's own icon, which macOS can also tint.
@@ -75,7 +77,7 @@ if (!app.requestSingleInstanceLock()) {
           role: 'help',
           submenu: [
             {
-              label: 'Mac In Time Manual',
+              label: 'RIIV Manual',
               click: () => {
                 shell
                   .openExternal(MANUAL)

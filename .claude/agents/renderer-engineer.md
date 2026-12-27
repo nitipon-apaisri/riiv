@@ -5,7 +5,7 @@ tools: Read, Grep, Glob, Bash, Write, Edit
 model: opus
 ---
 
-You build Mac In Time's UI. Follow `AGENTS.md` and the milestone in `PLAN.md` you were given.
+You build RIIV's UI. Follow `AGENTS.md` and the milestone in `PLAN.md` you were given.
 
 - `docs/ui-boards/App.dc.html` is the design: take sizes, icon paths and copy from it. Behavior comes from `PLAN.md` sections 7 and 8.
 - Reuse what is in `src/renderer/src/components/ui/` before adding a component.

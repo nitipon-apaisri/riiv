@@ -66,6 +66,10 @@ test.each([undefined, 'from-a-newer-version'])('the layout %s becomes the list',
   expect(readImport([git], file({ layout }))).toEqual({ ...saved, layout: 'list' })
 })
 
+test('a file exported by Mac In Time, the old name, still imports', () => {
+  expect(readImport([git], file({ app: 'mac-in-time' }))).toEqual(saved)
+})
+
 test('settings this version does not know are left out', () => {
   expect(readImport([git], file({ future: 1 }))).toEqual(saved)
 })
@@ -96,13 +100,13 @@ test.each([
   ['more than a megabyte', file({ padding: 'x'.repeat(1_000_001) })]
 ])('%s is refused', (_, text) => {
   expect(readImport([git], text)).toEqual({
-    error: "This isn't a list exported from Mac In Time, or it's damaged."
+    error: "This isn't a list exported from RIIV, or it's damaged."
   })
 })
 
 test('a file from a newer version says so', () => {
   expect(readImport([git], file({ version: 2 }))).toEqual({
-    error: 'This list comes from a newer version of Mac In Time. Update the app first.'
+    error: 'This list comes from a newer version of RIIV. Update the app first.'
   })
 })
 

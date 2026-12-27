@@ -2,6 +2,19 @@
 
 Newest first. Each entry: the question, the decision and why, and what is not verified.
 
+## 2026-12-28: The app is called RIIV
+
+Chosen by the owner. The plan is `.claude/plans/2026-12-28-rename-riiv.md`. This is a reading of public pages, not legal advice.
+
+- **The name check:** nothing called RIIV in the App Stores (US, Japan, Thailand) or Homebrew, and no exact trademark in a web search. The closest is RIIVOS, a live US registration (6590787) that covers downloadable software, but only for finance, business intelligence and value chain management. "Mac In Time" was allowed too, under Apple's conditions for "Mac" in a name.
+- **Settings are copied, not moved.** The folder follows `name` in `package.json`, so it is now `riiv`. The first launch copies `settings.json` from the `mac-in-time` folder beside it. The original stays, and Mac In Time keeps working.
+- **Exports say `riiv`,** and imports accept `mac-in-time` too, for a list saved before a reset. Mac In Time 0.1.0 can't read a list from RIIV.
+- **The bundle ID** is `io.github.nitipon-apaisri.riiv`, because the owner has no riiv domain. No setting depended on the old one.
+- **The repository** is `nitipon-apaisri/riiv` too. GitHub redirects the old address, which the manual link inside 0.1.0 needs, so never create a new repository called `mac-in-time`.
+- **What keeps the old name:** the project folder, old plans, the first design, the UI boards, the 0.1.0 release, and a hidden label in the logo files.
+
+Not verified: the Japanese and Thai trademark registers.
+
 ## 2026-12-28: 0.1.0 is the first release
 
 - **Tested by the owner on a clean Mac** with the DMG of 0.1.0-rc.1 from GitHub: it works. That covers the "Open Anyway" steps of the manual, and Apple's install popup staying away, which earlier entries list as not verified.
@@ -59,7 +72,7 @@ Chosen by the owner, from the questions before the [design](https://claude.ai/ar
 
 - **For a stranger who knows a Mac,** in English, as `docs/MANUAL.md` on GitHub. After a reset it can be read in Safari before the app opens, which help inside the app can't do.
 - **It starts with exporting the list,** the only step that can't be done after the reset. It also says that the built-in list is the author's own picks.
-- **Help, Mac In Time Manual** opens the manual on `main`, so always the one of the latest release. Its address is fixed in `src/main/index.ts` and doesn't come from the page.
+- **Help, RIIV Manual** opens the manual on `main`, so always the one of the latest release. Its address is fixed in `src/main/index.ts` and doesn't come from the page.
 - **The pictures** come from `pnpm manual:pictures`, which opens the real app with made-up statuses. On the owner's Mac nothing is missing, so a real picture couldn't show a missing app. The app itself has no demo mode.
 - **At each release** the manual is read against the changelog and the pictures are taken again.
 

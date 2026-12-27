@@ -6,7 +6,7 @@ import {
   renameSync,
   writeFileSync
 } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { z } from 'zod'
 import { editsSchema } from '../shared/list'
 import { DEFAULT_BLUR, lookSchema } from '../shared/look'
@@ -37,6 +37,21 @@ export type Exported = Omit<Saved, 'leftOut'>
 
 // Loose: settings written by a newer version stay in the file.
 const savedSchema = z.looseObject(savedShape)
+
+/** Up to 0.1.0 the app was called Mac In Time. Its folder is beside this one, and stays as it is. */
+export function bringOldSettings(dir: string): void {
+  const file = join(dir, 'settings.json')
+  const old = join(dirname(dir), 'mac-in-time', 'settings.json')
+  if (existsSync(file) || !existsSync(old)) return
+  try {
+    mkdirSync(dir, { recursive: true })
+    copyFileSync(old, `${file}.tmp`)
+    renameSync(`${file}.tmp`, file)
+  } catch (error) {
+    // The app still opens, with a new list.
+    console.error("Couldn't copy the old settings", error)
+  }
+}
 
 /** The user's settings, in one small file that is read once and written on every change. */
 export function openStore(dir: string) {

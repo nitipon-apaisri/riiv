@@ -78,7 +78,7 @@ const ACTIONS: Record<Layout, string> = {
 }
 
 /** Our own type, so text or files from elsewhere can't be dropped on a category. */
-export const DRAG_TYPE = 'application/x-mac-in-time-item'
+export const DRAG_TYPE = 'application/x-riiv-item'
 
 /** At the top right of the logo. A missing app has none. */
 export function Mark({

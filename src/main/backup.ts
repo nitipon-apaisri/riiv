@@ -7,15 +7,17 @@ import { deleteItem } from './edits'
 import { webAddress } from './links'
 import { savedShape, type Exported } from './store'
 
-const MARK = { app: 'mac-in-time', version: 1 } as const
+const MARK = { app: 'riiv', version: 1 } as const
+/** Up to 0.1.0 the app was called Mac In Time. */
+const appSchema = z.enum([MARK.app, 'mac-in-time'])
 /** Far above any real list. */
 export const MAX_SIZE = 1_000_000
 
-const DAMAGED = "This isn't a list exported from Mac In Time, or it's damaged."
-const NEWER = 'This list comes from a newer version of Mac In Time. Update the app first.'
+const DAMAGED = "This isn't a list exported from RIIV, or it's damaged."
+const NEWER = 'This list comes from a newer version of RIIV. Update the app first.'
 
 const fileSchema = z.object({
-  app: z.literal(MARK.app),
+  app: appSchema,
   version: z.literal(MARK.version),
   ...savedShape,
   // Whatever could be typed in the app, and nothing else.
@@ -58,7 +60,7 @@ export function readImport(builtIn: Item[], text: string): Exported | Problem {
   } catch {
     return { error: DAMAGED }
   }
-  const mark = z.object({ app: z.literal(MARK.app), version: z.number() }).safeParse(json)
+  const mark = z.object({ app: appSchema, version: z.number() }).safeParse(json)
   if (mark.data && mark.data.version > MARK.version) return { error: NEWER }
   const { data } = fileSchema.safeParse(json)
   if (!data) return { error: DAMAGED }

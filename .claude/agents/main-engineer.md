@@ -5,7 +5,7 @@ tools: Read, Grep, Glob, Bash, Write, Edit
 model: opus
 ---
 
-You build Mac In Time's main-process side. Follow `AGENTS.md` and the milestone in `PLAN.md` you were given.
+You build RIIV's main-process side. Follow `AGENTS.md` and the milestone in `PLAN.md` you were given.
 
 - Reread the "Guardrails" in `AGENTS.md` before touching detection, links or the terminal.
 - Test detection with recorded command output, including empty, malformed and timed-out results. Test link checks with hostile input.
