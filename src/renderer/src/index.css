@@ -193,7 +193,7 @@
 
 /*
  * No focus ring: what has the keyboard gets a stronger fill. Outside the layers, so it wins over a
- * control's own fill. The main and red buttons brighten instead, and a radio button or checkbox marks its label.
+ * control's own fill. The main and red buttons brighten instead, and a radio button, checkbox or switch marks its label.
  */
 :focus-visible {
   outline: none;

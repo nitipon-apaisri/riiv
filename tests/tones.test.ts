@@ -55,6 +55,7 @@ test.each(TONES)('text can be read in %s, %s', (theme, tone) => {
   const panel = over(token('panel', ...plain), window.rgb)
   const behind = {
     window: window.rgb,
+    'card in the preview': card(window.rgb),
     popover: token('popover', ...plain).rgb,
     panel,
     card: card(panel),

@@ -593,7 +593,7 @@ test('the source badge and the status mark can be hidden, by keyboard, and stay 
   const badge = () => git().locator('[title="Apple"], [title="Homebrew"], [title="Added by hand"]')
   const mark = () => git().getByTitle('Installed', { exact: true })
   const logo = () => git().locator('[class*="mask:"]')
-  const box = (name: string) => page.getByRole('checkbox', { name, exact: true })
+  const box = (name: string) => page.getByRole('switch', { name, exact: true })
   await checked(page)
   for (const part of [badge(), mark(), logo()]) await expect(part).toHaveCount(1)
 
@@ -939,25 +939,32 @@ test('the layout is chosen by keyboard, previewed at once, and remembered', asyn
   await checked(page)
   const button = (name: string) => page.getByRole('button', { name, exact: true })
   const layout = (name: string) => page.getByRole('radio', { name, exact: true })
-  const box = (name: string) => page.getByRole('checkbox', { name, exact: true })
+  const box = (name: string) => page.getByRole('switch', { name, exact: true })
   const preview = () => page.locator('[data-preview] li').first()
   const height = async () => (await preview().boundingBox())!.height
+  /** The preview keeps its height, so nothing below it moves. */
+  const steady = async () =>
+    expect((await page.locator('[data-preview]').boundingBox())!.height).toBeCloseTo(268)
 
   await button('Settings').press('Enter')
   await expect(layout('List')).toBeChecked()
+  await steady()
   const inList = await height()
   await layout('List').press('ArrowRight')
   await expect(layout('Cards')).toBeChecked()
+  await steady()
   expect(await height()).toBeGreaterThan(inList)
   await expect(preview().locator('[class*="h-4.5"][title]')).toBeVisible()
 
   await page.keyboard.press('ArrowRight')
   await expect(layout('Icon grid')).toBeChecked()
+  await steady()
   await expect(box('Source badge')).toBeDisabled()
   await expect(box('Status on the logo')).toBeEnabled()
 
   await page.keyboard.press('ArrowRight')
   await expect(layout('Table')).toBeChecked()
+  await steady()
   expect(await height()).toBeLessThan(inList)
   await expect(preview().getByText('Installed', { exact: true })).toBeVisible()
   await expect(box('Source badge')).toBeEnabled()
