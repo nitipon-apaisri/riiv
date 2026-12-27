@@ -23,3 +23,18 @@ mac:
   target:
     - target: dmg
       arch: [arm64]
+# The window of the DMG. x and y are the centers of the icons, and belong to the picture: change them
+# together with scripts/dmg-background.mjs. The picture sets the window's size, and @2x is used too.
+dmg:
+  title: ${productName} ${version}
+  background: build/background.png
+  iconSize: 80
+  iconTextSize: 13
+  contents:
+    - x: 229
+      y: 157
+      type: file
+    - x: 455
+      y: 175
+      type: link
+      path: /Applications
