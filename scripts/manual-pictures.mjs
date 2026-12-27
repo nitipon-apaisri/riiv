@@ -64,7 +64,13 @@ writeFileSync(join(data, 'settings.json'), JSON.stringify({ theme: 'light', ligh
 mkdirSync(OUT, { recursive: true })
 
 const app = await _electron.launch({
-  args: ['.', `--user-data-dir=${data}`, '--force-device-scale-factor=2'],
+  args: [
+    '.',
+    `--user-data-dir=${data}`,
+    // The same size and colors on every screen.
+    '--force-device-scale-factor=2',
+    '--force-color-profile=srgb'
+  ],
   colorScheme: null
 })
 try {
