@@ -19,7 +19,7 @@ The plan is `.claude/plans/2026-12-28-m4-terminal.md`. The first three points we
 - **node-pty ships without its Windows and Intel files.** The DMG grew by 0.1 MB. In the packaged app, started as Finder does it, the terminal works, the signature is valid, and the window's first paint comes after 0.5 to 0.8 s. The very first launch of a new build took 5.5 s.
 - **The 16 colors of programs are xterm.js's own,** adjusted to 4.5:1 against the solid window. In a see-through window the dimmest ones can fall below that, over a wallpaper of about the same brightness.
 
-Not verified: `brew install` and a `sudo` password in it, which permission prompts macOS shows, VoiceOver, and the terminal on a clean Mac.
+Checked by the owner: a row that changes by itself after a real `brew` command (with `cowsay`), a `sudo` password, VoiceOver, and `ls ~/Desktop`, for which macOS asks for access to the folder. Not verified: what macOS asks when `brew` replaces an app, and the terminal on a clean Mac.
 
 ## 2026-12-28: Soft edges on the list
 

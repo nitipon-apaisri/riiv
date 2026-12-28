@@ -134,7 +134,7 @@ RIIV is its new name. It takes your list and settings along the first time you o
 
 - To see what's installed, RIIV reads the names, versions and icons of your apps, Homebrew's list, and which command-line tools are there. It doesn't read your documents.
 - RIIV has no account and sends nothing about your Mac. Links open in your browser. Homebrew may download its own list of packages.
-- RIIV doesn't ask for any permission. If macOS asks whether RIIV may use a folder, the cause is a command in the terminal, your shell's startup file, such as `.zshrc`, or an app on your list that is outside Applications. You can say no, but the command may then fail, or some items may show as missing.
+- RIIV doesn't ask for any permission. If macOS asks whether RIIV may use a folder, the cause is a command in the terminal, such as `ls ~/Desktop`, your shell's startup file, such as `.zshrc`, or an app on your list that is outside Applications. You can say no, but the command may then fail, or some items may show as missing.
 - What you type in the terminal goes to your shell, the same as in Apple's Terminal. macOS counts what your commands do as done by RIIV. Your shell may keep a history of them, but RIIV doesn't.
 - Your settings are in `~/Library/Application Support/riiv`. In Finder, choose **Go**, then **Go to Folder**, and paste that.
 - An exported file holds your list, categories, links and appearance. It doesn't hold the apps themselves.
