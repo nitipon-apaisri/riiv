@@ -2,6 +2,17 @@
 
 Newest first. Each entry: the question, the decision and why, and what is not verified.
 
+## 2026-12-28: The changelog is in the app
+
+Asked for by the owner. The plan is `.claude/plans/2026-12-28-whats-new.md`.
+
+- **"What's new" is a part of Settings.** It shows every version in `CHANGELOG.md`, newest first. The boards don't have it.
+- **The text is built into the app,** so it works offline and there is one copy. The content policy blocks loading it from GitHub. A correction reaches the app only with the next release.
+- **No Markdown package.** The page shows headings, paragraphs and one-line bullets, which is all the file uses. An end-to-end test fails when an entry has more than that.
+- **No popup after an update,** and no check for new versions.
+
+Not verified: the packaged app, until the next candidate.
+
 ## 2026-12-28: RIIV says what it reads, and asks for no permission
 
 Asked by the owner: does RIIV have to ask before it looks at someone's Mac? The plan is `.claude/plans/2026-12-28-say-what-is-read.md`.
