@@ -2,6 +2,14 @@
 
 Newest first. Each entry: the question, the decision and why, and what is not verified.
 
+## 2026-12-28: 0.3.0 is tested
+
+- **Tested by the owner** with the DMG of 0.3.0-rc.1 from GitHub, on this Mac over 0.2.0 and on a clean Mac: both pass. That covers a list that stays after the update, an empty list on a Mac that never had RIIV, and Apple's install popup staying away. The entry about the empty list has the clean Mac as not verified.
+- **The packaged app** was opened with an empty data folder and with an existing settings file. What's new shows there, which its entry below lists as not verified.
+- **0.3.0 has the same code as 0.3.0-rc.1.** Only the version differs.
+
+Not verified: what saying no to a macOS permission prompt does to the list. The owner reported no prompt on the clean Mac, but didn't say that none appeared.
+
 ## 2026-12-28: The DMG says it is for Apple silicon
 
 Approved by the owner. The file is now `RIIV-X.Y.Z-arm64.dmg`, because `RIIV-0.2.0.dmg` didn't show that it can't run on an Intel Mac. The app is still built for `arm64` only. An Intel version needs `x64` in `electron-builder.yml` and in `scripts/build-native.mjs`, and a test on a real Intel Mac. DMGs that are already published keep their names.

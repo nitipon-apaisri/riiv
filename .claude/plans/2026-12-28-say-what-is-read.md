@@ -1,6 +1,6 @@
 # Say what RIIV reads on the Mac
 
-**Status:** approved on 2026-12-28. Done, except the owner's check on a clean Mac
+**Status:** approved on 2026-12-28. Done
 
 ## Context
 
@@ -38,5 +38,5 @@ Branch: `feat/say-what-is-read`, from `develop`.
 - `pnpm e2e -g "the guide opens"`: the text, equal heights, and the buttons in view in the smallest window at 150% zoom.
 - `pnpm detect`: Homebrew items are still found.
 - Look at step 3 of the guide in light and dark.
-- **Can't be checked here:** which prompts a clean Mac shows. By the owner, after the release.
+- **Checked by the owner** on a clean Mac with 0.3.0-rc.1: it passes, and no prompt was reported.
 - No commit, merge or push until the owner asks.
