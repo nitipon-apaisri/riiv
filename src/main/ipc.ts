@@ -72,7 +72,7 @@ export function registerIpc(store: ReturnType<typeof openStore>): ReturnType<typ
   }
 
   type Handlers = { [K in keyof Api]: (...args: unknown[]) => ReturnType<Api[K]> }
-  const handlers: Omit<Handlers, 'onSnapshot'> = {
+  const handlers: Omit<Handlers, 'onSnapshot' | 'onGuide'> = {
     load: async () => {
       const firstLaunch = store.isNew()
       try {

@@ -35,11 +35,11 @@ You need a Mac with Apple silicon and macOS 15 or later. You don't need Homebrew
 
 ## Your first ten minutes
 
-The app opens with a short guide the first time. The book at the bottom left opens it again.
+The app opens with a short guide the first time. To see it again, click the round plus at the bottom right, then **Getting started**. It's in the Help menu too.
 
 **Before a reset,** or on a Mac you already use:
 
-1. Click the plus at the left, then **App**, and choose one from Applications. Do this for each app you want to keep track of.
+1. Click the round plus at the bottom right, then **Add app**, and choose one from Applications. Do this for each app you want to keep track of.
 2. [Export your list](#before-you-reset-your-mac).
 
 **After a reset,** with the list you exported:
@@ -74,7 +74,7 @@ Click the pencil on the row, make the change and click **Save**. To undo your ow
 
 ### Add an app, tool or category
 
-Click the plus at the left. An app has to be on this Mac already, because you choose it from Applications. A command-line tool only needs its command, such as `rg`, and can be added before it's installed.
+Click the round plus at the bottom right, then **Add app** or **Add category**. An app has to be on this Mac already, because you choose it from Applications. A command-line tool only needs its command, such as `rg`, and can be added before it's installed.
 
 ### Start from the author's list
 
@@ -86,7 +86,7 @@ Open **Settings**, then **Backup**, and click **Add** beside **Built-in apps**. 
 
 ### Bring an app back
 
-Open **Hidden** and click the eye. A deleted app that's on this Mac can be added again with the plus. If it isn't, and it's one of the author's picks, it comes back with [all the others](#start-from-the-authors-list).
+Open **Hidden** and click the eye. A deleted app that's on this Mac can be added again with the round plus. If it isn't, and it's one of the author's picks, it comes back with [all the others](#start-from-the-authors-list).
 
 ### Change the order
 
@@ -98,7 +98,7 @@ Click its name, or the arrow before it, to fold it away. Click again to open it.
 
 ### Change how it looks
 
-In **Settings**, **Appearance** has the theme, the app icon and four layouts: List, Cards, Icon grid and Table. **Window** has opacity, blur and zoom. In the icon grid, the buttons of an app are in its "…" menu.
+The moon or sun at the bottom left switches between light and dark. In **Settings**, **Appearance** has the theme, the app icon and four layouts: List, Cards, Icon grid and Table. **Window** has opacity, blur and zoom. In the icon grid, the buttons of an app are in its "…" menu.
 
 ### See what changed
 

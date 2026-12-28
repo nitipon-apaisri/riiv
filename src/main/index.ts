@@ -6,7 +6,7 @@ import { MANUAL } from './links'
 import { bringOldSettings, openStore } from './store'
 import { buttonPosition, setBlur, setDockIcon } from './window'
 
-function createWindow(look: Look, onFocus: () => void): void {
+function createWindow(look: Look, onFocus: () => void): BrowserWindow {
   const win = new BrowserWindow({
     width: 1280,
     height: 840,
@@ -39,6 +39,12 @@ function createWindow(look: Look, onFocus: () => void): void {
   const query = { look: JSON.stringify(look) }
   if (devUrl) void win.loadURL(`${devUrl}?${new URLSearchParams(query)}`)
   else void win.loadFile(join(__dirname, '../renderer/index.html'), { query })
+  return win
+}
+
+function bringUp(win: BrowserWindow): void {
+  if (win.isMinimized()) win.restore()
+  win.focus()
 }
 
 if (!app.requestSingleInstanceLock()) {
@@ -46,8 +52,7 @@ if (!app.requestSingleInstanceLock()) {
 } else {
   app.on('second-instance', () => {
     const [win] = BrowserWindow.getAllWindows()
-    if (win?.isMinimized()) win.restore()
-    win?.focus()
+    if (win) bringUp(win)
   })
 
   void app.whenReady().then(() => {
@@ -60,6 +65,17 @@ if (!app.requestSingleInstanceLock()) {
     if (store.get().icon !== 'cream') setDockIcon(store.get().icon)
     const checker = registerIpc(store)
     checker.request()
+    const open = () => createWindow(lookOf(store.get()), checker.focus)
+    function showGuide(): void {
+      const [win] = BrowserWindow.getAllWindows()
+      if (win) {
+        bringUp(win)
+        win.webContents.send('guide')
+      } else {
+        const next = open().webContents
+        next.once('did-finish-load', () => next.send('guide'))
+      }
+    }
     // Electron's own menu can zoom without the setting knowing.
     Menu.setApplicationMenu(
       Menu.buildFromTemplate([
@@ -76,6 +92,7 @@ if (!app.requestSingleInstanceLock()) {
         {
           role: 'help',
           submenu: [
+            { label: 'Getting Started', click: showGuide },
             {
               label: 'RIIV Manual',
               click: () => {
@@ -88,11 +105,9 @@ if (!app.requestSingleInstanceLock()) {
         }
       ])
     )
-    createWindow(lookOf(store.get()), checker.focus)
+    open()
     app.on('activate', () => {
-      if (BrowserWindow.getAllWindows().length === 0) {
-        createWindow(lookOf(store.get()), checker.focus)
-      }
+      if (BrowserWindow.getAllWindows().length === 0) open()
     })
   })
 

@@ -2,6 +2,16 @@
 
 Newest first. Each entry: the question, the decision and why, and what is not verified.
 
+## 2026-12-28: Fewer icons in the rail
+
+Asked for by the owner, before the terminal adds one more. The plan is `.claude/plans/2026-12-28-simpler-rail.md`.
+
+- **The rail has My list, the theme switch and Settings.** M4 puts Terminal above the theme switch. A rail without My list and the theme switch was built first, and the owner asked for both back. Settings is a switch now: a second click closes it, and the list is as it was. My list also clears the search and goes to All.
+- **A round button floats at the bottom right of the list,** chosen by the owner. Its menu has Add app, Add category and Getting started, each with an icon and a word. It replaces the window that first asked "Category" or "App", so adding takes one step less. The menu grows out of the button and the plus turns into a cross, in 150 ms, and not at all with Reduce Motion.
+- **Getting started is in the Help menu too,** and an empty list links to it. This replaces "A book on the rail". The menu needs a message from main to the window, which the terminal needs as well.
+- **What it costs:** the button covers the end of the row behind it, so that row has to be scrolled a little to use its buttons. The list ends above the button.
+- **The menu doesn't replace an open form,** or what was typed there would be lost.
+
 ## 2026-12-28: 0.3.0 is tested
 
 - **Tested by the owner** with the DMG of 0.3.0-rc.1 from GitHub, on this Mac over 0.2.0 and on a clean Mac: both pass. That covers a list that stays after the update, an empty list on a Mac that never had RIIV, and Apple's install popup staying away. The entry about the empty list has the clean Mac as not verified.
