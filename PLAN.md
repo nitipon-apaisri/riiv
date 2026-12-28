@@ -362,7 +362,7 @@ Finish and check each one before starting the next.
 
 - [x] Done when the DMG, downloaded from GitHub on a clean Mac without Homebrew or the Command Line Tools, opens after one "Open Anyway"
 - [x] Done when the statuses are right there and Apple's install popup never appears
-- [ ] Done when the terminal works in that build (from M4 on). Native modules often fail only there.
+- [x] Done when the terminal works in that build (from M4 on). Native modules often fail only there.
 
 Notarization needs a paid Apple Developer account, so it is left out.
 
