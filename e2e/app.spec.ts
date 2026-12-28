@@ -367,6 +367,64 @@ test('the round button is only on the list, and the list scrolls clear of it', a
   }
 })
 
+test('the list has soft edges where there is more of it, and the keyboard stays clear of them', async () => {
+  const page = await launch()
+  await checked(page)
+  const main = page.getByRole('main')
+  const settings = page.getByRole('button', { name: 'Settings', exact: true })
+  /** The height of the soft part at the top and at the bottom. */
+  const edges = () =>
+    main.evaluate((element) => {
+      const style = element.ownerDocument.defaultView!.getComputedStyle(element)
+      if (style.maskImage === 'none') return 'none'
+      return `${style.getPropertyValue('--above')} ${style.getPropertyValue('--below')}`
+    })
+  const scrollTo = (part: number) =>
+    main.evaluate(
+      (element, part) => element.scrollTo(0, (element.scrollHeight - element.clientHeight) * part),
+      part
+    )
+  for (const layout of ['Cards', 'Icon grid', 'Table', 'List']) {
+    await settings.press('Enter')
+    await expect.poll(edges).toBe('none')
+    await page.getByRole('radio', { name: layout, exact: true }).check({ force: true })
+    await settings.press('Enter')
+    await expect.poll(edges, layout).toBe('0px 56px')
+    await scrollTo(0.5)
+    await expect.poll(edges, layout).toBe('56px 56px')
+    await scrollTo(1)
+    await expect.poll(edges, layout).toBe('56px 0px')
+  }
+
+  // Too short to scroll, after a list that was scrolled.
+  await page.getByRole('searchbox').fill('version control')
+  await expect.poll(edges).toBe('0px 0px')
+  await page.getByRole('searchbox').fill('')
+  await expect.poll(edges).toBe('0px 56px')
+
+  await page.getByRole('button', { name: 'Hide Git', exact: true }).focus()
+  for (let press = 0; press < 40; press++) {
+    await page.keyboard.press('Tab')
+    const clear = await main.evaluate(async (element) => {
+      const view = element.ownerDocument.defaultView!
+      await new Promise((done) =>
+        view.requestAnimationFrame(() => view.requestAnimationFrame(done))
+      )
+      const style = view.getComputedStyle(element)
+      const list = element.getBoundingClientRect()
+      const control = element.ownerDocument.activeElement!.getBoundingClientRect()
+      return Math.min(
+        control.top - list.top - parseFloat(style.getPropertyValue('--above')),
+        list.bottom - control.bottom - parseFloat(style.getPropertyValue('--below'))
+      )
+    })
+    expect(clear, `after ${press + 1} presses of Tab`).toBeGreaterThanOrEqual(-1)
+  }
+
+  await page.emulateMedia({ contrast: 'more' })
+  await expect.poll(edges).toBe('none')
+})
+
 test('Settings opens and closes with one button, and the list is as it was', async () => {
   const page = await launch()
   const settings = page.getByRole('button', { name: 'Settings', exact: true })
@@ -973,7 +1031,9 @@ const watchMotion = (page: Page) =>
     const look = () => {
       for (const animation of html.ownerDocument.getAnimations()) {
         const { duration, iterations } = animation.effect!.getComputedTiming()
-        if (iterations !== Infinity) seen.push(Number(duration))
+        // The soft edges follow the scroll position, not the clock.
+        const isTimed = animation.timeline === html.ownerDocument.timeline
+        if (isTimed && iterations !== Infinity) seen.push(Number(duration))
       }
       view.requestAnimationFrame(look)
     }
