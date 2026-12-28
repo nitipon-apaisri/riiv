@@ -2,6 +2,14 @@
 
 Newest first. Each entry: the question, the decision and why, and what is not verified.
 
+## 2026-12-28: 0.4.0 is tested
+
+- **Tested by the owner** on a clean Mac: it passes. The list to check was the DMG's window, one Open Anyway, the guide, Apple's install popup staying away, the statuses, a link, and a command in the terminal. The entry about the terminal has the clean Mac as not verified.
+- **The packaged app** of 0.4.0-rc.1 and 0.4.0 was started here with an empty data folder. The terminal ran a command.
+- **0.4.0 has the same code as 0.4.0-rc.1.** Only the version differs. The owner didn't say which of the two was on the clean Mac.
+
+Not verified: what macOS asks when `brew` replaces an app, and the soft edges with a real trackpad, over a real wallpaper, and in the smallest window at 150% zoom.
+
 ## 2026-12-28: Newer packages inside the build tools
 
 `pnpm audit` gave 27 warnings, 21 of them high, all for `tar`, `minimatch` and `semver` inside `electron-builder`. None of them is in the app. The newest `electron-builder` 26 still asks for the old versions, and 27 is an alpha.
