@@ -30,9 +30,11 @@ pnpm detect   # prints what is installed on this Mac
 
 `pnpm package` makes the DMG in `dist/`. `pnpm manual:pictures` retakes the pictures of the manual and this page.
 
-## Add an item to the list
+## Change the built-in list
 
-Edit `catalog/catalog.json`, then run `pnpm test`. It checks the file against `src/shared/catalog.schema.ts`. Don't add logos: most companies' rules don't allow it, so the app shows an installed app's own icon or a letter. Read a bundle ID from the real app:
+A new list starts empty, and the 77 items in `catalog/catalog.json` can be added to it in Settings. Don't add new ones: they would show up on every list that started empty. `pnpm test` guards the number.
+
+To correct an item, edit the file and run `pnpm test`. It checks the file against `src/shared/catalog.schema.ts`. Don't add logos: most companies' rules don't allow it, so the app shows an installed app's own icon or a letter. Read a bundle ID from the real app:
 
 ```sh
 plutil -extract CFBundleIdentifier raw -o - "/Applications/Slack.app/Contents/Info.plist"
