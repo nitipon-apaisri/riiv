@@ -17,7 +17,8 @@ export function glide(change: () => void): void {
   // Everything is measured before anything is animated, so the browser lays the page out once. A row
   // that is still sliding goes on from where it was drawn, measured above.
   const after = [...pieces()]
-  for (const piece of after) for (const animation of piece.getAnimations()) animation.cancel()
+  // All are found before any is cancelled, or the browser restyles the page once for every row.
+  for (const animation of after.flatMap((piece) => piece.getAnimations())) animation.cancel()
   const places = after.map((piece) => piece.getBoundingClientRect())
   after.forEach((piece, index) => {
     const was = before.get(piece.dataset['glide']!)
