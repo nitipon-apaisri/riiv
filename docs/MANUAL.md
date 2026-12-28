@@ -120,6 +120,9 @@ RIIV is its new name. It takes your list and settings along the first time you o
 
 ## Your data
 
+- To see what's installed, RIIV reads the names, versions and icons of your apps, Homebrew's list, and which command-line tools are there. It doesn't read your documents.
+- RIIV has no account and sends nothing about your Mac. Links open in your browser. Homebrew may download its own list of packages.
+- RIIV doesn't ask for any permission. If macOS asks whether RIIV may use a folder, the cause is your shell's startup file, such as `.zshrc`, or an app on your list that is outside Applications. You can say no, but some items may then show as missing.
 - Your settings are in `~/Library/Application Support/riiv`. In Finder, choose **Go**, then **Go to Folder**, and paste that.
 - An exported file holds your list, categories, links and appearance. It doesn't hold the apps themselves.
 - An import replaces your list, links and appearance. The old ones stay in the settings folder, in a file that starts with `settings.before-import`.
