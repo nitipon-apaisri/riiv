@@ -3,12 +3,14 @@ import { useStore, type Section } from '../../store'
 import { Icon } from '../Icon'
 import { Appearance } from './Appearance'
 import { Backup } from './Backup'
+import { WhatsNew } from './WhatsNew'
 import { Window } from './Window'
 
 const SECTIONS: [Section, string][] = [
   ['appearance', 'Appearance'],
   ['window', 'Window'],
-  ['backup', 'Backup']
+  ['backup', 'Backup'],
+  ['news', 'What’s new']
 ]
 const STEPS: Record<string, number> = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }
 
@@ -77,6 +79,7 @@ export function Settings() {
         {section === 'appearance' && <Appearance />}
         {section === 'window' && <Window />}
         {section === 'backup' && <Backup />}
+        {section === 'news' && <WhatsNew />}
       </div>
       <button
         type="button"

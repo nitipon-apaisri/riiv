@@ -11,6 +11,7 @@ const PATHS = {
   window:
     'M3.5 3h9a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5h-9a1.5 1.5 0 0 1-1.5-1.5v-7a1.5 1.5 0 0 1 1.5-1.5M2 6.2h12',
   backup: 'M5 13V3M2.5 5.5L5 3l2.5 2.5M11 3v10M8.5 10.5L11 13l2.5-2.5',
+  news: 'M3.5 2.5h9v11h-9zM5.8 5.5h4.4M5.8 8h4.4M5.8 10.5h2.4',
   close: 'M4 4l8 8M12 4l-8 8',
   /** The opposite of `manual`, which is also the icon for an import. */
   export: 'M8 9.5v-7M5 5.5l3-3 3 3M2.8 10.8v1.5A1.2 1.2 0 0 0 4 13.5h8a1.2 1.2 0 0 0 1.2-1.2v-1.5',

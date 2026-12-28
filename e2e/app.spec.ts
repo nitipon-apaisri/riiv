@@ -630,7 +630,9 @@ test('the parts of Settings are reached by keyboard, also in the smallest window
   for (const [key, name] of [
     ['ArrowDown', 'Window'],
     ['ArrowDown', 'Backup'],
+    ['ArrowDown', 'What’s new'],
     ['ArrowDown', 'Appearance'],
+    ['ArrowUp', 'What’s new'],
     ['ArrowUp', 'Backup'],
     ['ArrowUp', 'Window']
   ] as const) {
@@ -655,7 +657,7 @@ test('the parts of Settings are reached by keyboard, also in the smallest window
   await expect(close).toBeInViewport({ ratio: 1 })
   const tooWide = () =>
     page.getByRole('main').evaluate((main) => main.scrollWidth > main.clientWidth)
-  for (const name of ['Window', 'Backup', 'Appearance']) {
+  for (const name of ['Window', 'Backup', 'What’s new', 'Appearance']) {
     await openSection(page, name)
     await expect(title(name)).toBeVisible()
     expect(await tooWide(), name).toBe(false)
@@ -665,6 +667,32 @@ test('the parts of Settings are reached by keyboard, also in the smallest window
   await close.press('Enter')
   await expect(page.getByRole('listitem')).toHaveCount(catalog.length)
   await expect(page.getByRole('main')).toBeFocused()
+})
+
+test("What's new shows the changelog, and scrolls by keyboard", async () => {
+  const page = await launch()
+  await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]!.setSize(860, 560))
+  await page.getByRole('button', { name: 'Settings' }).press('Enter')
+  await openSection(page, 'What’s new')
+  const main = page.getByRole('main')
+  const changelog = readFileSync('CHANGELOG.md', 'utf8')
+  const lines = (start: string) =>
+    changelog
+      .split('\n')
+      .filter((line) => line.startsWith(start))
+      .map((line) => line.slice(start.length))
+  await expect(main.getByRole('heading', { level: 3 })).toHaveText(lines('## '))
+  await expect(main.getByRole('heading', { level: 4 })).toHaveText(lines('### '))
+  await expect(main.getByRole('listitem')).toHaveText(lines('- '))
+  await expect(main.getByText('The first release.')).toBeVisible()
+  await expect(main.getByText('RELEASING.md')).toHaveCount(0)
+  // The page shows only headings, paragraphs and bullets, so an entry can't use more than that.
+  expect(await main.textContent()).not.toMatch(/[#`]|\*\*|\]\(/)
+
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('button', { name: 'Close settings' })).toBeFocused()
+  await page.keyboard.press('End')
+  await expect(main.getByRole('listitem').last()).toBeInViewport({ ratio: 1 })
 })
 
 test('the background of each theme and the app icon are remembered, by keyboard', async () => {
