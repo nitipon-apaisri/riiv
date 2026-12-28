@@ -100,6 +100,10 @@ Click its name, or the arrow before it, to fold it away. Click again to open it.
 
 In **Settings**, **Appearance** has the theme, the app icon and four layouts: List, Cards, Icon grid and Table. **Window** has opacity, blur and zoom. In the icon grid, the buttons of an app are in its "…" menu.
 
+### See what changed
+
+Open **Settings**, then **What's new**. It lists the changes in each version, up to the one you have.
+
 ## When something looks wrong
 
 ### I installed an app, but it still shows as missing
