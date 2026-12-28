@@ -1,5 +1,5 @@
 import { useSyncExternalStore, type ComponentProps } from 'react'
-import { changeLook, useStore } from '../store'
+import { changeLook, toggleTerminal, useStore } from '../store'
 import { Icon } from './Icon'
 
 const dark = matchMedia('(prefers-color-scheme: dark)')
@@ -8,12 +8,16 @@ const onThemeChange = (listener: () => void) => {
   return () => dark.removeEventListener('change', listener)
 }
 
-function RailButton({ label, ...props }: { label: string } & ComponentProps<'button'>) {
+function RailButton({
+  label,
+  title = label,
+  ...props
+}: { label: string } & ComponentProps<'button'>) {
   return (
     <button
       type="button"
       aria-label={label}
-      title={label}
+      title={title}
       className="grid size-9 place-items-center rounded-[10px] hover:bg-accent aria-pressed:bg-secondary aria-[current=page]:bg-secondary in-data-[glass=true]:aria-pressed:bg-card in-data-[glass=true]:aria-[current=page]:bg-card"
       {...props}
     />
@@ -22,6 +26,7 @@ function RailButton({ label, ...props }: { label: string } & ComponentProps<'but
 
 export function Rail() {
   const inSettings = useStore((state) => state.view === 'settings')
+  const hasTerminal = useStore((state) => state.terminal === 'shown')
   const other = useSyncExternalStore(onThemeChange, () => dark.matches) ? 'light' : 'dark'
   return (
     <nav
@@ -36,6 +41,16 @@ export function Rail() {
         <Icon name="list" size={18} />
       </RailButton>
       <div className="flex-1" />
+      <RailButton
+        id="terminal-button"
+        label="Terminal"
+        title="Terminal (⌃`)"
+        aria-keyshortcuts="Control+`"
+        aria-pressed={hasTerminal}
+        onClick={toggleTerminal}
+      >
+        <Icon name="terminal" size={18} />
+      </RailButton>
       <RailButton label={`Switch to ${other} theme`} onClick={() => changeLook({ theme: other })}>
         <Icon name={other === 'light' ? 'sun' : 'moon'} size={18} />
       </RailButton>

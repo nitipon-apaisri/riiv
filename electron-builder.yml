@@ -5,8 +5,10 @@ directories:
 files:
   - out/**
   - package.json
-  # Nothing uses it before the terminal. Remove this line in M4, or the terminal can't start.
-  - '!node_modules/node-pty/**'
+  # Nearly all of node-pty is for Windows and Intel, or for compiling it.
+  - '!node_modules/node-pty/{deps,scripts,src,third_party,typings,binding.gyp}'
+  - '!node_modules/node-pty/prebuilds/{darwin-x64,win32-*}'
+  - '!node_modules/node-addon-api'
 # node-pty loads a native addon and spawn-helper: both must live outside app.asar.
 asarUnpack:
   - node_modules/node-pty/**

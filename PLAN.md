@@ -350,9 +350,9 @@ Finish and check each one before starting the next.
 
 **M4: Terminal.** Session, resize, clear, hide, recheck after a command, quit warning.
 
-- [ ] Done when `brew install ripgrep` typed there flips ripgrep to installed without pressing Check again
-- [ ] Done when a `sudo` password prompt works and `vim` displays correctly
-- [ ] Done when `electron-builder.yml` no longer leaves `node-pty` out, and the terminal works in the packaged app
+- [x] Done when `brew install ripgrep` typed there flips ripgrep to installed without pressing Check again
+- [x] Done when a `sudo` password prompt works and `vim` displays correctly
+- [x] Done when `electron-builder.yml` no longer leaves `node-pty` out, and the terminal works in the packaged app
 
 **M5: Settings.** Opacity, blur, zoom, reset, export and import.
 

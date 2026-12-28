@@ -23,11 +23,13 @@ import catalog from '../catalog/catalog.json'
 let dir: string
 let app: ElectronApplication
 let problems: string[]
+let env: Record<string, string>
 
 test.beforeEach(() => {
   // The real path, because the temporary folder is behind a symlink.
   dir = realpathSync(mkdtempSync(join(tmpdir(), 'riiv-e2e-')))
   problems = []
+  env = {}
 })
 test.afterEach(async () => {
   await app.close()
@@ -43,7 +45,11 @@ function launch(count = catalog.length) {
 }
 async function start(count = catalog.length) {
   // Playwright pins the light theme unless told not to.
-  app = await _electron.launch({ args: ['.', `--user-data-dir=${dir}`], colorScheme: null })
+  app = await _electron.launch({
+    args: ['.', `--user-data-dir=${dir}`],
+    colorScheme: null,
+    env: { ...(process.env as Record<string, string>), ...env }
+  })
   expect(await app.evaluate(({ app }) => app.getPath('userData'))).toBe(dir)
   // Record what would open instead of opening it.
   await app.evaluate(({ shell }) => {
@@ -1542,4 +1548,201 @@ test('small categories sit side by side in the icon grid, and can be moved past 
   await expect
     .poll(async () => (await labels()).slice(0, 4))
     .toEqual([essentials, development, third, fourth])
+})
+
+/** Gives the shell setup files of its own, so yours are neither read nor changed. */
+function setUpShell(): void {
+  const bin = join(dir, 'bin')
+  mkdirSync(bin)
+  writeFileSync(join(dir, '.zshrc'), `PROMPT='ready> '\nunset HISTFILE\nPATH="${bin}:$PATH"\n`)
+  env = { SHELL: '/bin/zsh', ZDOTDIR: dir }
+}
+const terminalOf = (page: Page) => page.getByRole('region', { name: 'Terminal' })
+const linesOf = (page: Page) => page.locator('.xterm-rows')
+async function openTerminal(page: Page) {
+  await page.getByRole('button', { name: 'Terminal', exact: true }).press('Enter')
+  await expect(linesOf(page)).toContainText('ready>')
+}
+async function enter(page: Page, command: string) {
+  await page.keyboard.type(command)
+  await page.keyboard.press('Enter')
+}
+/** The name of the terminal's item in the View menu. */
+const menuItem = () =>
+  app.evaluate(({ Menu }) => {
+    const view = Menu.getApplicationMenu()!.items.find((item) => item.label === 'View')!
+    return view.submenu!.items[0]!.label
+  })
+/** Answers the question about a running command, instead of showing it. */
+const answer = (label: string) =>
+  app.evaluate(({ dialog }, label) => {
+    const asked: string[] = []
+    Object.assign(globalThis, { asked })
+    dialog.showMessageBox = (async (_win: unknown, options: Electron.MessageBoxOptions) => {
+      asked.push(options.detail!)
+      return { response: options.buttons!.indexOf(label), checkboxChecked: false }
+    }) as typeof dialog.showMessageBox
+  }, label)
+const asked = () => app.evaluate(() => (globalThis as unknown as { asked: string[] }).asked)
+
+test('a tool turns to installed when the command that installs it ends', async () => {
+  setUpShell()
+  const added = {
+    id: 'made-up',
+    name: 'Made up',
+    description: '',
+    category: 'essentials',
+    url: '',
+    detect: { binaries: ['riiv-made-up'] }
+  }
+  writeFileSync(join(dir, 'settings.json'), JSON.stringify({ list: { added: [added] } }))
+  const page = await launch(catalog.length + 1)
+  await checked(page)
+  const row = page.getByRole('listitem').filter({ hasText: 'Made up' })
+  await expect(row).toContainText('Missing')
+  await openTerminal(page)
+  // A script that zsh runs has the shell's own name. It is quiet for longer than the app waits.
+  const script = join(dir, 'install.sh')
+  writeFileSync(
+    script,
+    `sleep 1.5; printf '#!/bin/sh' > "${dir}/bin/riiv-made-up"; chmod +x "${dir}/bin/riiv-made-up"\n`
+  )
+  await enter(page, `zsh ${script}`)
+  await expect(row).toContainText('Installed')
+})
+
+test('the terminal hides without ending, and starts again after it ended', async () => {
+  setUpShell()
+  const page = await launch()
+  await checked(page)
+  const button = page.getByRole('button', { name: 'Terminal', exact: true })
+  const lines = linesOf(page)
+  expect(await menuItem()).toBe('Show Terminal')
+  await openTerminal(page)
+  await expect(button).toHaveAttribute('aria-pressed', 'true')
+  await expect.poll(menuItem).toBe('Hide Terminal')
+  await enter(page, 'word=kept')
+
+  // From inside, where Tab belongs to the shell.
+  await page.keyboard.press('Control+Backquote')
+  await expect(terminalOf(page)).toBeHidden()
+  await expect(button).toBeFocused()
+  await expect.poll(menuItem).toBe('Show Terminal')
+  await page.keyboard.press('Control+Backquote')
+  await enter(page, 'echo "it is $word"')
+  await expect(lines).toContainText('it is kept')
+  await enter(page, 'clear')
+  await expect(lines).not.toContainText('kept')
+
+  await page.getByRole('button', { name: 'Hide terminal' }).click()
+  await expect(terminalOf(page)).toBeHidden()
+  await expect(button).toBeFocused()
+  // Not behind a form.
+  await fromMenu(page, 'Add category')
+  await page.keyboard.press('Control+Backquote')
+  await expect(terminalOf(page)).toBeHidden()
+  await page.keyboard.press('Escape')
+
+  await button.press('Enter')
+  await enter(page, 'exit')
+  await expect(terminalOf(page).getByRole('status')).toHaveText('Session ended')
+  const restart = page.getByRole('button', { name: 'Restart' })
+  await expect(restart).toBeFocused()
+  await restart.press('Enter')
+  await expect(restart).toHaveCount(0)
+  await expect(lines).toContainText('ready>')
+  await enter(page, 'echo "word: [$word]"')
+  await expect(lines).toContainText('word: []')
+})
+
+test('text that is typed or pasted reaches the shell whole', async () => {
+  setUpShell()
+  const page = await launch()
+  await openTerminal(page)
+  await enter(page, 'echo typed ภาษาไทย é')
+  await expect(linesOf(page)).toContainText(/^.*typed ภาษาไทย é.*typed ภาษาไทย é/s)
+
+  const long = 'aé ไทย '.repeat(5000)
+  await enter(page, `cat > "${dir}/pasted"`)
+  await page.locator('.xterm-helper-textarea').evaluate(
+    (area, text) => {
+      const view = area.ownerDocument.defaultView as unknown as {
+        DataTransfer: new () => { setData(type: string, data: string): void }
+        ClipboardEvent: new (type: string, init: object) => Event
+      }
+      const clipboardData = new view.DataTransfer()
+      clipboardData.setData('text/plain', text)
+      area.dispatchEvent(new view.ClipboardEvent('paste', { clipboardData, bubbles: true }))
+    },
+    long.match(/.{1,70}/gs)!.join('\n') + '\n'
+  )
+  await page.keyboard.press('Control+KeyD')
+  await expect.poll(() => readFileSync(join(dir, 'pasted'), 'utf8').replaceAll('\n', '')).toBe(long)
+})
+
+test('closing or quitting asks first while a command runs', async () => {
+  setUpShell()
+  const page = await launch()
+  await openTerminal(page)
+  await answer('Cancel')
+  await enter(page, 'sleep 60; echo awake')
+  await page.waitForTimeout(300)
+  await app.evaluate(({ app }) => app.quit())
+  await expect.poll(asked).toEqual(['Quitting now could stop an install halfway.'])
+  await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]!.close())
+  await expect
+    .poll(asked)
+    .toEqual([
+      'Quitting now could stop an install halfway.',
+      'Closing now could stop an install halfway.'
+    ])
+  // It still runs, and can be stopped by hand.
+  await page.keyboard.press('Control+KeyC')
+  await enter(page, 'echo still here')
+  await expect(linesOf(page)).toContainText(/still here.*still here/s)
+
+  // At the prompt there is nothing to ask. The app stays open without its window.
+  await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]!.close())
+  await expect
+    .poll(() => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length))
+    .toBe(0)
+  expect(await asked()).toHaveLength(2)
+  expect(await menuItem()).toBe('Show Terminal')
+
+  // The menu opens a window for it.
+  const next = app.waitForEvent('window')
+  await app.evaluate(({ Menu }) => {
+    const view = Menu.getApplicationMenu()!.items.find((item) => item.label === 'View')!
+    view.submenu!.items[0]!.click()
+  })
+  const reopened = await next
+  await expect(linesOf(reopened)).toContainText('ready>')
+  await enter(reopened, 'sleep 60')
+  await reopened.waitForTimeout(300)
+  await answer('Quit')
+  const closed = app.waitForEvent('close')
+  // It is gone before it can answer.
+  await app.evaluate(({ app }) => app.quit()).catch(() => {})
+  await closed
+})
+
+test('the list and the terminal both have room in the smallest window at 150% zoom', async () => {
+  setUpShell()
+  writeFileSync(join(dir, 'settings.json'), JSON.stringify({ zoom: 150 }))
+  const page = await launch()
+  await checked(page)
+  await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]!.setSize(860, 560))
+  await openTerminal(page)
+  const main = page.getByRole('main')
+  const height = async (locator: Locator) => (await locator.boundingBox())!.height
+  expect(await height(terminalOf(page))).toBeLessThanOrEqual((await height(main)) + 9)
+  await main.evaluate((element) => element.scrollTo(0, 300))
+  const soft = () =>
+    main.evaluate((element) => {
+      const style = element.ownerDocument.defaultView!.getComputedStyle(element)
+      return parseFloat(style.getPropertyValue('--above')) / element.clientHeight
+    })
+  await expect.poll(soft).toBeCloseTo(0.2, 1)
+  await enter(page, 'echo $LINES lines')
+  await expect(linesOf(page)).toContainText(/[2-9] lines/)
 })
