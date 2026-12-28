@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, test } from 'vitest'
 import { detectAll } from '../src/main/detect'
 import { identifyApp } from '../src/main/detect/apps'
 import { parsePath } from '../src/main/detect/cli'
+import { run as realRun } from '../src/main/detect/run'
 import type { Item } from '../src/shared/catalog.schema'
 
 const PLUTIL = '/usr/bin/plutil'
@@ -283,4 +284,8 @@ test('a chosen app in a folder that is not scanned is found again by its path', 
 
 test('something without a bundle ID is not an app', async () => {
   expect(await identify('Applications/Nothing.app')).toBeNull()
+})
+
+test('Homebrew does not report the checks to its usage statistics', async () => {
+  expect(await realRun('/usr/bin/printenv', ['HOMEBREW_NO_ANALYTICS'])).toBe('1\n')
 })

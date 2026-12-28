@@ -13,7 +13,7 @@ type Form =
   | { kind: 'item'; id: string | null; focus?: 'link'; problem?: Problem }
   | { kind: 'category'; id: string | null }
 
-export type Section = 'appearance' | 'window' | 'backup'
+export type Section = 'appearance' | 'window' | 'backup' | 'news'
 
 export type State = Snapshot &
   SavedState & {

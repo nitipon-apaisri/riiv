@@ -25,7 +25,7 @@ export const editsSchema = z.strictObject({
       itemSchema.pick({ name: true, description: true, category: true }).partial()
     )
     .default({}),
-  /** Built-in items only. */
+  /** Built-in items only. All of them on a new list. */
   deleted: z.array(z.string()).default([]),
   /** On the list, but out of view. */
   hidden: z.array(z.string()).default([]),

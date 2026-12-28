@@ -2,6 +2,45 @@
 
 Newest first. Each entry: the question, the decision and why, and what is not verified.
 
+## 2026-12-28: The DMG says it is for Apple silicon
+
+Approved by the owner. The file is now `RIIV-X.Y.Z-arm64.dmg`, because `RIIV-0.2.0.dmg` didn't show that it can't run on an Intel Mac. The app is still built for `arm64` only. An Intel version needs `x64` in `electron-builder.yml` and in `scripts/build-native.mjs`, and a test on a real Intel Mac. DMGs that are already published keep their names.
+
+## 2026-12-28: The changelog is in the app
+
+Asked for by the owner. The plan is `.claude/plans/2026-12-28-whats-new.md`.
+
+- **"What's new" is a part of Settings.** It shows every version in `CHANGELOG.md`, newest first. The boards don't have it.
+- **The text is built into the app,** so it works offline and there is one copy. The content policy blocks loading it from GitHub. A correction reaches the app only with the next release.
+- **No Markdown package.** The page shows headings, paragraphs and one-line bullets, which is all the file uses. An end-to-end test fails when an entry has more than that.
+- **No popup after an update,** and no check for new versions.
+
+Not verified: the packaged app, until the next candidate.
+
+## 2026-12-28: RIIV says what it reads, and asks for no permission
+
+Asked by the owner: does RIIV have to ask before it looks at someone's Mac? The plan is `.claude/plans/2026-12-28-say-what-is-read.md`.
+
+- **No permission screen.** macOS asks by itself for the places it protects, and the Applications folders and Homebrew aren't among them. A screen of our own would give RIIV no extra access.
+- **The manual and step 3 of the guide say it instead:** what RIIV reads, and that it sends nothing about the Mac.
+- **Homebrew's usage statistics are off for the checks** (`HOMEBREW_NO_ANALYTICS`). Homebrew reports every command, and RIIV runs one at launch and when its window gets focus. The user's own Homebrew keeps its setting.
+- **Look at this again with the terminal (M4).** What is typed there counts as RIIV's, so macOS can ask for more.
+
+Not verified: which prompts a clean Mac shows, and what saying no to one does to the list. That Homebrew reports commands comes from its source, not from watching the network.
+
+## 2026-12-28: A new list starts empty
+
+Asked for by the owner, who saw the 77 apps of the first Mac on another one. The plan is `.claude/plans/2026-12-28-empty-first-launch.md`. It replaces the author's picks as the start of every list.
+
+- **The 77 stay in `catalog.json`.** The first launch marks them all as deleted. Lists that exist don't change, and exports keep their format. With an empty `catalog.json`, existing users would have lost them.
+- **"Built-in apps" in Settings, Backup** adds them all at once. It replaces "Restore deleted apps", because on a new list nothing was deleted.
+- **The built-in list stays at these 77.** A new item would show up on every list that started empty. A test guards the number.
+- **A damaged settings file** counts as a first launch, so that list is now empty too, until the last export is imported.
+- **What it costs:** an app can only be added while it is on the Mac. After a reset without an export, an empty list can't show what is missing. The guide and the manual say so. Command Line Tools and nvm can't be added by hand at all, only with the 77 or an export.
+- **If the settings file can't be written** on the first launch, the 77 show, because the mark isn't saved.
+
+Not verified: a Mac that never had RIIV, with the released app.
+
 ## 2026-12-28: The app is called RIIV
 
 Chosen by the owner. The plan is `.claude/plans/2026-12-28-rename-riiv.md`. This is a reading of public pages, not legal advice.
