@@ -6,7 +6,25 @@ const api: Api = {
   onSnapshot: (listener) => {
     ipcRenderer.on('snapshot', (_event, snapshot: Snapshot) => listener(snapshot))
   },
+  onGuide: (listener) => {
+    ipcRenderer.on('guide', () => listener())
+  },
   check: () => ipcRenderer.invoke('check'),
+  startTerminal: (size) => ipcRenderer.invoke('startTerminal', size),
+  writeTerminal: (data) => ipcRenderer.invoke('writeTerminal', data),
+  resizeTerminal: (size) => ipcRenderer.invoke('resizeTerminal', size),
+  terminalDrawn: (length) => ipcRenderer.invoke('terminalDrawn', length),
+  onTerminalData: (listener) => {
+    ipcRenderer.on('terminalData', (_event, data: string) => listener(data))
+  },
+  onTerminalExit: (listener) => {
+    ipcRenderer.on('terminalExit', () => listener())
+  },
+  hasScreenReader: () => ipcRenderer.invoke('hasScreenReader'),
+  setTerminalOpen: (open) => ipcRenderer.invoke('setTerminalOpen', open),
+  onToggleTerminal: (listener) => {
+    ipcRenderer.on('toggleTerminal', () => listener())
+  },
   appIcon: (id) => ipcRenderer.invoke('appIcon', id),
   setLook: (change) => ipcRenderer.invoke('setLook', change),
   openLink: (id) => ipcRenderer.invoke('openLink', id),

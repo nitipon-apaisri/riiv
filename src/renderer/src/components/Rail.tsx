@@ -1,5 +1,5 @@
 import { useSyncExternalStore, type ComponentProps } from 'react'
-import { changeLook, useStore } from '../store'
+import { changeLook, toggleTerminal, useStore } from '../store'
 import { Icon } from './Icon'
 
 const dark = matchMedia('(prefers-color-scheme: dark)')
@@ -8,20 +8,25 @@ const onThemeChange = (listener: () => void) => {
   return () => dark.removeEventListener('change', listener)
 }
 
-function RailButton({ label, ...props }: { label: string } & ComponentProps<'button'>) {
+function RailButton({
+  label,
+  title = label,
+  ...props
+}: { label: string } & ComponentProps<'button'>) {
   return (
     <button
       type="button"
       aria-label={label}
-      title={label}
-      className="grid size-9 place-items-center rounded-[10px] hover:bg-accent aria-[current=page]:bg-secondary in-data-[glass=true]:aria-[current=page]:bg-card"
+      title={title}
+      className="grid size-9 place-items-center rounded-[10px] hover:bg-accent aria-pressed:bg-secondary aria-[current=page]:bg-secondary in-data-[glass=true]:aria-pressed:bg-card in-data-[glass=true]:aria-[current=page]:bg-card"
       {...props}
     />
   )
 }
 
 export function Rail() {
-  const view = useStore((state) => state.view)
+  const inSettings = useStore((state) => state.view === 'settings')
+  const hasTerminal = useStore((state) => state.terminal === 'shown')
   const other = useSyncExternalStore(onThemeChange, () => dark.matches) ? 'light' : 'dark'
   return (
     <nav
@@ -30,31 +35,29 @@ export function Rail() {
     >
       <RailButton
         label="My list"
-        aria-current={view === 'list' ? 'page' : undefined}
+        aria-current={inSettings ? undefined : 'page'}
         onClick={() => useStore.setState({ view: 'list', tab: 'all', query: '' })}
       >
         <Icon name="list" size={18} />
       </RailButton>
-      <RailButton
-        label="Add to my list"
-        onClick={() => useStore.setState({ form: { kind: 'choice' } })}
-      >
-        <Icon name="add" size={18} />
-      </RailButton>
       <div className="flex-1" />
       <RailButton
-        label="Getting started"
-        onClick={() => useStore.setState({ form: { kind: 'guide' } })}
+        id="terminal-button"
+        label="Terminal"
+        title="Terminal (⌃`)"
+        aria-keyshortcuts="Control+`"
+        aria-pressed={hasTerminal}
+        onClick={toggleTerminal}
       >
-        <Icon name="guide" size={18} />
+        <Icon name="terminal" size={18} />
       </RailButton>
       <RailButton label={`Switch to ${other} theme`} onClick={() => changeLook({ theme: other })}>
         <Icon name={other === 'light' ? 'sun' : 'moon'} size={18} />
       </RailButton>
       <RailButton
         label="Settings"
-        aria-current={view === 'settings' ? 'page' : undefined}
-        onClick={() => useStore.setState({ view: 'settings', notice: '' })}
+        aria-pressed={inSettings}
+        onClick={() => useStore.setState({ view: inSettings ? 'list' : 'settings', notice: '' })}
       >
         <Icon name="settings" size={18} />
       </RailButton>

@@ -29,6 +29,8 @@ export type ItemInput = {
   detect?: Item['detect']
 }
 
+export type TerminalSize = { cols: number; rows: number }
+
 /** Everything the interface can ask of the main process. */
 export type Api = {
   /**
@@ -37,7 +39,27 @@ export type Api = {
    */
   load(): Promise<SavedState & { snapshot: Snapshot; leftOut: string[]; firstLaunch: boolean }>
   onSnapshot(listener: (snapshot: Snapshot) => void): void
+  /** "Getting Started" in the Help menu. */
+  onGuide(listener: () => void): void
   check(): Promise<void>
+  /**
+   * Starts the user's shell, and ends the one before. Gives back what is wrong if it can't.
+   * The terminal calls are for the terminal component alone: nothing else may type into the shell.
+   */
+  startTerminal(size: TerminalSize): Promise<string | null>
+  /** What the user types or pastes. */
+  writeTerminal(data: string): Promise<void>
+  resizeTerminal(size: TerminalSize): Promise<void>
+  /** Tells how many characters were drawn, so a flood of output can wait. */
+  terminalDrawn(length: number): Promise<void>
+  onTerminalData(listener: (data: string) => void): void
+  onTerminalExit(listener: () => void): void
+  /** Whether something like VoiceOver is on. */
+  hasScreenReader(): Promise<boolean>
+  /** For the name of the item in the View menu. */
+  setTerminalOpen(open: boolean): Promise<void>
+  /** "Show Terminal" or "Hide Terminal" in the View menu. */
+  onToggleTerminal(listener: () => void): void
   /** The installed app's own icon, as a data URL. Null when there is none. */
   appIcon(id: string): Promise<string | null>
   setLook(change: Partial<Look>): Promise<void>

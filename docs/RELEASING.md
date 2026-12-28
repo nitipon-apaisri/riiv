@@ -14,7 +14,7 @@
 1. On `develop`, with a clean tree: `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, then the whole end-to-end suite, `pnpm e2e --fully-parallel --workers=3`. Run a test that fails there again on its own before calling it broken.
 2. `CHANGELOG.md` has a `## X.Y.Z` entry with Contents, Fixes if there are any, and Known limits. Build it from `git log` since the last tag. The app shows this file under What's new, so an entry has only headings, paragraphs and one-line bullets.
 3. Read `docs/MANUAL.md` and `README.md` against that entry. Run `pnpm manual:pictures` and look at the pictures.
-4. Scan for secrets: `pnpm audit:secrets` reads the whole history.
+4. Scan for secrets: `pnpm audit:secrets` reads the whole history. Then `pnpm audit` for known vulnerabilities in the packages. Not with `--prod`, which skips most of what the app contains.
 5. `git switch -c chore/release-X.Y.Z-rc.N develop`, set the version in `package.json`, commit `🔖 (release): X.Y.Z-rc.N`.
 6. `git switch stage`, merge that branch with `--no-ff` as `🔀 (merge): stage X.Y.Z-rc.N`, then `git tag -a vX.Y.Z-rc.N -m "RIIV X.Y.Z-rc.N"`.
 7. Hand over: `git push origin develop stage vX.Y.Z-rc.N`.

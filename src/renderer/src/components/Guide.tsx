@@ -116,8 +116,8 @@ const STEPS: { title: string; picture: ReactNode; text: ReactNode }[] = [
     text: (
       <>
         <p>
-          It starts empty. Add your apps and tools with the plus at the left. An app has to be on
-          this Mac when you add it.
+          It starts empty. Add your apps and tools with the plus at the bottom right. An app has to
+          be on this Mac when you add it.
         </p>
         <ImportRow />
       </>
@@ -205,7 +205,7 @@ const STEPS: { title: string; picture: ReactNode; text: ReactNode }[] = [
   }
 ]
 
-/** Four steps for a new user. Opens by itself on the first launch, then from the rail. */
+/** Four steps for a new user. Opens by itself on the first launch, then from the menus. */
 export function Guide() {
   const [step, setStep] = useState(0)
   const { title, picture, text } = STEPS[step]!

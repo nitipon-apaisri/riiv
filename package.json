@@ -1,6 +1,6 @@
 {
   "name": "riiv",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "license": "MIT",
   "description": "Bring your Mac back to life.",
@@ -78,6 +78,11 @@
     "onlyBuiltDependencies": [
       "electron",
       "node-pty"
-    ]
+    ],
+    "overrides": {
+      "tar@<8": "8.1.12",
+      "minimatch@>=7 <11.0.8": "^11.0.8",
+      "semver@>=7 <7.8.6": "^7.8.6"
+    }
   }
 }
