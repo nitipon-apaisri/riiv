@@ -20,15 +20,18 @@ function Page({ children }: { children: ReactNode }) {
   const [searching] = useState(() => useStore.getState().query !== '')
   const isList = useStore((s) => s.view === 'list')
   return (
-    <main
-      tabIndex={-1}
-      // The list ends above the round button.
-      className={`min-h-0 min-w-0 flex-1 overflow-y-auto rounded-xl bg-card px-3.5 pt-3 outline-none ${
-        isList ? 'pb-18' : 'pb-5'
-      }`}
-    >
-      <div className={searching ? '' : 'motion-safe:animate-appear'}>{children}</div>
-    </main>
+    // The panel is around the page, or the soft edges of the list would fade the panel too.
+    <div className="flex min-h-0 min-w-0 flex-1 rounded-xl bg-card">
+      <main
+        tabIndex={-1}
+        // The list ends above the round button.
+        className={`min-w-0 flex-1 overflow-y-auto rounded-xl px-3.5 pt-3 outline-none ${
+          isList ? 'soft-edges pb-18' : 'pb-5'
+        }`}
+      >
+        <div className={searching ? '' : 'motion-safe:animate-appear'}>{children}</div>
+      </main>
+    </div>
   )
 }
 
