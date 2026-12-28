@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { AddChoice } from './components/AddChoice'
+import { AddMenu } from './components/AddMenu'
 import { CategoryForm } from './components/CategoryForm'
 import { Group } from './components/Group'
 import { ExportForm } from './components/ExportForm'
@@ -18,10 +18,14 @@ import { useStore } from './store'
 /** A new one for every tab, so it starts at its top and fades in. Search results don't fade. */
 function Page({ children }: { children: ReactNode }) {
   const [searching] = useState(() => useStore.getState().query !== '')
+  const isList = useStore((s) => s.view === 'list')
   return (
     <main
       tabIndex={-1}
-      className="min-h-0 min-w-0 flex-1 overflow-y-auto rounded-xl bg-card px-3.5 pt-3 pb-5 outline-none"
+      // The list ends above the round button.
+      className={`min-h-0 min-w-0 flex-1 overflow-y-auto rounded-xl bg-card px-3.5 pt-3 outline-none ${
+        isList ? 'pb-18' : 'pb-5'
+      }`}
     >
       <div className={searching ? '' : 'motion-safe:animate-appear'}>{children}</div>
     </main>
@@ -75,7 +79,9 @@ export function App() {
         <p aria-live="polite" className="sr-only">
           {moved}
         </p>
-        <div className="flex min-w-0 flex-1 gap-2 max-md:flex-col">
+        <div className="relative flex min-w-0 flex-1 gap-2 max-md:flex-col">
+          {/* Before the list, or the keyboard would reach it only after every row. */}
+          {view === 'list' && <AddMenu />}
           {view === 'settings' && <Sections />}
           <Page key={`${view} ${view === 'settings' ? section : tab}`}>
             {view === 'settings' ? (
@@ -85,8 +91,15 @@ export function App() {
                 {/* There is always a category, so without one the list is still loading. */}
                 {items.length === 0 && categories.length > 0 && (
                   <p className="px-2.5 pb-3 text-muted-foreground">
-                    Your list is empty. Add an app with the plus at the left, or import a list in
-                    Settings.
+                    Your list is empty. Add an app with the plus at the bottom right, or import a
+                    list in Settings. New to RIIV?{' '}
+                    <button
+                      type="button"
+                      onClick={() => useStore.setState({ form: { kind: 'guide' } })}
+                      className="rounded-sm text-foreground underline underline-offset-2"
+                    >
+                      Getting started
+                    </button>
                   </p>
                 )}
                 <div className={LIST[look.layout]}>
@@ -107,7 +120,6 @@ export function App() {
         </div>
       </div>
       {form?.kind === 'guide' && <Guide />}
-      {form?.kind === 'choice' && <AddChoice />}
       {form?.kind === 'import' && <ImportForm />}
       {form?.kind === 'export' && <ExportForm />}
       {form?.kind === 'item' && (

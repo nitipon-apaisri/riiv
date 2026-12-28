@@ -37,6 +37,8 @@ export type Api = {
    */
   load(): Promise<SavedState & { snapshot: Snapshot; leftOut: string[]; firstLaunch: boolean }>
   onSnapshot(listener: (snapshot: Snapshot) => void): void
+  /** "Getting Started" in the Help menu. */
+  onGuide(listener: () => void): void
   check(): Promise<void>
   /** The installed app's own icon, as a data URL. Null when there is none. */
   appIcon(id: string): Promise<string | null>

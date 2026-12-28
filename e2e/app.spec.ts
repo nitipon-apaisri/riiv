@@ -66,6 +66,17 @@ async function start(count = catalog.length) {
 const checked = (page: Page) =>
   expect(page.getByRole('status')).toHaveText(/installed/, { timeout: 15_000 })
 const openSection = (page: Page, name: string) => page.getByRole('tab', { name }).click()
+/** Opens the round button's menu and picks from it, by keyboard. */
+async function fromMenu(page: Page, name: string) {
+  await page.getByRole('button', { name: 'Add and more' }).press('Enter')
+  await page.getByRole('button', { name, exact: true }).press('Enter')
+}
+/** Picks from the Mac's Help menu. */
+const fromHelp = (label: string) =>
+  app.evaluate(({ Menu }, label) => {
+    const help = Menu.getApplicationMenu()!.items.find((item) => item.role === 'help')!
+    help.submenu!.items.find((item) => item.label === label)!.click()
+  }, label)
 const opened = () =>
   app.evaluate(() => (globalThis as unknown as { opened: string[] }).opened.splice(0))
 const icons = () => app.evaluate(() => (globalThis as unknown as { icons: string[] }).icons)
@@ -81,7 +92,7 @@ test('the list fills in, and search and tabs narrow it', async () => {
   await expect(rows).toHaveCount(1)
   await search.fill('no such thing')
   await expect(page.getByText('Nothing matches.')).toBeVisible()
-  await page.getByRole('button', { name: 'My list', exact: true }).click()
+  await search.fill('')
   await expect(rows).toHaveCount(catalog.length)
 
   const installed = page.getByRole('button', { name: /^Installed \d+$/ })
@@ -221,10 +232,7 @@ test('a bad link in the saved file is refused on open', async () => {
 
 test('the Help menu opens the manual', async () => {
   await launch()
-  await app.evaluate(({ Menu }) => {
-    const help = Menu.getApplicationMenu()!.items.find((item) => item.role === 'help')!
-    help.submenu!.items.find((item) => item.label === 'RIIV Manual')!.click()
-  })
+  await fromHelp('RIIV Manual')
   expect(await opened()).toEqual([
     'https://github.com/nitipon-apaisri/riiv/blob/main/docs/MANUAL.md'
   ])
@@ -245,7 +253,7 @@ test('settings from Mac In Time, the old name, come along', async () => {
   }
 })
 
-test('the guide opens on the first launch only, and from the rail, by keyboard', async () => {
+test('the guide opens on the first launch only, and from the menus, by keyboard', async () => {
   let page = await start(0)
   const button = (name: string) => page.getByRole('button', { name, exact: true })
   const guide = (name: string) => page.getByRole('dialog', { name, exact: true })
@@ -289,11 +297,21 @@ test('the guide opens on the first launch only, and from the rail, by keyboard',
   // Closed without a change, and still not a first launch.
   page = await start(0)
   await expect(page.getByRole('dialog')).toHaveCount(0)
+  // The link on an empty list.
   await button('Getting started').press('Enter')
   await expect(guide(titles[0]!)).toBeVisible()
   await button('Skip').press('Enter')
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect(button('Getting started')).toBeFocused()
+
+  // It never replaces a form that is open.
+  await fromMenu(page, 'Add category')
+  await page.getByRole('textbox', { name: 'Name' }).fill('Games')
+  await fromHelp('Getting Started')
+  await page.waitForTimeout(300)
+  await expect(page.getByRole('textbox', { name: 'Name' })).toHaveValue('Games')
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
 
   // With the largest zoom in the smallest window, the buttons are still in view.
   await app.evaluate(({ BrowserWindow }) => {
@@ -301,12 +319,78 @@ test('the guide opens on the first launch only, and from the rail, by keyboard',
     win!.setSize(860, 560)
     win!.webContents.setZoomFactor(1.5)
   })
-  await button('Getting started').press('Enter')
+  await fromHelp('Getting Started')
   for (let step = 0; step < 4; step++) {
     await expect(button(step < 3 ? 'Next' : 'Done')).toBeInViewport({ ratio: 1 })
     await page.keyboard.press('Enter')
   }
   await expect(page.getByRole('dialog')).toHaveCount(0)
+
+  // On a Mac the app and its menus stay when the window is closed.
+  const next = app.waitForEvent('window')
+  await page.close()
+  await fromHelp('Getting Started')
+  page = await next
+  await expect(guide(titles[0]!)).toBeVisible()
+})
+
+test('the round button is only on the list, and the list scrolls clear of it', async () => {
+  const page = await launch()
+  await checked(page)
+  const more = page.getByRole('button', { name: 'Add and more' })
+  const main = page.getByRole('main')
+  const settings = page.getByRole('button', { name: 'Settings', exact: true })
+  await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]!.setSize(860, 560))
+  for (const [zoom, layouts] of [
+    ['100%', ['List', 'Cards', 'Icon grid', 'Table']],
+    ['150%', ['List']]
+  ] as const) {
+    for (const layout of layouts) {
+      await settings.press('Enter')
+      await expect(more).toHaveCount(0)
+      await openSection(page, 'Window')
+      await page.getByRole('combobox', { name: 'Zoom' }).selectOption(zoom)
+      await openSection(page, 'Appearance')
+      await page.getByRole('radio', { name: layout, exact: true }).check({ force: true })
+      await settings.press('Enter')
+      await expect(more).toBeInViewport({ ratio: 1 })
+      await main.evaluate((element) => element.scrollTo(0, element.scrollHeight))
+      const last = (await page.getByRole('listitem').last().boundingBox())!
+      const button = (await more.boundingBox())!
+      expect(last.y + last.height, `${layout} ${zoom}`).toBeLessThanOrEqual(button.y)
+      await more.press('Enter')
+      for (const name of ['Add app', 'Add category', 'Getting started']) {
+        await expect(page.getByRole('button', { name })).toBeInViewport({ ratio: 1 })
+      }
+      await page.keyboard.press('Escape')
+    }
+  }
+})
+
+test('Settings opens and closes with one button, and the list is as it was', async () => {
+  const page = await launch()
+  const settings = page.getByRole('button', { name: 'Settings', exact: true })
+  const rows = page.getByRole('listitem')
+  await page.getByRole('searchbox').fill('git')
+  await page.getByRole('button', { name: /^Installed/ }).press('Enter')
+  await checked(page)
+  const before = await rows.allInnerTexts()
+  await settings.press('Enter')
+  await expect(settings).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('heading', { name: 'Appearance' })).toBeVisible()
+  await settings.press('Enter')
+  await expect(settings).toHaveAttribute('aria-pressed', 'false')
+  await expect(settings).toBeFocused()
+  expect(await rows.allInnerTexts()).toEqual(before)
+
+  // My list starts over.
+  await settings.press('Enter')
+  const list = page.getByRole('button', { name: 'My list', exact: true })
+  await expect(list).not.toHaveAttribute('aria-current')
+  await list.press('Enter')
+  await expect(list).toHaveAttribute('aria-current', 'page')
+  await expect(page.getByRole('searchbox')).toHaveValue('')
+  await expect(rows).toHaveCount(catalog.length)
 })
 
 test('a new list is empty, and the built-in apps can be added to it', async () => {
@@ -323,14 +407,14 @@ test('a new list is empty, and the built-in apps can be added to it', async () =
   // Still empty the next time. A known tool brings its own text and link.
   page = await start(0)
   await expect(empty()).toBeVisible()
-  await button('Add to my list').press('Enter')
-  await button('App').press('Enter')
+  await fromMenu(page, 'Add app')
   await page.getByRole('radio', { name: 'Command-line tool' }).press('Space')
   await page.getByRole('textbox', { name: 'Command', exact: true }).fill('rg')
   await page.getByRole('textbox', { name: 'Name', exact: true }).fill('My search')
   await page.keyboard.press('Enter')
   await expect(page.getByRole('listitem')).toHaveCount(1)
   await expect(empty()).toHaveCount(0)
+  await expect(button('Getting started')).toHaveCount(0)
   await button('Open the site for My search').press('Enter')
   expect(await opened()).toEqual([catalog.find((item) => item.id === 'ripgrep')!.url])
 
@@ -339,7 +423,7 @@ test('a new list is empty, and the built-in apps can be added to it', async () =
   await expect(page.getByText(`Adds ${catalog.length - 1} of the author’s picks`)).toBeVisible()
   await button('Add').press('Enter')
   await expect(page.getByText('Added', { exact: true })).toBeVisible()
-  await button('My list').press('Enter')
+  await button('Close settings').press('Enter')
   await expect(page.getByRole('listitem')).toHaveCount(catalog.length)
   await expect(button('Edit My search')).toHaveCount(1)
 })
@@ -381,8 +465,7 @@ test('apps and tools can be added, changed and deleted, by keyboard, and stay th
 
   // An app, with a problem on the way.
   await chooseApp('Notebook', 'com.example.notebook')
-  await button('Add to my list').press('Enter')
-  await button('App').press('Enter')
+  await fromMenu(page, 'Add app')
   await expect(button(CHOOSE)).toBeFocused()
   await button('Add').press('Enter')
   await expect(page.getByRole('alert')).toHaveText('Choose an app')
@@ -391,7 +474,7 @@ test('apps and tools can be added, changed and deleted, by keyboard, and stay th
   await page.getByRole('combobox', { name: 'Category' }).selectOption('Productivity')
   await field('Link').fill('notebook.example.com')
   await field('Link').press('Enter')
-  await expect(button('Add to my list')).toBeFocused()
+  await expect(button('Add and more')).toBeFocused()
   const notebook = category('Productivity').getByRole('listitem').filter({ hasText: 'Notebook' })
   // Waits for the check that began at launch, and then for the one that knows this app.
   await expect(notebook).toContainText('Added by hand', { timeout: 15_000 })
@@ -399,8 +482,7 @@ test('apps and tools can be added, changed and deleted, by keyboard, and stay th
   expect(await opened()).toEqual(['https://notebook.example.com/'])
 
   // The same one again.
-  await button('Add to my list').press('Enter')
-  await button('App').press('Enter')
+  await fromMenu(page, 'Add app')
   await button(CHOOSE).press('Enter')
   await expect(field('Name')).toHaveValue('Notebook')
   await field('Name').press('Enter')
@@ -408,8 +490,7 @@ test('apps and tools can be added, changed and deleted, by keyboard, and stay th
   await field('Name').press('Escape')
 
   // A tool that is on every Mac.
-  await button('Add to my list').press('Enter')
-  await button('App').press('Enter')
+  await fromMenu(page, 'Add app')
   await page.getByRole('radio', { name: 'Command-line tool' }).press('Space')
   await field('Command').fill('../ls')
   await field('Name').fill('Zip')
@@ -455,20 +536,20 @@ test('categories can be added, renamed and deleted, by keyboard, and stay that w
   const button = (name: string) => page.getByRole('button', { name, exact: true })
   const name = page.getByRole('textbox', { name: 'Name' })
 
-  await button('Add to my list').press('Enter')
-  await expect(button('Category')).toBeFocused()
-  await button('Close').press('Enter')
-  await expect(page.getByRole('dialog')).toHaveCount(0)
-  await expect(button('Add to my list')).toBeFocused()
-  await button('Add to my list').press('Enter')
-  await button('Category').press('Enter')
+  await button('Add and more').press('Enter')
+  await page.keyboard.press('Tab')
+  await expect(button('Add app')).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(button('Add app')).toHaveCount(0)
+  await expect(button('Add and more')).toBeFocused()
+  await fromMenu(page, 'Add category')
   await expect(name).toBeFocused()
   await name.fill('ai')
   await name.press('Enter')
   await expect(page.getByRole('alert')).toHaveText('You already have a category called ai')
   await name.fill('Games')
   await name.press('Enter')
-  await expect(button('Add to my list')).toBeFocused()
+  await expect(button('Add and more')).toBeFocused()
   await expect(page.getByRole('region', { name: 'Games' })).toContainText('Drag an app here')
 
   await button('Edit the category Games').press('Enter')
@@ -551,9 +632,9 @@ test('moving with Tab shows a fill and never a ring', async () => {
     }
   }
   await walk(12)
-  await page.getByRole('button', { name: 'Add to my list' }).press('Enter')
-  await walk(2)
-  await page.getByRole('button', { name: 'App', exact: true }).press('Enter')
+  await page.getByRole('button', { name: 'Add and more' }).press('Enter')
+  await walk(3)
+  await page.getByRole('button', { name: 'Add app' }).press('Enter')
   await walk(8)
   await page.keyboard.press('Escape')
   await page.getByRole('button', { name: 'Settings' }).press('Enter')
@@ -778,7 +859,7 @@ test('the source badge and the status mark can be hidden, by keyboard, and stay 
   await expect(badges).not.toHaveCount(0)
   await box('Source badge').press('Space')
   await expect(badges).toHaveCount(0)
-  await page.getByRole('button', { name: 'My list', exact: true }).press('Enter')
+  await page.getByRole('button', { name: 'Close settings' }).press('Enter')
   await expect(badge()).toHaveCount(0)
   await expect(mark()).toHaveCount(1)
 
@@ -829,7 +910,7 @@ test('an exported list comes back on a Mac without any settings', async () => {
   await button('Export').press('Enter')
   await expect(tick('Raycast')).not.toBeChecked()
   await button('Cancel').press('Enter')
-  await button('My list').press('Enter')
+  await button('Close settings').press('Enter')
   await expect(page.getByRole('listitem')).toHaveCount(catalog.length - 1)
   await app.close()
 
@@ -866,7 +947,7 @@ test('an exported list comes back on a Mac without any settings', async () => {
   await expect(page.getByText('Adds 3 of the author’s picks')).toBeVisible()
   await openSection(page, 'Appearance')
   await expect(page.getByRole('radio', { name: 'Amber' })).toBeChecked()
-  await button('My list').press('Enter')
+  await button('Close settings').press('Enter')
   for (const name of ['Homebrew', 'Raycast', 'Google Chrome']) {
     await expect(button(`Edit ${name}`)).toHaveCount(0)
   }
@@ -879,7 +960,7 @@ test('an exported list comes back on a Mac without any settings', async () => {
   await button('Add').press('Enter')
   await expect(button('Add')).toHaveCount(0)
   await expect(page.getByRole('main')).toBeFocused()
-  await button('My list').press('Enter')
+  await button('Close settings').press('Enter')
   await expect(page.getByRole('listitem')).toHaveCount(catalog.length)
 })
 
@@ -908,6 +989,8 @@ const motion = (page: Page) =>
 test('changes move, briefly, and not at all with Reduce Motion', async () => {
   const page = await launch()
   await checked(page)
+  // Off the list, where the Mac's own pointer may rest: what it points at fades in.
+  await page.mouse.move(5, 300)
   await watchMotion(page)
   const button = (name: string) => page.getByRole('button', { name, exact: true })
   const steps: Record<string, () => Promise<void>> = {
@@ -924,6 +1007,11 @@ test('changes move, briefly, and not at all with Reduce Motion', async () => {
       await page.getByRole('combobox', { name: 'Category' }).selectOption('Essentials')
       await button('Save').press('Enter')
       await expect(page.getByRole('dialog')).toHaveCount(0)
+    },
+    'the round button': () => button('Add and more').press('Enter'),
+    'closing its menu': async () => {
+      await page.keyboard.press('Escape')
+      await expect(button('Add app')).toHaveCount(0)
     },
     settings: () => button('Settings').press('Enter'),
     'another tab': () => page.getByRole('button', { name: /^Installed/ }).press('Enter')
@@ -943,7 +1031,7 @@ test('changes move, briefly, and not at all with Reduce Motion', async () => {
   await page.getByRole('searchbox').fill('git')
   await page.waitForTimeout(300)
   expect(await motion(page)).toEqual([])
-  await button('My list').click()
+  await page.getByRole('searchbox').fill('')
 
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.waitForTimeout(300)

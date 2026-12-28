@@ -7,7 +7,6 @@ import type { Tab } from './lib/list'
 /** The form that is open. A null ID adds a new one. */
 type Form =
   | { kind: 'guide' }
-  | { kind: 'choice' }
   | { kind: 'import' }
   | { kind: 'export' }
   | { kind: 'item'; id: string | null; focus?: 'link'; problem?: Problem }
@@ -61,8 +60,10 @@ export async function connect(): Promise<void> {
     if (useStore.getState().look.sort === 'missing') glide(show)
     else show()
   })
+  // What was typed in an open form would be lost.
+  window.api.onGuide(() => useStore.setState(({ form }) => ({ form: form ?? { kind: 'guide' } })))
   const { snapshot, firstLaunch, ...saved } = await window.api.load()
-  useStore.setState({ ...saved, ...snapshot, form: firstLaunch ? { kind: 'guide' } : null })
+  useStore.setState({ ...saved, ...snapshot, ...(firstLaunch && { form: { kind: 'guide' } }) })
 }
 
 /** Shown at once, then saved. */

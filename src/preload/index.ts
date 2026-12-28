@@ -6,6 +6,9 @@ const api: Api = {
   onSnapshot: (listener) => {
     ipcRenderer.on('snapshot', (_event, snapshot: Snapshot) => listener(snapshot))
   },
+  onGuide: (listener) => {
+    ipcRenderer.on('guide', () => listener())
+  },
   check: () => ipcRenderer.invoke('check'),
   appIcon: (id) => ipcRenderer.invoke('appIcon', id),
   setLook: (change) => ipcRenderer.invoke('setLook', change),
