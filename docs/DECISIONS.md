@@ -2,6 +2,15 @@
 
 Newest first. Each entry: the question, the decision and why, and what is not verified.
 
+## 2026-12-28: Soft edges on the list
+
+The owner found scrolling flat, tried three effects in the app and chose this one. The plan is `.claude/plans/2026-12-28-soft-edges.md`.
+
+- **The list dissolves over 56 px, about one row,** at an edge with more behind it. At its top, at its end and when it is too short to scroll, nothing is faded. The rows themselves don't move, so nothing was built for rows that grow in or pop in. Settings has no soft edges.
+- **It is a mask in CSS that follows the scroll position,** without a scroll library, which would replace the Mac's own trackpad momentum. The panel's background is now on an element around the page, or it would fade too.
+- **It stays on with Reduce Motion,** because nothing moves, and is off with Increase Contrast, because it makes text fainter. There is no setting for it.
+- **Found on the way:** a change while rows still slid froze the list for about 0.8 s, also without soft edges. `glide.ts` now finds all slides before it cancels any, and an end-to-end test guards it.
+
 ## 2026-12-28: Fewer icons in the rail
 
 Asked for by the owner, before the terminal adds one more. The plan is `.claude/plans/2026-12-28-simpler-rail.md`.
