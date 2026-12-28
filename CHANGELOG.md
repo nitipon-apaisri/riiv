@@ -2,6 +2,32 @@
 
 What changed in each release, newest first. `docs/RELEASING.md` says how an entry is added.
 
+## 0.4.0
+
+RIIV has a terminal, so you can install something with a command without leaving the app.
+
+### Contents
+
+- A terminal under the list, with your own shell. Open and close it with the button at the bottom left or with ⌃`.
+- When a command ends, RIIV checks again, so a tool you just installed turns to installed by itself.
+- RIIV asks before you close the window or quit while a command runs.
+- Apps and categories are added with a round plus at the bottom right. Getting started is there and in the Help menu.
+- The list fades softly at the top and bottom while there is more to scroll to.
+
+### Fixes
+
+- The list no longer freezes for a moment when you change it while its rows still move.
+
+### Known limits
+
+- macOS counts what your commands do as done by RIIV, so it may ask whether RIIV may use a folder.
+- An app can only be added while it is on your Mac, so export your list before a reset.
+- If the settings file is damaged, the list starts empty until you import your last export.
+- For Macs with Apple silicon and macOS 15 or later. It doesn't open on an Intel Mac.
+- Not notarized by Apple: macOS blocks the first launch until you click Open Anyway in System Settings.
+- No automatic updates. Download a new version from GitHub.
+- An imported list replaces the links in the app, so import only a file you trust.
+
 ## 0.3.0
 
 A new list starts empty, so it holds only the apps you choose.
