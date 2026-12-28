@@ -165,10 +165,13 @@ const STEPS: { title: string; picture: ReactNode; text: ReactNode }[] = [
       </>
     ),
     text: (
-      <p>
-        A green dot means installed, and a faded app isn’t installed yet. With an exclamation mark,
-        the reason is under the name.
-      </p>
+      <>
+        <p>
+          A green dot means installed, and a faded app isn’t installed yet. With an exclamation
+          mark, the reason is under the name.
+        </p>
+        <p>RIIV only looks at what’s installed. It sends nothing about your Mac.</p>
+      </>
     )
   },
   {

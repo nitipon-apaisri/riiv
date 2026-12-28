@@ -2,6 +2,17 @@
 
 Newest first. Each entry: the question, the decision and why, and what is not verified.
 
+## 2026-12-28: RIIV says what it reads, and asks for no permission
+
+Asked by the owner: does RIIV have to ask before it looks at someone's Mac? The plan is `.claude/plans/2026-12-28-say-what-is-read.md`.
+
+- **No permission screen.** macOS asks by itself for the places it protects, and the Applications folders and Homebrew aren't among them. A screen of our own would give RIIV no extra access.
+- **The manual and step 3 of the guide say it instead:** what RIIV reads, and that it sends nothing about the Mac.
+- **Homebrew's usage statistics are off for the checks** (`HOMEBREW_NO_ANALYTICS`). Homebrew reports every command, and RIIV runs one at launch and when its window gets focus. The user's own Homebrew keeps its setting.
+- **Look at this again with the terminal (M4).** What is typed there counts as RIIV's, so macOS can ask for more.
+
+Not verified: which prompts a clean Mac shows, and what saying no to one does to the list. That Homebrew reports commands comes from its source, not from watching the network.
+
 ## 2026-12-28: A new list starts empty
 
 Asked for by the owner, who saw the 77 apps of the first Mac on another one. The plan is `.claude/plans/2026-12-28-empty-first-launch.md`. It replaces the author's picks as the start of every list.
