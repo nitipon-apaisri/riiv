@@ -84,6 +84,7 @@ export function Group({ groups, index }: Props) {
   const isSorted = useStore((s) => s.look.sort !== 'mine')
   const layout = useStore((s) => s.look.layout)
   const collapsed = useStore((s) => s.look.collapsed)
+  const hasApps = useStore((s) => s.items.length > 0)
   /** A search opens every category, or what it found would be out of view. */
   const searching = useStore((s) => s.query.trim() !== '')
   const folded = collapsed.includes(group.id)
@@ -224,7 +225,7 @@ export function Group({ groups, index }: Props) {
           data-glide={`empty-${group.id}`}
           className="px-2.5 py-2 text-[12px] text-muted-foreground"
         >
-          Empty. Drag an app here.
+          {hasApps ? 'Empty. Drag an app here.' : 'Empty'}
         </p>
       )}
     </section>

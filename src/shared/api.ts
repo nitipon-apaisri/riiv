@@ -11,7 +11,7 @@ export type ListState = List & {
   links: Links
   /** IDs of the items that are out of view. */
   hidden: string[]
-  /** How many built-in items the user deleted. */
+  /** How many built-in items are not on the list. A new list has none of them. */
   deleted: number
 }
 /** Everything that is saved. */
@@ -53,7 +53,7 @@ export type Api = {
   /** Takes it out of view, or back into it. */
   hideItem(id: string, hidden: boolean): Promise<ListState>
   deleteItem(id: string): Promise<ListState>
-  /** Brings back every built-in item the user deleted. */
+  /** Puts every built-in item on the list. */
   restoreItems(): Promise<ListState>
   /** A null ID adds one. */
   saveCategory(input: { id: string | null; label: string }): Promise<ListState | Problem>

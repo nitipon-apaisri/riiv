@@ -116,8 +116,8 @@ const STEPS: { title: string; picture: ReactNode; text: ReactNode }[] = [
     text: (
       <>
         <p>
-          It starts with the author’s own picks. Hide or edit any app, and add your own with the
-          plus at the left.
+          It starts empty. Add your apps and tools with the plus at the left. An app has to be on
+          this Mac when you add it.
         </p>
         <ImportRow />
       </>

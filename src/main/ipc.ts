@@ -7,7 +7,7 @@ import catalog from '../../catalog/catalog.json'
 import type { Api, ListState, Problem, SavedState, Snapshot } from '../shared/api'
 import { catalogSchema, type Item } from '../shared/catalog.schema'
 import { linkOf } from '../shared/link'
-import { mergeList } from '../shared/list'
+import { mergeList, NO_EDITS } from '../shared/list'
 import { lookOf, lookSchema } from '../shared/look'
 import { exportText, MAX_SIZE, readImport } from './backup'
 import { createChecker } from './checker'
@@ -76,8 +76,10 @@ export function registerIpc(store: ReturnType<typeof openStore>): ReturnType<typ
     load: async () => {
       const firstLaunch = store.isNew()
       try {
-        // From here on it is not the first launch.
-        if (firstLaunch) store.set({})
+        // A new list starts empty. From here on it is not the first launch.
+        if (firstLaunch) {
+          store.set({ list: { ...NO_EDITS, deleted: builtIn.map((item) => item.id) } })
+        }
       } catch (error) {
         console.error("Couldn't write the settings file", error)
       }

@@ -10,12 +10,12 @@ export function Backup() {
     useStore.setState({ problem: null, notice: '' })
     await action().catch(() => useStore.setState({ problem }))
   }
-  const restore = () =>
+  const addBuiltIn = () =>
     run(async () => {
-      useStore.setState({ ...(await window.api.restoreItems()), notice: 'Restored' })
-      // The button is gone with the last deleted app.
+      useStore.setState({ ...(await window.api.restoreItems()), notice: 'Added' })
+      // The button is gone when none are left to add.
       document.querySelector('main')?.focus()
-    }, "Couldn't restore them. Try again.")
+    }, "Couldn't add them. Try again.")
 
   return (
     <>
@@ -42,10 +42,10 @@ export function Backup() {
       </Row>
       {deleted > 0 && (
         <Row
-          title="Restore deleted apps"
-          hint={`Brings back ${deleted === 1 ? '1 built-in item' : `${deleted} built-in items`} you deleted`}
+          title="Built-in apps"
+          hint={`Adds ${deleted} of the author’s picks that ${deleted === 1 ? 'isn’t' : 'aren’t'} on your list, with any you deleted`}
         >
-          <ActionButton onClick={() => void restore()}>Restore</ActionButton>
+          <ActionButton onClick={() => void addBuiltIn()}>Add</ActionButton>
         </Row>
       )}
     </>
