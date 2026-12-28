@@ -1043,6 +1043,27 @@ test('changes move, briefly, and not at all with Reduce Motion', async () => {
   }
 })
 
+test('a change while rows still slide does not freeze the list', async () => {
+  const page = await launch()
+  await checked(page)
+  const sort = page.getByRole('combobox', { name: 'Sort' })
+  const [sliding, took] = await sort.evaluate(async (select) => {
+    const pick = (value: string) => {
+      Object.assign(select, { value })
+      select.dispatchEvent(new Event('change', { bubbles: true }))
+    }
+    pick('name')
+    await new Promise((done) => setTimeout(done, 60))
+    const sliding = select.ownerDocument.getAnimations().length
+    const start = performance.now()
+    pick('mine')
+    return [sliding, performance.now() - start] as const
+  })
+  expect(sliding).toBeGreaterThan(20)
+  // It was 800 ms when every row was restyled by itself, and is 40 ms.
+  expect(took).toBeLessThan(300)
+})
+
 test('apps can be put in another order, by dragging and by keyboard', async () => {
   let page = await launch()
   await checked(page)
