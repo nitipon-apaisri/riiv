@@ -21,6 +21,8 @@ export type State = Snapshot &
     section: Section
     tab: Tab
     query: string
+    /** Null until it is first shown. Its shell keeps running while it is hidden. */
+    terminal: 'shown' | 'hidden' | null
     form: Form | null
     /** Something that went wrong outside a form. */
     problem: string | null
@@ -50,8 +52,17 @@ export const useStore = create<State>()(() => ({
   checking: true,
   statuses: {},
   tab: 'all',
-  query: ''
+  query: '',
+  terminal: null
 }))
+
+export function toggleTerminal(): void {
+  useStore.setState(({ terminal, form }) => ({
+    // The panel is out of reach behind a form.
+    terminal: form ? terminal : terminal === 'shown' ? 'hidden' : 'shown'
+  }))
+  void window.api.setTerminalOpen(useStore.getState().terminal === 'shown')
+}
 
 export async function connect(): Promise<void> {
   window.api.onSnapshot((snapshot) => {
@@ -62,6 +73,13 @@ export async function connect(): Promise<void> {
   })
   // What was typed in an open form would be lost.
   window.api.onGuide(() => useStore.setState(({ form }) => ({ form: form ?? { kind: 'guide' } })))
+  window.api.onToggleTerminal(toggleTerminal)
+  // The menu has it too, but only knows the key by its character, which other keyboards don't have.
+  addEventListener('keydown', (event) => {
+    if (!event.ctrlKey || event.code !== 'Backquote' || event.repeat) return
+    event.preventDefault()
+    toggleTerminal()
+  })
   const { snapshot, firstLaunch, ...saved } = await window.api.load()
   useStore.setState({ ...saved, ...snapshot, ...(firstLaunch && { form: { kind: 'guide' } }) })
 }

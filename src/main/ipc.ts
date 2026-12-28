@@ -1,7 +1,7 @@
 import { readFile, realpath, stat, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { basename } from 'node:path'
-import { BrowserWindow, dialog, ipcMain, nativeImage, nativeTheme, shell } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, nativeImage, nativeTheme, shell } from 'electron'
 import { z } from 'zod'
 import catalog from '../../catalog/catalog.json'
 import type { Api, ListState, Problem, SavedState, Snapshot } from '../shared/api'
@@ -18,19 +18,26 @@ import { run } from './detect/run'
 import * as edits from './edits'
 import { LINK_ERROR, MANUAL, webAddress } from './links'
 import type { openStore } from './store'
+import { createTerminal } from './terminal'
 import { setBlur, setDockIcon, setZoom } from './window'
 
 const idSchema = z.string()
 
-/** Sets up everything behind `window.api` and gives back the checker. */
-export function registerIpc(store: ReturnType<typeof openStore>): ReturnType<typeof createChecker> {
+/** Sets up everything behind `window.api`. */
+export function registerIpc(
+  store: ReturnType<typeof openStore>,
+  onTerminalOpen: (open: boolean) => void
+) {
   const builtIn = catalogSchema.parse(catalog)
   const items = (): Item[] => mergeList(builtIn, store.get().list).items
   let snapshot: Snapshot = { checking: false, statuses: {} }
 
+  function send(channel: string, ...args: unknown[]): void {
+    for (const win of BrowserWindow.getAllWindows()) win.webContents.send(channel, ...args)
+  }
   function publish(next: Snapshot): void {
     snapshot = next
-    for (const win of BrowserWindow.getAllWindows()) win.webContents.send('snapshot', next)
+    send('snapshot', next)
   }
 
   const checker = createChecker(async () => {
@@ -42,6 +49,15 @@ export function registerIpc(store: ReturnType<typeof openStore>): ReturnType<typ
       publish({ checking: false, statuses })
     }
   })
+
+  const terminal = createTerminal(
+    {
+      data: (data) => send('terminalData', data),
+      exit: () => send('terminalExit'),
+      idle: checker.request
+    },
+    run
+  )
 
   function itemById(id: unknown): Item {
     const item = items().find((i) => i.id === id)
@@ -72,7 +88,8 @@ export function registerIpc(store: ReturnType<typeof openStore>): ReturnType<typ
   }
 
   type Handlers = { [K in keyof Api]: (...args: unknown[]) => ReturnType<Api[K]> }
-  const handlers: Omit<Handlers, 'onSnapshot' | 'onGuide'> = {
+  type Events = 'onSnapshot' | 'onGuide' | 'onTerminalData' | 'onTerminalExit' | 'onToggleTerminal'
+  const handlers: Omit<Handlers, Events> = {
     load: async () => {
       const firstLaunch = store.isNew()
       try {
@@ -86,6 +103,20 @@ export function registerIpc(store: ReturnType<typeof openStore>): ReturnType<typ
       return { ...savedState(), snapshot, leftOut: store.get().leftOut, firstLaunch }
     },
     check: async () => checker.request(),
+    startTerminal: async (size) => {
+      try {
+        terminal.start(size)
+        return null
+      } catch (error) {
+        console.error("Couldn't start the shell", error)
+        return `Couldn't start the shell: ${error instanceof Error ? error.message : 'unknown error'}`
+      }
+    },
+    writeTerminal: async (data) => terminal.write(data),
+    resizeTerminal: async (size) => terminal.resize(size),
+    terminalDrawn: async (length) => terminal.drawn(length),
+    hasScreenReader: async () => app.accessibilitySupportEnabled,
+    setTerminalOpen: async (open) => onTerminalOpen(z.boolean().parse(open)),
     appIcon: async (id) => {
       const path = snapshot.statuses[itemById(id).id]?.path
       if (!path?.endsWith('.app')) return null
@@ -121,12 +152,12 @@ export function registerIpc(store: ReturnType<typeof openStore>): ReturnType<typ
       const [path] = filePaths
       if (!path) return null
       const home = homedir()
-      const app = await identifyApp(run, path, {
+      const found = await identifyApp(run, path, {
         home,
         appDirs: appDirs(home),
         brewPaths: BREW_PATHS
       })
-      return app ?? { error: "Couldn't read this app. Choose another one.", field: 'detect' }
+      return found ?? { error: "Couldn't read this app. Choose another one.", field: 'detect' }
     },
     saveItem: async (input) => {
       const edited = edits.saveItem(builtIn, store.get(), input)
@@ -216,7 +247,11 @@ export function registerIpc(store: ReturnType<typeof openStore>): ReturnType<typ
     }
   }
   for (const [name, handler] of Object.entries(handlers)) {
-    ipcMain.handle(name, (_event, ...args: unknown[]) => handler(...args))
+    ipcMain.handle(name, (event, ...args: unknown[]) => {
+      // Only the page itself, not a frame inside it.
+      if (event.senderFrame?.parent !== null) throw new Error('Not allowed')
+      return handler(...args)
+    })
   }
-  return checker
+  return { checker, terminal }
 }

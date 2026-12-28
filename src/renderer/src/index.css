@@ -224,7 +224,8 @@ label:has([type='search']:focus-visible) {
 }
 
 /*
- * The list dissolves at an edge with more behind it, and the scroll position says how much. The 1ms
+ * The list dissolves at an edge with more behind it, and the scroll position says how much. Less in
+ * a list with little room, such as over the terminal in a small window. The 1ms
  * only has to be there: without a time the build writes 0s, which skips the way in between.
  */
 @property --above {
@@ -239,18 +240,18 @@ label:has([type='search']:focus-visible) {
 }
 @keyframes above {
   to {
-    --above: 56px;
+    --above: min(56px, 20cqh);
   }
 }
 @keyframes stay-above {
   from,
   to {
-    --above: 56px;
+    --above: min(56px, 20cqh);
   }
 }
 @keyframes below {
   from {
-    --below: 56px;
+    --below: min(56px, 20cqh);
   }
 }
 @utility soft-edges {
@@ -263,7 +264,7 @@ label:has([type='search']:focus-visible) {
       transparent
     );
     /* What the keyboard reaches stops clear of the soft part. */
-    scroll-padding-block: 56px;
+    scroll-padding-block: min(56px, 20cqh);
     animation:
       above 1ms linear,
       stay-above 1ms linear,
@@ -275,6 +276,15 @@ label:has([type='search']:focus-visible) {
       56px calc(100% + 1px),
       calc(100% - 56px) 100%;
   }
+}
+
+/* xterm.js paints these black, and the scroll shadow too. */
+.xterm .xterm-viewport,
+.xterm .xterm-scrollable-element {
+  background-color: transparent !important;
+}
+.xterm .xterm-scrollable-element > .shadow {
+  display: none;
 }
 
 /* The header moves the window, like a title bar. */
