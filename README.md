@@ -4,7 +4,7 @@
 
 **Bring your Mac back to life.**
 
-Set up your Mac after a reset. RIIV lists your apps and developer tools, shows which ones are missing, and links to each one's site. You install them yourself.
+Set up your Mac after a reset. RIIV lists your apps and developer tools, shows which ones are missing, and links to each one's site. You install them yourself, from the site or in the built-in terminal.
 
 **[Download](https://github.com/nitipon-apaisri/riiv/releases/latest)** · **[Read the manual](docs/MANUAL.md)**
 

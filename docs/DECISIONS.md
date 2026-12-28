@@ -2,6 +2,25 @@
 
 Newest first. Each entry: the question, the decision and why, and what is not verified.
 
+## 2026-12-28: The terminal (M4)
+
+The plan is `.claude/plans/2026-12-28-m4-terminal.md`. The first three points were approved by the owner.
+
+- **The content policy allows inline styles** (`style-src 'unsafe-inline'`), because xterm.js writes its colors and sizes that way. Scripts stay `'self'` and nothing can be loaded from the internet, so injected CSS could change how the page looks, but not run code or send data.
+- **The panel starts closed,** and `terminalOpen` from the data model in `PLAN.md` is not saved. An open panel would start a shell on every launch.
+- **Closing the window ends the shell,** not only quitting, as `PLAN.md` says. RIIV stays open without a window, and nobody would see that shell. Both ask first while a command runs.
+- **The button is at the bottom of the rail,** above the theme switch. There is no Clear button: `clear` and ⌃L do that.
+- **How a command's end is noticed:** after Enter, once the output is quiet for 500 ms, `ps` says which process group has the terminal. `PLAN.md` compares process names, but a script that zsh runs is called zsh too. Known limit: a shell function that is silent for longer than that counts as ended too early.
+- **The shell waits for the page.** Without that, ⌃C after ten seconds of `yes` took 6 s to show, because all that output still had to be drawn. Now it takes at most 1 s.
+- **⌃\` is handled in the menu and in the page.** The menu knows the key only by its character, which a Thai keyboard doesn't have there.
+- **Support for screen readers in xterm.js is on only while one runs.** It keeps emoji and accents from the Mac's own menus out of the terminal. RIIV looks each time the terminal is shown.
+- **The soft edges are at most a fifth of the list's height,** or they would cover most of it above the terminal in the smallest window at 150% zoom.
+- **Every IPC call must come from the page itself,** not from a frame inside it.
+- **node-pty ships without its Windows and Intel files.** The DMG grew by 0.1 MB. In the packaged app, started as Finder does it, the terminal works, the signature is valid, and the window's first paint comes after 0.5 to 0.8 s. The very first launch of a new build took 5.5 s.
+- **The 16 colors of programs are xterm.js's own,** adjusted to 4.5:1 against the solid window. In a see-through window the dimmest ones can fall below that, over a wallpaper of about the same brightness.
+
+Not verified: `brew install` and a `sudo` password in it, which permission prompts macOS shows, VoiceOver, ⌃\` on a real keyboard, and the terminal on a clean Mac.
+
 ## 2026-12-28: Soft edges on the list
 
 The owner found scrolling flat, tried three effects in the app and chose this one. The plan is `.claude/plans/2026-12-28-soft-edges.md`.

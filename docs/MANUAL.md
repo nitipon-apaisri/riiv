@@ -1,6 +1,6 @@
 # RIIV manual
 
-RIIV shows which of your apps and developer tools are on this Mac and which are missing, with a link to each one's site. It never installs anything itself. You do that, from the site.
+RIIV shows which of your apps and developer tools are on this Mac and which are missing, with a link to each one's site. It never installs anything itself. You do that, from the site or with a command in the [terminal](#install-something-with-a-command).
 
 **The list starts empty.** You add the apps and tools you use, or [the author's own picks](#start-from-the-authors-list) all at once.
 
@@ -80,6 +80,14 @@ Click the round plus at the bottom right, then **Add app** or **Add category**. 
 
 Open **Settings**, then **Backup**, and click **Add** beside **Built-in apps**. That adds 77 apps and developer tools the author uses, all at once. They aren't recommendations. To take them off again, hide or delete them one by one.
 
+### Install something with a command
+
+1. Click **Terminal**, the prompt at the bottom left, or press ⌃\`. It opens your own shell under the list.
+2. Type or paste the command, such as `brew install ripgrep`, and press Return. If it asks for your password, nothing shows while you type it. RIIV doesn't read or store it.
+3. When the command ends, RIIV checks again, and the app moves to **Installed**.
+
+RIIV never types a command for you. ⌃\` hides the terminal, and the command keeps running. If you close the window or quit while it runs, RIIV asks first, because that could stop an install halfway.
+
 ### Remove an app from the list
 
 **Hide**, the crossed-out eye, moves it to the **Hidden** section at the end of the list. **Delete**, the bin in the Edit form, takes it off the list. Neither one uninstalls anything.
@@ -112,7 +120,7 @@ Click **Check again**, the round arrow at the top right. If that doesn't help, m
 
 ### I moved an app to the Trash, but it still shows as installed
 
-Homebrew still has it on record. In Terminal, run `brew uninstall` followed by the app's Homebrew name.
+Homebrew still has it on record. In the terminal, run `brew uninstall` followed by the app's Homebrew name.
 
 ### My list is suddenly empty
 
@@ -126,7 +134,8 @@ RIIV is its new name. It takes your list and settings along the first time you o
 
 - To see what's installed, RIIV reads the names, versions and icons of your apps, Homebrew's list, and which command-line tools are there. It doesn't read your documents.
 - RIIV has no account and sends nothing about your Mac. Links open in your browser. Homebrew may download its own list of packages.
-- RIIV doesn't ask for any permission. If macOS asks whether RIIV may use a folder, the cause is your shell's startup file, such as `.zshrc`, or an app on your list that is outside Applications. You can say no, but some items may then show as missing.
+- RIIV doesn't ask for any permission. If macOS asks whether RIIV may use a folder, the cause is a command in the terminal, your shell's startup file, such as `.zshrc`, or an app on your list that is outside Applications. You can say no, but the command may then fail, or some items may show as missing.
+- What you type in the terminal goes to your shell, the same as in Apple's Terminal. macOS counts what your commands do as done by RIIV. Your shell may keep a history of them, but RIIV doesn't.
 - Your settings are in `~/Library/Application Support/riiv`. In Finder, choose **Go**, then **Go to Folder**, and paste that.
 - An exported file holds your list, categories, links and appearance. It doesn't hold the apps themselves.
 - An import replaces your list, links and appearance. The old ones stay in the settings folder, in a file that starts with `settings.before-import`.
