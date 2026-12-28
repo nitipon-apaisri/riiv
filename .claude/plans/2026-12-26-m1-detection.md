@@ -1,6 +1,6 @@
 # Mac In Time: working rule, your list, then M1 (detection)
 
-**Status:** done 2026-12-26, except the install popup check, which needs a clean Mac
+**Status:** done 2026-12-26. The install popup check passed on a clean Mac with 0.1.0-rc.1
 
 Approving this also approves the design in `docs/superpowers/specs/2026-12-26-mac-in-time-design.md`. Nothing below starts before that.
 
@@ -38,7 +38,7 @@ Approving this also approves the design in `docs/superpowers/specs/2026-12-26-ma
 - [x] Run lint, formatting, types and tests, then `pnpm detect` on this Mac.
 - [x] Compare with real examples: Vorssaint (Homebrew), VS Code (by hand), LINE (App Store), MongoDB (the one Homebrew skips), and a made-up missing item.
 - [x] A test proves `git`, `python3`, `clang` and `make` are never run.
-- [ ] Prove on a clean Mac or virtual machine that Apple's popup stays away.
+- [x] Prove on a clean Mac or virtual machine that Apple's popup stays away.
 - [x] Then I stop and report. M2 gets its own plan.
 
 ## Git

@@ -1,5 +1,5 @@
-// Takes the pictures of the manual and the README, in docs/manual. Run it by hand after the
-// interface changes: pnpm manual:pictures
+// Takes the pictures of the manual, in docs/manual. Run it by hand after the interface changes:
+// pnpm manual:pictures. The README's picture, list.png, is a screenshot taken by hand.
 /* global document */
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -99,9 +99,6 @@ try {
     { statuses, width: WIDTH, height: HEIGHT }
   )
   await page.getByRole('button', { name: `Missing ${MISSING.length}`, exact: true }).waitFor()
-
-  await page.mouse.move(5, 300)
-  await picture('list')
 
   await page.locator('main li[data-glide="git"]').hover()
   await page.evaluate(drawNumbers)

@@ -1,6 +1,6 @@
 # Start with an empty list
 
-**Status:** approved on 2026-12-28. Done, except the owner's check after a release
+**Status:** approved on 2026-12-28. Done
 
 Goal: the first launch shows an empty list instead of the author's 77 apps and tools. Nobody who already uses RIIV loses anything. Branch: `feat/empty-first-launch`, from `develop`.
 
@@ -42,4 +42,4 @@ Not chosen: emptying `catalog.json`. Existing users would lose all 77 on update,
 - [x] `pnpm lint`, `format:check`, `typecheck` and `test`.
 - [x] End-to-end: the first launch, the guide, export and import, adding by hand, and settings from Mac In Time.
 - [x] Looked at the empty list in all four layouts, light and dark.
-- [ ] By the owner, after a release: a Mac that never had RIIV starts empty, and this Mac keeps its list.
+- [x] By the owner, with 0.3.0-rc.1: a Mac that never had RIIV starts empty, and this Mac keeps its list.

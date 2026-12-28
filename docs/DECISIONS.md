@@ -2,6 +2,62 @@
 
 Newest first. Each entry: the question, the decision and why, and what is not verified.
 
+## 2026-12-28: Newer packages inside the build tools
+
+`pnpm audit` gave 27 warnings, 21 of them high, all for `tar`, `minimatch` and `semver` inside `electron-builder`. None of them is in the app. The newest `electron-builder` 26 still asks for the old versions, and 27 is an alpha.
+
+- **`pnpm.overrides` in `package.json` forces the fixed versions.** `tar` goes from 7 to 8 and `minimatch` to 11, which their users don't officially support.
+- **`tar` is pinned to 8.1.12,** a week old, because the newest one came out today. A later warning about it needs a new pin.
+- **Remove each override** once `electron-builder` asks for a fixed version itself: delete the line, run `pnpm install` and then `pnpm audit`.
+
+Not verified: compiling a native module with `node-gyp`, which also uses `tar`. RIIV doesn't do that, because `npmRebuild` is off.
+
+## 2026-12-28: The terminal (M4)
+
+The plan is `.claude/plans/2026-12-28-m4-terminal.md`. The first three points were approved by the owner.
+
+- **The content policy allows inline styles** (`style-src 'unsafe-inline'`), because xterm.js writes its colors and sizes that way. Scripts stay `'self'` and nothing can be loaded from the internet, so injected CSS could change how the page looks, but not run code or send data.
+- **The panel starts closed,** and `terminalOpen` from the data model in `PLAN.md` is not saved. An open panel would start a shell on every launch.
+- **Closing the window ends the shell,** not only quitting, as `PLAN.md` says. RIIV stays open without a window, and nobody would see that shell. Both ask first while a command runs.
+- **The button is at the bottom of the rail,** above the theme switch. There is no Clear button: `clear` and ⌃L do that.
+- **How a command's end is noticed:** after Enter, once the output is quiet for 500 ms, `ps` says which process group has the terminal. `PLAN.md` compares process names, but a script that zsh runs is called zsh too. Known limit: a shell function that is silent for longer than that counts as ended too early.
+- **The shell waits for the page.** Without that, ⌃C after ten seconds of `yes` took 6 s to show, because all that output still had to be drawn. Now it takes at most 1 s.
+- **⌃\` is handled in the menu and in the page.** The menu knows the key only by its character, which a Thai keyboard doesn't have there.
+- **Support for screen readers in xterm.js is on only while one runs.** It keeps emoji and accents from the Mac's own menus out of the terminal. RIIV looks each time the terminal is shown.
+- **The soft edges are at most a fifth of the list's height,** or they would cover most of it above the terminal in the smallest window at 150% zoom.
+- **Every IPC call must come from the page itself,** not from a frame inside it.
+- **node-pty ships without its Windows and Intel files.** The DMG grew by 0.1 MB. In the packaged app, started as Finder does it, the terminal works, the signature is valid, and the window's first paint comes after 0.5 to 0.8 s. The very first launch of a new build took 5.5 s.
+- **The 16 colors of programs are xterm.js's own,** adjusted to 4.5:1 against the solid window. In a see-through window the dimmest ones can fall below that, over a wallpaper of about the same brightness.
+
+Checked by the owner: a row that changes by itself after a real `brew` command (with `cowsay`), a `sudo` password, VoiceOver, and `ls ~/Desktop`, for which macOS asks for access to the folder. Not verified: what macOS asks when `brew` replaces an app, and the terminal on a clean Mac.
+
+## 2026-12-28: Soft edges on the list
+
+The owner found scrolling flat, tried three effects in the app and chose this one. The plan is `.claude/plans/2026-12-28-soft-edges.md`.
+
+- **The list dissolves over 56 px, about one row,** at an edge with more behind it. At its top, at its end and when it is too short to scroll, nothing is faded. The rows themselves don't move, so nothing was built for rows that grow in or pop in. Settings has no soft edges.
+- **It is a mask in CSS that follows the scroll position,** without a scroll library, which would replace the Mac's own trackpad momentum. The panel's background is now on an element around the page, or it would fade too.
+- **It stays on with Reduce Motion,** because nothing moves, and is off with Increase Contrast, because it makes text fainter. There is no setting for it.
+- **Found on the way:** a change while rows still slid froze the list for about 0.8 s, also without soft edges. `glide.ts` now finds all slides before it cancels any, and an end-to-end test guards it.
+
+## 2026-12-28: Fewer icons in the rail
+
+Asked for by the owner, before the terminal adds one more. The plan is `.claude/plans/2026-12-28-simpler-rail.md`.
+
+- **The rail has My list, the theme switch and Settings.** M4 puts Terminal above the theme switch. A rail without My list and the theme switch was built first, and the owner asked for both back. Settings is a switch now: a second click closes it, and the list is as it was. My list also clears the search and goes to All.
+- **A round button floats at the bottom right of the list,** chosen by the owner. Its menu has Add app, Add category and Getting started, each with an icon and a word. It replaces the window that first asked "Category" or "App", so adding takes one step less. The menu grows out of the button and the plus turns into a cross, in 150 ms, and not at all with Reduce Motion.
+- **Getting started is in the Help menu too,** and an empty list links to it. This replaces "A book on the rail". The menu needs a message from main to the window, which the terminal needs as well.
+- **What it costs:** the button covers the end of the row behind it, so that row has to be scrolled a little to use its buttons. The list ends above the button.
+- **The menu doesn't replace an open form,** or what was typed there would be lost.
+
+## 2026-12-28: 0.3.0 is tested
+
+- **Tested by the owner** with the DMG of 0.3.0-rc.1 from GitHub, on this Mac over 0.2.0 and on a clean Mac: both pass. That covers a list that stays after the update, an empty list on a Mac that never had RIIV, and Apple's install popup staying away. The entry about the empty list has the clean Mac as not verified.
+- **The packaged app** was opened with an empty data folder and with an existing settings file. What's new shows there, which its entry below lists as not verified.
+- **0.3.0 has the same code as 0.3.0-rc.1.** Only the version differs.
+
+Not verified: what saying no to a macOS permission prompt does to the list. The owner reported no prompt on the clean Mac, but didn't say that none appeared.
+
 ## 2026-12-28: The DMG says it is for Apple silicon
 
 Approved by the owner. The file is now `RIIV-X.Y.Z-arm64.dmg`, because `RIIV-0.2.0.dmg` didn't show that it can't run on an Intel Mac. The app is still built for `arm64` only. An Intel version needs `x64` in `electron-builder.yml` and in `scripts/build-native.mjs`, and a test on a real Intel Mac. DMGs that are already published keep their names.

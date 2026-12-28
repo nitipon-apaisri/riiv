@@ -223,6 +223,70 @@ label:has([type='search']:focus-visible) {
   }
 }
 
+/*
+ * The list dissolves at an edge with more behind it, and the scroll position says how much. Less in
+ * a list with little room, such as over the terminal in a small window. The 1ms
+ * only has to be there: without a time the build writes 0s, which skips the way in between.
+ */
+@property --above {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --below {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes above {
+  to {
+    --above: min(56px, 20cqh);
+  }
+}
+@keyframes stay-above {
+  from,
+  to {
+    --above: min(56px, 20cqh);
+  }
+}
+@keyframes below {
+  from {
+    --below: min(56px, 20cqh);
+  }
+}
+@utility soft-edges {
+  /* It makes text fainter, which Increase Contrast is there to prevent. */
+  @media not (prefers-contrast: more) {
+    mask-image: linear-gradient(
+      transparent,
+      black var(--above),
+      black calc(100% - var(--below)),
+      transparent
+    );
+    /* What the keyboard reaches stops clear of the soft part. */
+    scroll-padding-block: min(56px, 20cqh);
+    animation:
+      above 1ms linear,
+      stay-above 1ms linear,
+      below 1ms linear backwards;
+    animation-timeline: scroll(self);
+    /* The second never ends: one that has would stay on in a list too short to scroll. */
+    animation-range:
+      0px 56px,
+      56px calc(100% + 1px),
+      calc(100% - 56px) 100%;
+  }
+}
+
+/* xterm.js paints these black, and the scroll shadow too. */
+.xterm .xterm-viewport,
+.xterm .xterm-scrollable-element {
+  background-color: transparent !important;
+}
+.xterm .xterm-scrollable-element > .shadow {
+  display: none;
+}
+
 /* The header moves the window, like a title bar. */
 @utility drag {
   -webkit-app-region: drag;

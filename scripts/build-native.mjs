@@ -1,7 +1,7 @@
-// Compiles native/blur.m into out/native. Node-API doesn't depend on Electron's version, so the
+// Compiles native/blur.m into out/native, and gets node-pty ready. Node-API doesn't depend on Electron's version, so the
 // headers of the Node that runs this script are the right ones.
 import { execFileSync } from 'node:child_process'
-import { mkdirSync } from 'node:fs'
+import { chmodSync, mkdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 
 const headers = join(dirname(dirname(process.execPath)), 'include/node')
@@ -16,3 +16,7 @@ execFileSync(
   ],
   { stdio: 'inherit' }
 )
+
+// pnpm can unpack this without the execute bit, and then every shell fails to start with
+// `posix_spawnp failed`. Done here, so that a packaged app has it too.
+chmodSync('node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper', 0o755)
