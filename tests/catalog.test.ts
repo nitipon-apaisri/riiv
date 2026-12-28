@@ -8,6 +8,11 @@ test('catalog.json matches the schema', () => {
   expect(catalogSchema.safeParse(catalog).error).toBeUndefined()
 })
 
+test('nothing is added to the list', () => {
+  // A new item would show up on every list that started empty: only these are marked as deleted.
+  expect(catalog).toHaveLength(77)
+})
+
 test.each([
   ['a duplicate id', [git, git]],
   ['an item with no checks', [{ ...git, detect: {} }]],
