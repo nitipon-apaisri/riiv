@@ -2,7 +2,9 @@
 
 RIIV shows which of your apps and developer tools are on this Mac and which are missing, with a link to each one's site. It never installs anything itself. You do that, from the site.
 
-**The list starts with the author's own picks.** They aren't recommendations. Hide or delete what you don't want, and add your own.
+**The list starts empty.** You add the apps and tools you use, or [the author's own picks](#start-from-the-authors-list) all at once.
+
+**Build your list before you reset your Mac.** An app can only be added while it's on the Mac, so afterwards it's too late to add the missing ones.
 
 - [Before you reset your Mac](#before-you-reset-your-mac)
 - [Install and open it](#install-and-open-it)
@@ -35,13 +37,20 @@ You need a Mac with Apple silicon and macOS 15 or later. You don't need Homebrew
 
 The app opens with a short guide the first time. The book at the bottom left opens it again.
 
-1. If you exported a list before the reset, open **Settings**, then **Backup**, and click **Import**.
+**Before a reset,** or on a Mac you already use:
+
+1. Click the plus at the left, then **App**, and choose one from Applications. Do this for each app you want to keep track of.
+2. [Export your list](#before-you-reset-your-mac).
+
+**After a reset,** with the list you exported:
+
+1. Open **Settings**, then **Backup**, and click **Import**.
 2. Click **Missing** at the top right.
 3. Point at an app and click the arrow at the end of its row. Its site opens in your browser.
 4. Install the app the way its site says.
 5. Come back to RIIV. It checks again, and the app moves to **Installed**.
 
-If you use command-line tools, start with the **Essentials** category. Many other tools need what's in it.
+**After a reset, without an exported list,** you can [start from the author's list](#start-from-the-authors-list).
 
 ## What the marks mean
 
@@ -65,7 +74,11 @@ Click the pencil on the row, make the change and click **Save**. To undo your ow
 
 ### Add an app, tool or category
 
-Click the plus at the left. An app has to be on this Mac already, because you choose it from Applications. A command-line tool only needs its command, such as `rg`.
+Click the plus at the left. An app has to be on this Mac already, because you choose it from Applications. A command-line tool only needs its command, such as `rg`, and can be added before it's installed.
+
+### Start from the author's list
+
+Open **Settings**, then **Backup**, and click **Add** beside **Built-in apps**. That adds 77 apps and developer tools the author uses, all at once. They aren't recommendations. To take them off again, hide or delete them one by one.
 
 ### Remove an app from the list
 
@@ -73,7 +86,7 @@ Click the plus at the left. An app has to be on this Mac already, because you ch
 
 ### Bring an app back
 
-Open **Hidden** and click the eye. For deleted apps, open **Settings**, then **Backup**, and click **Restore**. That brings back every built-in app you deleted. Apps you added yourself have to be added again.
+Open **Hidden** and click the eye. A deleted app that's on this Mac can be added again with the plus. If it isn't, and it's one of the author's picks, it comes back with [all the others](#start-from-the-authors-list).
 
 ### Change the order
 
@@ -87,6 +100,10 @@ Click its name, or the arrow before it, to fold it away. Click again to open it.
 
 In **Settings**, **Appearance** has the theme, the app icon and four layouts: List, Cards, Icon grid and Table. **Window** has opacity, blur and zoom. In the icon grid, the buttons of an app are in its "…" menu.
 
+### See what changed
+
+Open **Settings**, then **What's new**. It lists the changes in each version, up to the one you have.
+
 ## When something looks wrong
 
 ### I installed an app, but it still shows as missing
@@ -97,7 +114,7 @@ Click **Check again**, the round arrow at the top right. If that doesn't help, m
 
 Homebrew still has it on record. In Terminal, run `brew uninstall` followed by the app's Homebrew name.
 
-### My list went back to the original one
+### My list is suddenly empty
 
 The settings file was damaged, so the app put it aside and started fresh. Import your last export to get your list back.
 
@@ -107,6 +124,9 @@ RIIV is its new name. It takes your list and settings along the first time you o
 
 ## Your data
 
+- To see what's installed, RIIV reads the names, versions and icons of your apps, Homebrew's list, and which command-line tools are there. It doesn't read your documents.
+- RIIV has no account and sends nothing about your Mac. Links open in your browser. Homebrew may download its own list of packages.
+- RIIV doesn't ask for any permission. If macOS asks whether RIIV may use a folder, the cause is your shell's startup file, such as `.zshrc`, or an app on your list that is outside Applications. You can say no, but some items may then show as missing.
 - Your settings are in `~/Library/Application Support/riiv`. In Finder, choose **Go**, then **Go to Folder**, and paste that.
 - An exported file holds your list, categories, links and appearance. It doesn't hold the apps themselves.
 - An import replaces your list, links and appearance. The old ones stay in the settings folder, in a file that starts with `settings.before-import`.

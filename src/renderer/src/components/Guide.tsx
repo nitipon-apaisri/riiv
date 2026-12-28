@@ -116,8 +116,8 @@ const STEPS: { title: string; picture: ReactNode; text: ReactNode }[] = [
     text: (
       <>
         <p>
-          It starts with the author’s own picks. Hide or edit any app, and add your own with the
-          plus at the left.
+          It starts empty. Add your apps and tools with the plus at the left. An app has to be on
+          this Mac when you add it.
         </p>
         <ImportRow />
       </>
@@ -165,10 +165,13 @@ const STEPS: { title: string; picture: ReactNode; text: ReactNode }[] = [
       </>
     ),
     text: (
-      <p>
-        A green dot means installed, and a faded app isn’t installed yet. With an exclamation mark,
-        the reason is under the name.
-      </p>
+      <>
+        <p>
+          A green dot means installed, and a faded app isn’t installed yet. With an exclamation
+          mark, the reason is under the name.
+        </p>
+        <p>RIIV only looks at what’s installed. It sends nothing about your Mac.</p>
+      </>
     )
   },
   {

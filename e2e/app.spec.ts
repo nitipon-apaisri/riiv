@@ -246,7 +246,7 @@ test('settings from Mac In Time, the old name, come along', async () => {
 })
 
 test('the guide opens on the first launch only, and from the rail, by keyboard', async () => {
-  let page = await start()
+  let page = await start(0)
   const button = (name: string) => page.getByRole('button', { name, exact: true })
   const guide = (name: string) => page.getByRole('dialog', { name, exact: true })
   const heights: number[] = []
@@ -266,6 +266,7 @@ test('the guide opens on the first launch only, and from the rail, by keyboard',
 
   for (const [index, title] of titles.entries()) {
     await expect(guide(title)).toContainText(`${index + 1} of 4`)
+    if (index === 2) await expect(guide(title)).toContainText('sends nothing about your Mac')
     await height()
     await expect(button(index < 3 ? 'Next' : 'Done')).toBeFocused()
     if (index < 3) await page.keyboard.press('Enter')
@@ -286,7 +287,7 @@ test('the guide opens on the first launch only, and from the rail, by keyboard',
   await app.close()
 
   // Closed without a change, and still not a first launch.
-  page = await start()
+  page = await start(0)
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await button('Getting started').press('Enter')
   await expect(guide(titles[0]!)).toBeVisible()
@@ -306,6 +307,41 @@ test('the guide opens on the first launch only, and from the rail, by keyboard',
     await page.keyboard.press('Enter')
   }
   await expect(page.getByRole('dialog')).toHaveCount(0)
+})
+
+test('a new list is empty, and the built-in apps can be added to it', async () => {
+  let page = await start(0)
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  const empty = () => page.getByText('Your list is empty.')
+  await page.keyboard.press('Escape')
+  await expect(empty()).toBeVisible()
+  await expect(page.getByText('Drag an app here')).toHaveCount(0)
+  await button('Missing 0').press('Enter')
+  await expect(empty()).toBeVisible()
+  await app.close()
+
+  // Still empty the next time. A known tool brings its own text and link.
+  page = await start(0)
+  await expect(empty()).toBeVisible()
+  await button('Add to my list').press('Enter')
+  await button('App').press('Enter')
+  await page.getByRole('radio', { name: 'Command-line tool' }).press('Space')
+  await page.getByRole('textbox', { name: 'Command', exact: true }).fill('rg')
+  await page.getByRole('textbox', { name: 'Name', exact: true }).fill('My search')
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('listitem')).toHaveCount(1)
+  await expect(empty()).toHaveCount(0)
+  await button('Open the site for My search').press('Enter')
+  expect(await opened()).toEqual([catalog.find((item) => item.id === 'ripgrep')!.url])
+
+  await button('Settings').press('Enter')
+  await openSection(page, 'Backup')
+  await expect(page.getByText(`Adds ${catalog.length - 1} of the author’s picks`)).toBeVisible()
+  await button('Add').press('Enter')
+  await expect(page.getByText('Added', { exact: true })).toBeVisible()
+  await button('My list').press('Enter')
+  await expect(page.getByRole('listitem')).toHaveCount(catalog.length)
+  await expect(button('Edit My search')).toHaveCount(1)
 })
 
 test('a browser that will not open is reported', async () => {
@@ -594,7 +630,9 @@ test('the parts of Settings are reached by keyboard, also in the smallest window
   for (const [key, name] of [
     ['ArrowDown', 'Window'],
     ['ArrowDown', 'Backup'],
+    ['ArrowDown', 'What’s new'],
     ['ArrowDown', 'Appearance'],
+    ['ArrowUp', 'What’s new'],
     ['ArrowUp', 'Backup'],
     ['ArrowUp', 'Window']
   ] as const) {
@@ -619,7 +657,7 @@ test('the parts of Settings are reached by keyboard, also in the smallest window
   await expect(close).toBeInViewport({ ratio: 1 })
   const tooWide = () =>
     page.getByRole('main').evaluate((main) => main.scrollWidth > main.clientWidth)
-  for (const name of ['Window', 'Backup', 'Appearance']) {
+  for (const name of ['Window', 'Backup', 'What’s new', 'Appearance']) {
     await openSection(page, name)
     await expect(title(name)).toBeVisible()
     expect(await tooWide(), name).toBe(false)
@@ -629,6 +667,32 @@ test('the parts of Settings are reached by keyboard, also in the smallest window
   await close.press('Enter')
   await expect(page.getByRole('listitem')).toHaveCount(catalog.length)
   await expect(page.getByRole('main')).toBeFocused()
+})
+
+test("What's new shows the changelog, and scrolls by keyboard", async () => {
+  const page = await launch()
+  await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]!.setSize(860, 560))
+  await page.getByRole('button', { name: 'Settings' }).press('Enter')
+  await openSection(page, 'What’s new')
+  const main = page.getByRole('main')
+  const changelog = readFileSync('CHANGELOG.md', 'utf8')
+  const lines = (start: string) =>
+    changelog
+      .split('\n')
+      .filter((line) => line.startsWith(start))
+      .map((line) => line.slice(start.length))
+  await expect(main.getByRole('heading', { level: 3 })).toHaveText(lines('## '))
+  await expect(main.getByRole('heading', { level: 4 })).toHaveText(lines('### '))
+  await expect(main.getByRole('listitem')).toHaveText(lines('- '))
+  await expect(main.getByText('The first release.')).toBeVisible()
+  await expect(main.getByText('RELEASING.md')).toHaveCount(0)
+  // The page shows only headings, paragraphs and bullets, so an entry can't use more than that.
+  expect(await main.textContent()).not.toMatch(/[#`]|\*\*|\]\(/)
+
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('button', { name: 'Close settings' })).toBeFocused()
+  await page.keyboard.press('End')
+  await expect(main.getByRole('listitem').last()).toBeInViewport({ ratio: 1 })
 })
 
 test('the background of each theme and the app icon are remembered, by keyboard', async () => {
@@ -771,7 +835,7 @@ test('an exported list comes back on a Mac without any settings', async () => {
 
   // The reset.
   rmSync(join(dir, 'settings.json'))
-  page = await start()
+  page = await start(0)
   await button('Import').press('Enter')
   await expect(button('Cancel')).toBeFocused()
 
@@ -799,7 +863,7 @@ test('an exported list comes back on a Mac without any settings', async () => {
   await button('Import').press('Enter')
   await button('Choose a file…').press('Enter')
   await expect(page.getByText('Imported your list')).toBeVisible()
-  await expect(page.getByText('Brings back 3 built-in items')).toBeVisible()
+  await expect(page.getByText('Adds 3 of the author’s picks')).toBeVisible()
   await openSection(page, 'Appearance')
   await expect(page.getByRole('radio', { name: 'Amber' })).toBeChecked()
   await button('My list').press('Enter')
@@ -812,8 +876,8 @@ test('an exported list comes back on a Mac without any settings', async () => {
   // Homebrew can't be added by hand, so this is its only way back.
   await button('Settings').press('Enter')
   await openSection(page, 'Backup')
-  await button('Restore').press('Enter')
-  await expect(button('Restore')).toHaveCount(0)
+  await button('Add').press('Enter')
+  await expect(button('Add')).toHaveCount(0)
   await expect(page.getByRole('main')).toBeFocused()
   await button('My list').press('Enter')
   await expect(page.getByRole('listitem')).toHaveCount(catalog.length)

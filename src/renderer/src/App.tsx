@@ -82,6 +82,13 @@ export function App() {
               <Settings />
             ) : (
               <>
+                {/* There is always a category, so without one the list is still loading. */}
+                {items.length === 0 && categories.length > 0 && (
+                  <p className="px-2.5 pb-3 text-muted-foreground">
+                    Your list is empty. Add an app with the plus at the left, or import a list in
+                    Settings.
+                  </p>
+                )}
                 <div className={LIST[look.layout]}>
                   {look.layout === 'table' && shown > 0 && <TableHead />}
                   {groups.map((group, index) => (

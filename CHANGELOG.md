@@ -2,6 +2,28 @@
 
 What changed in each release, newest first. `docs/RELEASING.md` says how an entry is added.
 
+## 0.3.0
+
+A new list starts empty, so it holds only the apps you choose.
+
+### Contents
+
+- On a Mac that never had RIIV, the list starts empty. A list you already have stays as it is.
+- Settings, Backup can add the 77 built-in apps and tools all at once. This replaces Restore deleted apps.
+- Settings has a new page, What's new, with the changes in each version.
+- The guide and the manual say what RIIV looks at on your Mac. It sends nothing about it.
+- RIIV's checks no longer count in Homebrew's usage statistics.
+- The name of the download says arm64, for Apple silicon.
+
+### Known limits
+
+- An app can only be added while it is on your Mac, so export your list before a reset.
+- If the settings file is damaged, the list starts empty until you import your last export.
+- For Macs with Apple silicon and macOS 15 or later. It doesn't open on an Intel Mac.
+- Not notarized by Apple: macOS blocks the first launch until you click Open Anyway in System Settings.
+- No automatic updates. Download a new version from GitHub.
+- An imported list replaces the links in the app, so import only a file you trust.
+
 ## 0.2.0
 
 Mac In Time is now called RIIV.
