@@ -8,7 +8,7 @@ RIIV has a terminal, so you can install something with a command without leaving
 
 ### Contents
 
-- A terminal under the list, with your own shell. Open and close it with the button at the bottom left or with ⌃`.
+- A terminal under the list, with your own shell. Open and close it with the button at the bottom left, or with Control and the backtick key.
 - When a command ends, RIIV checks again, so a tool you just installed turns to installed by itself.
 - RIIV asks before you close the window or quit while a command runs.
 - Apps and categories are added with a round plus at the bottom right. Getting started is there and in the Help menu.
