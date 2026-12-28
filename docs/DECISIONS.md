@@ -2,6 +2,10 @@
 
 Newest first. Each entry: the question, the decision and why, and what is not verified.
 
+## 2026-12-28: The DMG says it is for Apple silicon
+
+Approved by the owner. The file is now `RIIV-X.Y.Z-arm64.dmg`, because `RIIV-0.2.0.dmg` didn't show that it can't run on an Intel Mac. The app is still built for `arm64` only. An Intel version needs `x64` in `electron-builder.yml` and in `scripts/build-native.mjs`, and a test on a real Intel Mac. DMGs that are already published keep their names.
+
 ## 2026-12-28: The changelog is in the app
 
 Asked for by the owner. The plan is `.claude/plans/2026-12-28-whats-new.md`.

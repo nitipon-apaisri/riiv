@@ -45,7 +45,7 @@ After the owner pushed the tag and asked to publish. Stop at the first line that
 4. Publish. Add `--prerelease` for a `-rc.` version, or it becomes the latest release:
 
    ```sh
-   gh release create "v$V" --verify-tag --title "RIIV $V" --notes-file <notes file> "dist/RIIV-$V.dmg"
+   gh release create "v$V" --verify-tag --title "RIIV $V" --notes-file <notes file> "dist/RIIV-$V-arm64.dmg"
    ```
 
 5. Compare the upload with the local file. It must print `OK`:
