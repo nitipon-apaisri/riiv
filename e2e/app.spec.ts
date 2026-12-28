@@ -266,6 +266,7 @@ test('the guide opens on the first launch only, and from the rail, by keyboard',
 
   for (const [index, title] of titles.entries()) {
     await expect(guide(title)).toContainText(`${index + 1} of 4`)
+    if (index === 2) await expect(guide(title)).toContainText('sends nothing about your Mac')
     await height()
     await expect(button(index < 3 ? 'Next' : 'Done')).toBeFocused()
     if (index < 3) await page.keyboard.press('Enter')
