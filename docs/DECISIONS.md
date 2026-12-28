@@ -2,6 +2,16 @@
 
 Newest first. Each entry: the question, the decision and why, and what is not verified.
 
+## 2026-12-28: Newer packages inside the build tools
+
+`pnpm audit` gave 27 warnings, 21 of them high, all for `tar`, `minimatch` and `semver` inside `electron-builder`. None of them is in the app. The newest `electron-builder` 26 still asks for the old versions, and 27 is an alpha.
+
+- **`pnpm.overrides` in `package.json` forces the fixed versions.** `tar` goes from 7 to 8 and `minimatch` to 11, which their users don't officially support.
+- **`tar` is pinned to 8.1.12,** a week old, because the newest one came out today. A later warning about it needs a new pin.
+- **Remove each override** once `electron-builder` asks for a fixed version itself: delete the line, run `pnpm install` and then `pnpm audit`.
+
+Not verified: compiling a native module with `node-gyp`, which also uses `tar`. RIIV doesn't do that, because `npmRebuild` is off.
+
 ## 2026-12-28: The terminal (M4)
 
 The plan is `.claude/plans/2026-12-28-m4-terminal.md`. The first three points were approved by the owner.
