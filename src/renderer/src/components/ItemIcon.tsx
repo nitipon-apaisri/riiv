@@ -43,7 +43,7 @@ export function SmallIcon({
   item,
   className = '[zoom:0.5625]'
 }: {
-  item: Item
+  item: Pick<Item, 'id' | 'name'>
   className?: string
 }) {
   const path = useStore((s) => s.statuses[item.id]?.path)

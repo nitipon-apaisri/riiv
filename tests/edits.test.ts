@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 import catalog from '../catalog/catalog.json'
 import {
+  addItems,
   deleteCategory,
   deleteItem,
   hideItem,
@@ -91,6 +92,26 @@ test('adding a deleted built-in app brings it back', () => {
   const back = ok(saveItem(builtIn, deleted, { ...obsidian, name: 'Fig', detect: figma.detect }))
   expect(back.list).toMatchObject({ added: [], deleted: [] })
   expect(find(back, 'Fig')).toMatchObject({ id: 'figma', url: figma.url })
+})
+
+test('an item is also known by its Homebrew name, of the same type', () => {
+  const brew = { type: 'formula' as const, token: 'ripgrep' }
+  const rg: Item = { ...git, id: 'rg', name: 'ripgrep', detect: { brew, binaries: ['rg'] } }
+  expect(saveItem([rg], start, { ...obsidian, detect: { brew } })).toMatchObject({
+    error: 'ripgrep is already on your list'
+  })
+  const other = { ...obsidian, detect: { brew: { ...brew, type: 'cask' } } }
+  expect(items(ok(saveItem([rg], start, other)), [rg])).toHaveLength(2)
+})
+
+test('many are added at once, or none when one is wrong', () => {
+  const tool = { ...obsidian, name: 'Zip', detect: { binaries: ['zip'] } }
+  const saved = ok(addItems(builtIn, start, [obsidian, tool]))
+  expect(items(saved).map((item) => item.name)).toEqual(['Git', 'Figma', 'Obsidian', 'Zip'])
+  expect(addItems(builtIn, start, [obsidian, { ...tool, name: '' }])).toEqual({
+    error: 'Enter a name',
+    field: 'name'
+  })
 })
 
 test('fields left empty when bringing one back keep its own text and link', () => {

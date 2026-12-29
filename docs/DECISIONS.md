@@ -2,6 +2,21 @@
 
 Newest first. Each entry: the question, the decision and why, and what is not verified.
 
+## 2026-12-29: Scan this Mac
+
+The plan is `.claude/plans/2026-12-29-scan-mac.md`. The owner chose apps and Homebrew tools, not apps alone.
+
+- **It only offers.** Nothing is added until the user clicks Add, and everything starts ticked.
+- **Tools are the formulae installed on request,** and casks that hold only a command, such as `ngrok`. What another package pulled in is left out, and so are fonts.
+- **A cask with an app is found through the app,** so an app is never offered twice.
+- **Apps that come with macOS are left out,** also Safari, which is in `/Applications` as a link into `/System`. So is RIIV.
+- **A built-in item gets its own name, text, link and category.** Another one gets Homebrew's text and site, or neither when Homebrew doesn't have it. Its category is Command line for a tool, and the user's choice for an app.
+- **Two items are now also the same when their Homebrew type and name match,** also when adding by hand.
+- **All or nothing:** one item that can't be saved stops the rest, and the form says why.
+- **Letters instead of icons in the form,** because the page can only ask for the icon of an item on the list.
+
+Not verified: a real Mac without Homebrew, and VoiceOver.
+
 ## 2026-12-28: 0.4.0 is tested
 
 - **Tested by the owner** on a clean Mac: it passes. The list to check was the DMG's window, one Open Anyway, the guide, Apple's install popup staying away, the statuses, a link, and a command in the terminal. The entry about the terminal has the clean Mac as not verified.

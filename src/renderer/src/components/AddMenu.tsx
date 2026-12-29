@@ -7,6 +7,7 @@ export function AddMenu() {
   const menu = useRef<HTMLDivElement>(null)
   const items: [ComponentProps<typeof Icon>, string, () => void][] = [
     [{ name: 'app' }, 'Add app', () => useStore.setState({ form: { kind: 'item', id: null } })],
+    [{ name: 'search' }, 'Scan this Mac', () => useStore.setState({ form: { kind: 'scan' } })],
     [
       { name: 'category' },
       'Add category',
@@ -51,7 +52,7 @@ export function AddMenu() {
               act()
             }}
             className={`flex h-8 items-center gap-2.5 rounded-[7px] px-2 text-left font-medium hover:bg-secondary ${
-              index === 2 ? 'mt-1' : ''
+              index === 3 ? 'mt-1' : ''
             }`}
           >
             <span className="grid size-4.5 place-items-center text-muted-foreground">

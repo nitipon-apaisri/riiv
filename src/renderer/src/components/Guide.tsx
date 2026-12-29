@@ -116,8 +116,8 @@ const STEPS: { title: string; picture: ReactNode; text: ReactNode }[] = [
     text: (
       <>
         <p>
-          It starts empty. Add your apps and tools with the plus at the bottom right. An app has to
-          be on this Mac when you add it.
+          It starts empty. With the plus at the bottom right, scan this Mac for apps and tools, or
+          add them one by one.
         </p>
         <ImportRow />
       </>
