@@ -9,6 +9,7 @@ type Form =
   | { kind: 'guide' }
   | { kind: 'import' }
   | { kind: 'export' }
+  | { kind: 'scan' }
   | { kind: 'item'; id: string | null; focus?: 'link'; problem?: Problem }
   | { kind: 'category'; id: string | null }
 

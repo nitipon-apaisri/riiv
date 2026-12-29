@@ -508,17 +508,67 @@ const choosePath = (path: string) =>
     dialog.showSaveDialog = async () => ({ canceled: false, filePath: path })
   }, path)
 
-/** A made-up app outside the scanned folders, which the file dialog then "chooses". */
-async function chooseApp(name: string, bundleId: string) {
-  const path = join(dir, `${name}.app`)
+function makeApp(path: string, bundleId: string): void {
   mkdirSync(join(path, 'Contents'), { recursive: true })
   writeFileSync(
     join(path, 'Contents/Info.plist'),
     `<?xml version="1.0"?><plist version="1.0"><dict>
      <key>CFBundleIdentifier</key><string>${bundleId}</string></dict></plist>`
   )
+}
+/** A made-up app outside the scanned folders, which the file dialog then "chooses". */
+async function chooseApp(name: string, bundleId: string) {
+  const path = join(dir, `${name}.app`)
+  makeApp(path, bundleId)
   await choosePath(path)
 }
+
+test('a scan adds what stays ticked, by keyboard, and does not offer it again', async () => {
+  // The real apps of this Mac are found as well.
+  makeApp(join(dir, 'Applications/Notebook.app'), 'com.example.notebook')
+  makeApp(join(dir, 'Applications/Sketchbook.app'), 'com.example.sketchbook')
+  env = { HOME: dir }
+  let page = await start(0)
+  await page.keyboard.press('Escape')
+  const button = (name: string | RegExp) => page.getByRole('button', { name, exact: true })
+  const tick = (name: string | RegExp) => page.getByRole('checkbox', { name, exact: true })
+  const all = page.getByRole('checkbox', { name: /^(Apps|Command-line tools) / })
+  const form = page.getByRole('dialog', { name: 'Scan this Mac' })
+
+  await fromMenu(page, 'Scan this Mac')
+  await expect(button('Cancel')).toBeFocused()
+  await expect(tick('Notebook')).toBeChecked({ timeout: 15_000 })
+  await expect(tick('RIIV')).toHaveCount(0)
+  for (const box of await all.all()) await box.press('Space')
+  await expect(button('Add 0')).toBeDisabled()
+  await tick('Notebook').press('Space')
+  await form.getByRole('combobox').selectOption('Productivity')
+  await button('Add 1').press('Enter')
+  await expect(form).toHaveCount(0)
+  await expect(button('Add and more')).toBeFocused()
+  const row = page
+    .getByRole('region', { name: 'Productivity', exact: true })
+    .getByRole('listitem')
+    .filter({ hasText: 'Notebook' })
+  await expect(row).toContainText('Added by hand', { timeout: 15_000 })
+  await app.close()
+
+  page = await start(1)
+  await fromMenu(page, 'Scan this Mac')
+  await expect(tick('Sketchbook')).toBeChecked({ timeout: 15_000 })
+  await expect(tick('Notebook')).toHaveCount(0)
+  // With the largest zoom in the smallest window, the buttons are still in view.
+  await app.evaluate(({ BrowserWindow }) => {
+    const [win] = BrowserWindow.getAllWindows()
+    win!.setSize(860, 560)
+    win!.webContents.setZoomFactor(1.5)
+  })
+  await expect.poll(() => page.evaluate('innerHeight')).toBeLessThan(400)
+  await expect(button('Cancel')).toBeInViewport({ ratio: 1 })
+  await expect(button(/^Add \d+$/)).toBeInViewport({ ratio: 1 })
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('listitem')).toHaveCount(1)
+})
 
 test('apps and tools can be added, changed and deleted, by keyboard, and stay that way', async () => {
   let page = await launch()

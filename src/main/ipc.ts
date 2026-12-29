@@ -15,6 +15,7 @@ import { detectAll } from './detect'
 import { appDirs, identifyApp } from './detect/apps'
 import { BREW_PATHS } from './detect/homebrew'
 import { run } from './detect/run'
+import { scanMac } from './detect/scan'
 import * as edits from './edits'
 import { LINK_ERROR, MANUAL, webAddress } from './links'
 import type { openStore } from './store'
@@ -165,6 +166,14 @@ export function registerIpc(
       const before = items().length
       const state = save(edited)
       if (state.items.length > before) checker.request()
+      return state
+    },
+    scan: () => scanMac(builtIn, store.get().list),
+    addItems: async (inputs) => {
+      const edited = edits.addItems(builtIn, store.get(), inputs)
+      if ('error' in edited) return edited
+      const state = save(edited)
+      checker.request()
       return state
     },
     moveItem: async (id, category, before) =>
