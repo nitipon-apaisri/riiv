@@ -3,7 +3,7 @@ import { z } from 'zod'
 const names = z.array(z.string().min(1)).min(1).optional()
 // No slash and no dot in front, so a name can't point outside the folders that are searched.
 const commands = z
-  .array(z.string().regex(/^[\w+-][\w.+-]*$/, "Enter the command's name, such as rg"))
+  .array(z.string().regex(/^[\w+-][\w.+-]*$/, 'Enter the command’s name, such as rg'))
   .min(1)
   .optional()
 

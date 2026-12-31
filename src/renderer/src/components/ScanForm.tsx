@@ -16,7 +16,7 @@ export function ScanForm() {
   useEffect(() => {
     window.api
       .scan()
-      .catch(() => ({ found: [], errors: ["Couldn't scan this Mac. Close this and try again."] }))
+      .catch(() => ({ found: [], errors: ['Couldn’t scan this Mac. Close this and try again.'] }))
       .then(setScan)
   }, [])
 

@@ -78,7 +78,7 @@ export function summary(items: Item[], statuses: Statuses, shown: number): strin
   const failed = countState(items, statuses, 'error')
   const { installed, missing } = countTabs(items, statuses)
   const parts = [`${installed} installed`, `${missing} missing`]
-  if (failed) parts.push(`${failed} couldn't be checked`)
+  if (failed) parts.push(`${failed} couldn’t be checked`)
   if (shown < items.length) parts.push(`showing ${shown}`)
   return parts.join(', ')
 }
@@ -94,6 +94,6 @@ export const SOURCES = {
 export const STATES = {
   installed: 'Installed',
   missing: 'Not installed',
-  error: "Couldn't check",
+  error: 'Couldn’t check',
   checking: 'Checking'
 }
