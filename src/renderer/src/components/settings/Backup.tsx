@@ -15,7 +15,7 @@ export function Backup() {
       useStore.setState({ ...(await window.api.restoreItems()), notice: 'Added' })
       // The button is gone when none are left to add.
       document.querySelector('main')?.focus()
-    }, "Couldn't add them. Try again.")
+    }, 'Couldn’t add them. Try again.')
 
   return (
     <>

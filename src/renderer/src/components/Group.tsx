@@ -34,7 +34,7 @@ async function move(id: string, group: GroupData, before: string | null): Promis
     const where = isSorted ? 'in' : `${now + 1} of ${row.length} in`
     show(saved, `${row[now]!.name} is now ${where} ${group.label}`)
   } catch {
-    useStore.setState({ problem: "Couldn't move this app. Try again." })
+    useStore.setState({ problem: 'Couldn’t move this app. Try again.' })
   }
 }
 
@@ -46,7 +46,7 @@ async function moveCategory(id: string, before: string | null): Promise<void> {
     const { label } = saved.categories[now]!
     show(saved, `${label} is now ${now + 1} of ${saved.categories.length} categories`)
   } catch {
-    useStore.setState({ problem: "Couldn't move this category. Try again." })
+    useStore.setState({ problem: 'Couldn’t move this category. Try again.' })
   }
 }
 
@@ -187,7 +187,10 @@ export function Group({ groups, index }: Props) {
           aria-label={`${group.label} installed`}
           value={group.installed}
           max={group.total || 1}
-          className="mt-1.5 block h-0.5 w-full"
+          // Amber means that something is still missing.
+          className={`mt-1.5 block h-0.5 w-full ${
+            group.installed === group.total ? 'text-muted-foreground/55' : ''
+          }`}
         />
       </header>
       {!open ? null : group.items.length > 0 ? (

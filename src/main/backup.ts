@@ -13,7 +13,7 @@ const appSchema = z.enum([MARK.app, 'mac-in-time'])
 /** Far above any real list. */
 export const MAX_SIZE = 1_000_000
 
-const DAMAGED = "This isn't a list exported from RIIV, or it's damaged."
+const DAMAGED = 'This isn’t a list exported from RIIV, or it’s damaged.'
 const NEWER = 'This list comes from a newer version of RIIV. Update the app first.'
 
 const fileSchema = z.object({

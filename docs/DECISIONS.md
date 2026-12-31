@@ -2,6 +2,15 @@
 
 Newest first. Each entry: the question, the decision and why, and what is not verified.
 
+## 2026-12-31: Gray lines for finished categories
+
+Chosen by the owner after a design check of the interface, which found little else to change. The plan is `.claude/plans/2026-12-31-quiet-finished-lines.md`.
+
+- **The line under a category turns gray when all of it is installed.** Amber now means that something is still missing. This replaces "Always amber" of 2026-12-27: with 76 of 77 apps installed nearly every line was amber, so the unfinished category didn't stand out.
+- **The cost,** known when choosing: on a Mac with everything installed, no line has color.
+- **The gray** is the small text's color at 55%, as in the scrollbar. An empty category keeps the plain line, and so does one with nothing installed yet.
+- **Messages use the curly apostrophe,** like the rest of the interface, and so does the changelog, which the app shows.
+
 ## 2026-12-29: Scan this Mac
 
 The plan is `.claude/plans/2026-12-29-scan-mac.md`. The owner chose apps and Homebrew tools, not apps alone.

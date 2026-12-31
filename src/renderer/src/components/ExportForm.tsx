@@ -16,7 +16,7 @@ export function ExportForm() {
   async function save(): Promise<void> {
     const request = window.api
       .exportList(leftOut)
-      .catch(() => ({ error: "Couldn't save the file. Try another folder." }))
+      .catch(() => ({ error: 'Couldn’t save the file. Try another folder.' }))
     setProblem(
       await submit(
         request.then((result) =>

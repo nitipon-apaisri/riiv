@@ -89,6 +89,6 @@ export async function connect(): Promise<void> {
 export function changeLook(change: Partial<Look>): void {
   useStore.setState(({ look }) => ({ look: { ...look, ...change }, problem: null }))
   window.api.setLook(change).catch(() => {
-    useStore.setState({ problem: "Couldn't save this setting. Try again." })
+    useStore.setState({ problem: 'Couldn’t save this setting. Try again.' })
   })
 }

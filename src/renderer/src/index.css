@@ -170,6 +170,7 @@
   }
   progress {
     appearance: none;
+    color: var(--mark);
   }
   progress::-webkit-progress-bar {
     border-radius: 2px;
@@ -177,7 +178,7 @@
   }
   progress::-webkit-progress-value {
     border-radius: 2px;
-    background: var(--mark);
+    background: currentColor;
   }
 }
 

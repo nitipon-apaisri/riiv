@@ -78,7 +78,7 @@ export async function readHomebrew(run: Run, brewPaths: string[]): Promise<Homeb
   } catch (error) {
     result.error = timedOut(error)
       ? 'Homebrew took too long to answer'
-      : "Couldn't read the list from Homebrew"
+      : 'Couldn’t read the list from Homebrew'
   }
   return result
 }

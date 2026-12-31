@@ -38,7 +38,7 @@ test('counts: an error or an unchecked item is only under All', () => {
 })
 
 test('the summary mentions failed checks and hidden rows only when there are any', () => {
-  expect(summary(items, statuses, 5)).toBe("2 installed, 1 missing, 1 couldn't be checked")
+  expect(summary(items, statuses, 5)).toBe('2 installed, 1 missing, 1 couldn’t be checked')
   expect(summary(items.slice(0, 3), statuses, 1)).toBe('2 installed, 1 missing, showing 1')
 })
 
