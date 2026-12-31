@@ -2,6 +2,26 @@
 
 What changed in each release, newest first. `docs/RELEASING.md` says how an entry is added.
 
+## 0.5.0
+
+RIIV can scan your Mac and add what it finds, so you don’t have to build your list one app at a time.
+
+### Contents
+
+- Scan this Mac, in the menu of the round plus, shows the apps and Homebrew tools that are not on your list yet. Untick what you don’t want and add the rest at once.
+- The line under a category turns gray when everything in it is installed, so an unfinished one stands out.
+
+### Known limits
+
+- A scan finds command-line tools only when Homebrew installed them. Add others by hand.
+- macOS counts what your commands do as done by RIIV, so it may ask whether RIIV may use a folder.
+- An app can only be added while it is on your Mac, so export your list before a reset.
+- If the settings file is damaged, the list starts empty until you import your last export.
+- For Macs with Apple silicon and macOS 15 or later. It doesn’t open on an Intel Mac.
+- Not notarized by Apple: macOS blocks the first launch until you click Open Anyway in System Settings.
+- No automatic updates. Download a new version from GitHub.
+- An imported list replaces the links in the app, so import only a file you trust.
+
 ## 0.4.0
 
 RIIV has a terminal, so you can install something with a command without leaving the app.
