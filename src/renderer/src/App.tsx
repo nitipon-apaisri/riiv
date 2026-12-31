@@ -11,6 +11,7 @@ import { ImportForm } from './components/ImportForm'
 import { ItemForm } from './components/ItemForm'
 import { TableHead } from './components/ItemRow'
 import { Rail } from './components/Rail'
+import { ScanForm } from './components/ScanForm'
 import { Sections, Settings } from './components/settings/Settings'
 import { groupItems, hiddenItems, inView, summary } from './lib/list'
 import { useStore } from './store'
@@ -99,8 +100,8 @@ export function App() {
                   {/* There is always a category, so without one the list is still loading. */}
                   {items.length === 0 && categories.length > 0 && (
                     <p className="px-2.5 pb-3 text-muted-foreground">
-                      Your list is empty. Add an app with the plus at the bottom right, or import a
-                      list in Settings. New to RIIV?{' '}
+                      Your list is empty. Scan this Mac or add an app with the plus at the bottom
+                      right, or import a list in Settings. New to RIIV?{' '}
                       <button
                         type="button"
                         onClick={() => useStore.setState({ form: { kind: 'guide' } })}
@@ -136,6 +137,7 @@ export function App() {
       {form?.kind === 'guide' && <Guide />}
       {form?.kind === 'import' && <ImportForm />}
       {form?.kind === 'export' && <ExportForm />}
+      {form?.kind === 'scan' && <ScanForm />}
       {form?.kind === 'item' && (
         <ItemForm
           item={items.find((item) => item.id === form.id)}

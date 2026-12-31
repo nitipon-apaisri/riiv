@@ -16,7 +16,7 @@ export async function submit(
   /** Null when the user cancelled, which leaves the form open. */
   request: Promise<Partial<State> | Problem | null>
 ): Promise<Problem | null> {
-  const result = await request.catch(() => ({ error: "Couldn't save this. Try again." }))
+  const result = await request.catch(() => ({ error: 'Couldn’t save this. Try again.' }))
   if (!result) return null
   if ('error' in result) return result
   closeForm(result)

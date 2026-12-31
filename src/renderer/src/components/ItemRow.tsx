@@ -273,7 +273,7 @@ async function hide(event: MouseEvent<HTMLElement>, item: Item, hidden: boolean)
     }
   } catch {
     useStore.setState({
-      problem: `Couldn't ${hidden ? 'hide' : 'show'} this app. Try again.`
+      problem: `Couldn’t ${hidden ? 'hide' : 'show'} this app. Try again.`
     })
   }
 }
@@ -313,7 +313,7 @@ export function ItemRow({ item, mark, onMove, hidden = false }: Props) {
     useStore.setState({ form: { kind: 'item', id: item.id, ...form } })
 
   async function open(): Promise<void> {
-    const error = await window.api.openLink(item.id).catch(() => "Couldn't open this link")
+    const error = await window.api.openLink(item.id).catch(() => 'Couldn’t open this link')
     if (error) edit({ focus: 'link', problem: { error, field: 'link' } })
   }
 

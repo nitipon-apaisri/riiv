@@ -9,6 +9,7 @@ type Form =
   | { kind: 'guide' }
   | { kind: 'import' }
   | { kind: 'export' }
+  | { kind: 'scan' }
   | { kind: 'item'; id: string | null; focus?: 'link'; problem?: Problem }
   | { kind: 'category'; id: string | null }
 
@@ -88,6 +89,6 @@ export async function connect(): Promise<void> {
 export function changeLook(change: Partial<Look>): void {
   useStore.setState(({ look }) => ({ look: { ...look, ...change }, problem: null }))
   window.api.setLook(change).catch(() => {
-    useStore.setState({ problem: "Couldn't save this setting. Try again." })
+    useStore.setState({ problem: 'Couldn’t save this setting. Try again.' })
   })
 }

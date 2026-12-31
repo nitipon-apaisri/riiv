@@ -100,7 +100,7 @@ test.each([
   ['more than a megabyte', file({ padding: 'x'.repeat(1_000_001) })]
 ])('%s is refused', (_, text) => {
   expect(readImport([git], text)).toEqual({
-    error: "This isn't a list exported from RIIV, or it's damaged."
+    error: 'This isn’t a list exported from RIIV, or it’s damaged.'
   })
 })
 

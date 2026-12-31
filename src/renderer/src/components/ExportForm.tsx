@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import type { Problem } from '@shared/api'
 import { useStore } from '../store'
+import { CheckGroup } from './CheckGroup'
 import { Button, closeForm, Dialog, submit } from './Dialog'
 import { Icon } from './Icon'
-import { SmallIcon } from './ItemIcon'
 
 /** Lets the user leave apps out, then choose where to save. */
 export function ExportForm() {
@@ -13,16 +13,10 @@ export function ExportForm() {
   // One that was left out before can be gone from the list by now.
   const leftOut = items.map((item) => item.id).filter((id) => out.includes(id))
 
-  /** Ticks all of these, or none when they are all ticked. */
-  function toggle(ids: string[]): void {
-    const others = out.filter((id) => !ids.includes(id))
-    setOut(ids.some((id) => out.includes(id)) ? others : [...others, ...ids])
-    setProblem(null)
-  }
   async function save(): Promise<void> {
     const request = window.api
       .exportList(leftOut)
-      .catch(() => ({ error: "Couldn't save the file. Try another folder." }))
+      .catch(() => ({ error: 'Couldn’t save the file. Try another folder.' }))
     setProblem(
       await submit(
         request.then((result) =>
@@ -39,55 +33,25 @@ export function ExportForm() {
         always included.
       </p>
       <div className="-mx-2 max-h-[55vh] overflow-y-auto">
-        {categories.map(({ id, label }) => {
-          const all = items.filter((item) => item.category === id)
-          const kept = all.filter((item) => !out.includes(item.id)).length
-          if (all.length === 0) return null
-          return (
-            <div key={id} role="group" aria-label={label} className="pb-2.5">
-              <label className="flex h-8 items-center gap-2.5 rounded-lg px-2 font-semibold hover:bg-accent">
-                <input
-                  type="checkbox"
-                  ref={(box) => {
-                    if (box) box.indeterminate = kept > 0 && kept < all.length
-                  }}
-                  checked={kept === all.length}
-                  onChange={() => toggle(all.map((item) => item.id))}
-                  className="size-3.75 accent-primary"
-                />
-                <span className="flex-1 truncate">{label}</span>
-                <span className="text-[12px] font-normal text-muted-foreground tabular-nums">
-                  {kept}/{all.length}
+        {categories.map(({ id, label }) => (
+          <CheckGroup
+            key={id}
+            label={label}
+            items={items.filter((item) => item.category === id)}
+            out={out}
+            onChange={(next) => {
+              setOut(next)
+              setProblem(null)
+            }}
+            note={(item) =>
+              hidden.includes(item.id) && (
+                <span className="flex-none rounded-md bg-secondary px-1.25 text-[11px] font-medium text-muted-foreground">
+                  Hidden
                 </span>
-              </label>
-              {all.map((item) => {
-                const isOut = out.includes(item.id)
-                return (
-                  <label
-                    key={item.id}
-                    className="flex h-8 items-center gap-2.5 rounded-lg pr-2 pl-8 hover:bg-accent"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={!isOut}
-                      onChange={() => toggle([item.id])}
-                      className="size-3.75 flex-none accent-primary"
-                    />
-                    <SmallIcon item={item} />
-                    <span className={`truncate ${isOut ? 'text-muted-foreground' : ''}`}>
-                      {item.name}
-                    </span>
-                    {hidden.includes(item.id) && (
-                      <span className="flex-none rounded-md bg-secondary px-1.25 text-[11px] font-medium text-muted-foreground">
-                        Hidden
-                      </span>
-                    )}
-                  </label>
-                )
-              })}
-            </div>
-          )
-        })}
+              )
+            }
+          />
+        ))}
       </div>
       {problem && (
         <p role="alert" className="flex gap-1.5 pt-3 text-[12px] leading-4">

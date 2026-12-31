@@ -2,7 +2,7 @@
 
 RIIV shows which of your apps and developer tools are on this Mac and which are missing, with a link to each one's site. It never installs anything itself. You do that, from the site or with a command in the [terminal](#install-something-with-a-command).
 
-**The list starts empty.** You add the apps and tools you use, or [the author's own picks](#start-from-the-authors-list) all at once.
+**The list starts empty.** You [scan your Mac](#scan-this-mac) for the apps and tools you use, add them one by one, or take [the author's own picks](#start-from-the-authors-list) all at once.
 
 **Build your list before you reset your Mac.** An app can only be added while it's on the Mac, so afterwards it's too late to add the missing ones.
 
@@ -39,7 +39,7 @@ The app opens with a short guide the first time. To see it again, click the roun
 
 **Before a reset,** or on a Mac you already use:
 
-1. Click the round plus at the bottom right, then **Add app**, and choose one from Applications. Do this for each app you want to keep track of.
+1. Click the round plus at the bottom right, then **Scan this Mac**. Untick what you don't want to keep track of, and click **Add**.
 2. [Export your list](#before-you-reset-your-mac).
 
 **After a reset,** with the list you exported:
@@ -75,6 +75,15 @@ Click the pencil on the row, make the change and click **Save**. To undo your ow
 ### Add an app, tool or category
 
 Click the round plus at the bottom right, then **Add app** or **Add category**. An app has to be on this Mac already, because you choose it from Applications. A command-line tool only needs its command, such as `rg`, and can be added before it's installed.
+
+### Scan this Mac
+
+Click the round plus at the bottom right, then **Scan this Mac**. RIIV shows what is on your Mac but not on your list:
+
+- **Apps** in the Applications folders, without the ones that come with macOS.
+- **Command-line tools** you installed with Homebrew, without the packages they needed.
+
+Untick what you don't want and click **Add**. An app that RIIV doesn't know goes into the category you choose, and may have no description or link yet. Click its pencil to add them. Tools installed another way, such as with npm, aren't found. Add those by their command.
 
 ### Start from the author's list
 

@@ -112,7 +112,7 @@ export function Appearance() {
         <div className="flex flex-col gap-7">
           <Choices
             title="Theme"
-            hint="System follows your Mac."
+            hint="System follows your Mac"
             ids={THEMES}
             value={theme}
             onChange={(id) => changeLook({ theme: id })}
