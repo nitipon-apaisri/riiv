@@ -2,6 +2,15 @@
 
 Newest first. Each entry: the question, the decision and why, and what is not verified.
 
+## 2026-12-31: `tar` 8.2.2 in the build tools
+
+`pnpm audit` found a new low warning for `tar` 8.1.12, which stopped the candidate of 0.5.0. This replaces the pin of 2026-12-28. The owner agreed.
+
+- **The pin is now 8.2.2.** 8.2.1 fixes that warning but has another low one. Both are about Windows, and `tar` isn't in the app.
+- **Only four days old,** so its code was compared with 8.2.1: one line, for Windows. It was published by the project's own automated release.
+
+Checked: the audit is clean, and a DMG built with it is valid. Its app starts.
+
 ## 2026-12-31: Gray lines for finished categories
 
 Chosen by the owner after a design check of the interface, which found little else to change. The plan is `.claude/plans/2026-12-31-quiet-finished-lines.md`.
