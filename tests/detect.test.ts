@@ -6,7 +6,9 @@ import { detectAll } from '../src/main/detect'
 import { identifyApp } from '../src/main/detect/apps'
 import { parsePath } from '../src/main/detect/cli'
 import { run as realRun } from '../src/main/detect/run'
+import { scanMac } from '../src/main/detect/scan'
 import type { Item } from '../src/shared/catalog.schema'
+import { NO_EDITS, type Edits } from '../src/shared/list'
 
 const PLUTIL = '/usr/bin/plutil'
 const XCODE_SELECT = '/usr/bin/xcode-select'
@@ -284,6 +286,151 @@ test('a chosen app in a folder that is not scanned is found again by its path', 
 
 test('something without a bundle ID is not an app', async () => {
   expect(await identify('Applications/Nothing.app')).toBeNull()
+})
+
+const known = (id: string, detect: Item['detect'], category = 'development'): Item => ({
+  id,
+  name: `Known ${id}`,
+  description: 'Text',
+  category,
+  url: 'https://example.com',
+  detect
+})
+const scan = (builtIn: Item[] = [], edits: Partial<Edits> = {}) =>
+  scanMac(
+    builtIn,
+    { ...NO_EDITS, ...edits },
+    {
+      run,
+      home: root,
+      appDirs: [join(root, 'Applications')],
+      brewPaths: [join(root, 'homebrew/bin/brew')]
+    }
+  )
+const names = async (...args: Parameters<typeof scan>) =>
+  (await scan(...args)).found.map((one) => one.name)
+const asked = (name: string, more = {}) => ({
+  name,
+  desc: `About ${name}`,
+  homepage: `https://${name}.example.com`,
+  installed: [{ version: '1.0', installed_on_request: true }],
+  ...more
+})
+
+test('a scan gives apps and the tools that were asked for', async () => {
+  app('Notebook', 'com.example.notebook')
+  app('Obsidian', 'md.obsidian')
+  mkdirSync(join(root, 'homebrew/Caskroom/obsidian/1.9'), { recursive: true })
+  symlinkSync(
+    join(root, 'Applications/Obsidian.app'),
+    join(root, 'homebrew/Caskroom/obsidian/1.9/Obsidian.app')
+  )
+  const about = { installed: '1.0', desc: 'Notes', homepage: 'https://obsidian.md' }
+  brew({
+    formulae: [
+      asked('wget'),
+      asked('redis', { desc: null, homepage: 'javascript:alert(1)' }),
+      asked('openssl', { installed: [{ version: '3', installed_on_request: false }] }),
+      { name: 'unclear', installed: [{ version: '1.0' }] }
+    ],
+    casks: [
+      { ...about, token: 'obsidian', name: ['Obsidian'], artifacts: [{ app: ['Obsidian.app'] }] },
+      {
+        ...about,
+        token: 'ngrok',
+        name: ['ngrok'],
+        artifacts: [{ binary: ['ngrok'] }, { zap: [] }]
+      },
+      // Its app is found by itself, or is gone.
+      { ...about, token: 'docker', artifacts: [{ app: ['Docker.app'] }, { binary: ['docker'] }] },
+      { ...about, token: 'font-inter', artifacts: [{ font: ['Inter.ttf'] }] }
+    ]
+  })
+  file('homebrew/bin/wget')
+  const notes = { description: 'Notes', link: 'https://obsidian.md/' }
+  expect(await scan()).toEqual({
+    errors: [],
+    found: [
+      { kind: 'tool', name: 'ngrok', ...notes, detect: cask('ngrok'), category: 'cli' },
+      {
+        kind: 'app',
+        name: 'Notebook',
+        description: '',
+        link: '',
+        detect: { bundleIds: ['com.example.notebook'] },
+        category: null
+      },
+      {
+        kind: 'app',
+        name: 'Obsidian',
+        ...notes,
+        detect: { bundleIds: ['md.obsidian'], ...cask('obsidian') },
+        category: null
+      },
+      {
+        kind: 'tool',
+        name: 'redis',
+        description: '',
+        link: '',
+        detect: formula('redis'),
+        category: 'cli'
+      },
+      {
+        kind: 'tool',
+        name: 'wget',
+        description: 'About wget',
+        link: 'https://wget.example.com/',
+        detect: { ...formula('wget'), binaries: ['wget'] },
+        category: 'cli'
+      }
+    ]
+  })
+})
+
+test('a scan leaves out what is on the list, also when hidden, and knows the built-in items', async () => {
+  app('Figma', 'com.figma.Desktop')
+  brew({ formulae: [asked('ripgrep')], casks: [] })
+  const figma = known('figma', { bundleIds: ['com.figma.Desktop'] })
+  const rg = known('rg', { ...formula('ripgrep'), binaries: ['rg'] })
+  expect(await names([figma, rg])).toEqual([])
+  expect(await names([figma, rg], { hidden: ['figma'] })).toEqual([])
+  expect(await names([], { added: [{ ...rg, url: '' }] })).toEqual(['Figma'])
+
+  const deleted = { deleted: ['figma', 'rg'], changed: { rg: { name: 'My search' } } }
+  expect((await scan([figma, rg], deleted)).found).toMatchObject([
+    { name: 'Known figma', description: '', link: '', category: 'development' },
+    { name: 'My search', description: '', link: '', category: 'development' }
+  ])
+  // Its category is gone, so the user chooses one.
+  const categories = [{ id: 'mine', label: 'Mine' }]
+  expect((await scan([figma, rg], { ...deleted, categories })).found).toMatchObject([
+    { category: null },
+    { category: null }
+  ])
+})
+
+test('an app and a tool that are the same built-in item are found once', async () => {
+  app('Docker', 'com.docker.docker')
+  brew({ formulae: [asked('docker')], casks: [] })
+  file('homebrew/bin/docker')
+  const docker = known('docker', { bundleIds: ['com.docker.docker'], binaries: ['docker'] })
+  expect((await scan([docker], { deleted: ['docker'] })).found).toMatchObject([{ kind: 'app' }])
+})
+
+test('a scan leaves out RIIV and what is a link into the system', async () => {
+  app('RIIV', 'io.github.nitipon-apaisri.riiv')
+  symlinkSync('/System/Applications/Calculator.app', join(root, 'Applications/Calculator.app'))
+  plists['Calculator.app'] = { CFBundleIdentifier: 'com.apple.calculator' }
+  expect(await names()).toEqual([])
+})
+
+test('a scan says what it could not read, and still gives the rest', async () => {
+  app('Notebook', 'com.example.notebook')
+  brew(timeout())
+  expect(await scan()).toMatchObject({
+    found: [{ name: 'Notebook' }],
+    errors: ['Homebrew took too long to answer']
+  })
 })
 
 test('Homebrew does not report the checks to its usage statistics', async () => {

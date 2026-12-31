@@ -498,7 +498,7 @@ test('a browser that will not open is reported', async () => {
     shell.openExternal = () => Promise.reject(new Error('no browser'))
   })
   await page.getByRole('button', { name: 'Open the site for Git', exact: true }).click()
-  await expect(page.getByRole('alert')).toHaveText("Couldn't open this link")
+  await expect(page.getByRole('alert')).toHaveText('Couldn’t open this link')
 })
 
 /** Makes both file dialogs "choose" this path. */
@@ -508,17 +508,67 @@ const choosePath = (path: string) =>
     dialog.showSaveDialog = async () => ({ canceled: false, filePath: path })
   }, path)
 
-/** A made-up app outside the scanned folders, which the file dialog then "chooses". */
-async function chooseApp(name: string, bundleId: string) {
-  const path = join(dir, `${name}.app`)
+function makeApp(path: string, bundleId: string): void {
   mkdirSync(join(path, 'Contents'), { recursive: true })
   writeFileSync(
     join(path, 'Contents/Info.plist'),
     `<?xml version="1.0"?><plist version="1.0"><dict>
      <key>CFBundleIdentifier</key><string>${bundleId}</string></dict></plist>`
   )
+}
+/** A made-up app outside the scanned folders, which the file dialog then "chooses". */
+async function chooseApp(name: string, bundleId: string) {
+  const path = join(dir, `${name}.app`)
+  makeApp(path, bundleId)
   await choosePath(path)
 }
+
+test('a scan adds what stays ticked, by keyboard, and does not offer it again', async () => {
+  // The real apps of this Mac are found as well.
+  makeApp(join(dir, 'Applications/Notebook.app'), 'com.example.notebook')
+  makeApp(join(dir, 'Applications/Sketchbook.app'), 'com.example.sketchbook')
+  env = { HOME: dir }
+  let page = await start(0)
+  await page.keyboard.press('Escape')
+  const button = (name: string | RegExp) => page.getByRole('button', { name, exact: true })
+  const tick = (name: string | RegExp) => page.getByRole('checkbox', { name, exact: true })
+  const all = page.getByRole('checkbox', { name: /^(Apps|Command-line tools) / })
+  const form = page.getByRole('dialog', { name: 'Scan this Mac' })
+
+  await fromMenu(page, 'Scan this Mac')
+  await expect(button('Cancel')).toBeFocused()
+  await expect(tick('Notebook')).toBeChecked({ timeout: 15_000 })
+  await expect(tick('RIIV')).toHaveCount(0)
+  for (const box of await all.all()) await box.press('Space')
+  await expect(button('Add 0')).toBeDisabled()
+  await tick('Notebook').press('Space')
+  await form.getByRole('combobox').selectOption('Productivity')
+  await button('Add 1').press('Enter')
+  await expect(form).toHaveCount(0)
+  await expect(button('Add and more')).toBeFocused()
+  const row = page
+    .getByRole('region', { name: 'Productivity', exact: true })
+    .getByRole('listitem')
+    .filter({ hasText: 'Notebook' })
+  await expect(row).toContainText('Added by hand', { timeout: 15_000 })
+  await app.close()
+
+  page = await start(1)
+  await fromMenu(page, 'Scan this Mac')
+  await expect(tick('Sketchbook')).toBeChecked({ timeout: 15_000 })
+  await expect(tick('Notebook')).toHaveCount(0)
+  // With the largest zoom in the smallest window, the buttons are still in view.
+  await app.evaluate(({ BrowserWindow }) => {
+    const [win] = BrowserWindow.getAllWindows()
+    win!.setSize(860, 560)
+    win!.webContents.setZoomFactor(1.5)
+  })
+  await expect.poll(() => page.evaluate('innerHeight')).toBeLessThan(400)
+  await expect(button('Cancel')).toBeInViewport({ ratio: 1 })
+  await expect(button(/^Add \d+$/)).toBeInViewport({ ratio: 1 })
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('listitem')).toHaveCount(1)
+})
 
 test('apps and tools can be added, changed and deleted, by keyboard, and stay that way', async () => {
   let page = await launch()
@@ -559,7 +609,7 @@ test('apps and tools can be added, changed and deleted, by keyboard, and stay th
   await field('Command').fill('../ls')
   await field('Name').fill('Zip')
   await field('Name').press('Enter')
-  await expect(page.getByRole('alert')).toHaveText("Enter the command's name, such as rg")
+  await expect(page.getByRole('alert')).toHaveText('Enter the command’s name, such as rg')
   await field('Command').fill('zip')
   await field('Command').press('Enter')
   await expect(page.getByRole('listitem').filter({ hasText: 'Zip' })).toContainText('Apple', {
@@ -662,7 +712,7 @@ test('a move that cannot be saved is reported', async () => {
   const git = page.getByRole('listitem').filter({ hasText: 'Version control' })
   const target = page.getByRole('region', { name: 'Productivity' })
   await git.dragTo(target, { targetPosition: { x: 50, y: 10 } })
-  await expect(page.getByRole('alert')).toHaveText("Couldn't move this app. Try again.")
+  await expect(page.getByRole('alert')).toHaveText('Couldn’t move this app. Try again.')
   await expect(page.getByRole('region', { name: 'Essentials' }).getByRole('listitem')).toHaveCount(
     3
   )
@@ -814,7 +864,7 @@ test('the parts of Settings are reached by keyboard, also in the smallest window
   await expect(page.getByRole('main')).toBeFocused()
 })
 
-test("What's new shows the changelog, and scrolls by keyboard", async () => {
+test('What’s new shows the changelog, and scrolls by keyboard', async () => {
   const page = await launch()
   await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]!.setSize(860, 560))
   await page.getByRole('button', { name: 'Settings' }).press('Enter')
@@ -993,7 +1043,7 @@ test('an exported list comes back on a Mac without any settings', async () => {
     writeFileSync(bad, text)
     await choosePath(bad)
     await button('Choose a file…').press('Enter')
-    await expect(page.getByRole('alert')).toContainText("isn't a list exported")
+    await expect(page.getByRole('alert')).toContainText('isn’t a list exported')
   }
   expect(settings()).toBe(before)
 
@@ -1525,6 +1575,30 @@ test('the progress lines match, whatever the name and the count of a category', 
   )
   expect(new Set(bars.map((bar) => bar.x)).size).toBe(2) // columns
   expect(new Set(bars.map((bar) => bar.width)).size).toBe(1)
+})
+
+test('the line of a category is amber until all of it is installed', async () => {
+  const tool = (id: string, command: string) => ({
+    id,
+    name: id,
+    description: '',
+    category: id,
+    url: '',
+    detect: { binaries: [command] }
+  })
+  const added = [tool('finished', 'which'), tool('unfinished', 'riiv-no-such-command')]
+  const categories = added.map(({ id }) => ({ id, label: id }))
+  writeFileSync(
+    join(dir, 'settings.json'),
+    JSON.stringify({ theme: 'dark', list: { added, categories } })
+  )
+  const page = await launch(catalog.length + 2)
+  await checked(page)
+  const line = (name: string) =>
+    page.getByRole('progressbar', { name: `${name} installed`, exact: true })
+  const amber = 'rgb(244, 174, 82)'
+  await expect(line('unfinished')).toHaveCSS('color', amber)
+  await expect(line('finished')).not.toHaveCSS('color', amber)
 })
 
 test('small categories sit side by side in the icon grid, and can be moved past each other', async () => {

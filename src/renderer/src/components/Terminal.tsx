@@ -42,7 +42,7 @@ export function Terminal() {
     const { cols, rows } = xterm.current!
     const problem = await window.api
       .startTerminal({ cols, rows })
-      .catch(() => "Couldn't start the shell")
+      .catch(() => 'Couldn’t start the shell')
     if (problem) setEnded(problem)
   }
 

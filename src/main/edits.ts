@@ -3,7 +3,7 @@ import { z } from 'zod'
 import type { Problem } from '../shared/api'
 import { itemSchema, type Item } from '../shared/catalog.schema'
 import { linkOf, type Links } from '../shared/link'
-import { mergeList, type Edits } from '../shared/list'
+import { mergeList, sameItem, type Edits } from '../shared/list'
 import { changeLink, LINK_ERROR } from './links'
 
 type Saved = { list: Edits; links: Links }
@@ -63,11 +63,7 @@ export function saveItem(builtIn: Item[], saved: Saved, input: unknown): Saved |
   let id = editing
   if (id === null) {
     if (!detect) return { error: 'Choose an app', field: 'detect' }
-    const same = (a: string[] = [], b: string[] = []) => a.some((value) => b.includes(value))
-    const twin = [...builtIn, ...list.added].find(
-      ({ detect: other }) =>
-        same(other.bundleIds, detect.bundleIds) || same(other.binaries, detect.binaries)
-    )
+    const twin = [...builtIn, ...list.added].find((item) => sameItem(item.detect, detect))
     if (twin && !list.deleted.includes(twin.id) && !list.hidden.includes(twin.id)) {
       const shown = list.changed[twin.id]?.name ?? twin.name
       return { error: `${shown} is already on your list`, field: 'detect' }
@@ -88,6 +84,17 @@ export function saveItem(builtIn: Item[], saved: Saved, input: unknown): Saved |
   const url = builtIn.find((item) => item.id === id)?.url ?? ''
   const links = changeLink(saved.links, { id, url }, link)
   return links ? { list, links } : { error: LINK_ERROR, field: 'link' }
+}
+
+/** All of them, or none when something is wrong with one. */
+export function addItems(builtIn: Item[], saved: Saved, inputs: unknown): Saved | Problem {
+  let next = saved
+  for (const input of z.array(z.unknown()).parse(inputs)) {
+    const edited = saveItem(builtIn, next, input)
+    if (isProblem(edited)) return edited
+    next = edited
+  }
+  return next
 }
 
 /** Puts an item before another one, or last when `before` is null. Without it, the order stays. */

@@ -2,6 +2,47 @@
 
 Newest first. Each entry: the question, the decision and why, and what is not verified.
 
+## 2026-12-31: `tar` 8.2.2 in the build tools
+
+`pnpm audit` found a new low warning for `tar` 8.1.12, which stopped the candidate of 0.5.0. This replaces the pin of 2026-12-28. The owner agreed.
+
+- **The pin is now 8.2.2.** 8.2.1 fixes that warning but has another low one. Both are about Windows, and `tar` isn't in the app.
+- **Only four days old,** so its code was compared with 8.2.1: one line, for Windows. It was published by the project's own automated release.
+
+Checked: the audit is clean, and a DMG built with it is valid. Its app starts.
+
+## 2026-12-31: Gray lines for finished categories
+
+Chosen by the owner after a design check of the interface, which found little else to change. The plan is `.claude/plans/2026-12-31-quiet-finished-lines.md`.
+
+- **The line under a category turns gray when all of it is installed.** Amber now means that something is still missing. This replaces "Always amber" of 2026-12-27: with 76 of 77 apps installed nearly every line was amber, so the unfinished category didn't stand out.
+- **The cost,** known when choosing: on a Mac with everything installed, no line has color.
+- **The gray** is the small text's color at 55%, as in the scrollbar. An empty category keeps the plain line, and so does one with nothing installed yet.
+- **Messages use the curly apostrophe,** like the rest of the interface, and so does the changelog, which the app shows.
+
+## 2026-12-29: Scan this Mac
+
+The plan is `.claude/plans/2026-12-29-scan-mac.md`. The owner chose apps and Homebrew tools, not apps alone.
+
+- **It only offers.** Nothing is added until the user clicks Add, and everything starts ticked.
+- **Tools are the formulae installed on request,** and casks that hold only a command, such as `ngrok`. What another package pulled in is left out, and so are fonts.
+- **A cask with an app is found through the app,** so an app is never offered twice.
+- **Apps that come with macOS are left out,** also Safari, which is in `/Applications` as a link into `/System`. So is RIIV.
+- **A built-in item gets its own name, text, link and category.** Another one gets Homebrew's text and site, or neither when Homebrew doesn't have it. Its category is Command line for a tool, and the user's choice for an app.
+- **Two items are now also the same when their Homebrew type and name match,** also when adding by hand.
+- **All or nothing:** one item that can't be saved stops the rest, and the form says why.
+- **Letters instead of icons in the form,** because the page can only ask for the icon of an item on the list.
+
+Not verified: a real Mac without Homebrew, and VoiceOver.
+
+## 2026-12-28: 0.4.0 is tested
+
+- **Tested by the owner** on a clean Mac: it passes. The list to check was the DMG's window, one Open Anyway, the guide, Apple's install popup staying away, the statuses, a link, and a command in the terminal. The entry about the terminal has the clean Mac as not verified.
+- **The packaged app** of 0.4.0-rc.1 and 0.4.0 was started here with an empty data folder. The terminal ran a command.
+- **0.4.0 has the same code as 0.4.0-rc.1.** Only the version differs. The owner didn't say which of the two was on the clean Mac.
+
+Not verified: what macOS asks when `brew` replaces an app, and the soft edges with a real trackpad, over a real wallpaper, and in the smallest window at 150% zoom.
+
 ## 2026-12-28: Newer packages inside the build tools
 
 `pnpm audit` gave 27 warnings, 21 of them high, all for `tar`, `minimatch` and `semver` inside `electron-builder`. None of them is in the app. The newest `electron-builder` 26 still asks for the old versions, and 27 is an alpha.

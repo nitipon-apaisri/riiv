@@ -29,6 +29,15 @@ export type ItemInput = {
   detect?: Item['detect']
 }
 
+/** Something on this Mac that isn't on the list. */
+export type Found = Required<Pick<ItemInput, 'name' | 'description' | 'link' | 'detect'>> & {
+  kind: 'app' | 'tool'
+  /** Null when the user has to choose. */
+  category: string | null
+}
+/** `errors` says what couldn't be read. The rest is still in `found`. */
+export type Scan = { found: Found[]; errors: string[] }
+
 export type TerminalSize = { cols: number; rows: number }
 
 /** Everything the interface can ask of the main process. */
@@ -70,6 +79,10 @@ export type Api = {
   /** Lets the user choose an app on this Mac. Null when they cancel. */
   pickApp(): Promise<{ name: string; detect: Item['detect'] } | Problem | null>
   saveItem(input: ItemInput): Promise<ListState | Problem>
+  /** Looks for apps and tools on this Mac that aren't on the list. */
+  scan(): Promise<Scan>
+  /** Adds all of them, or none when something is wrong with one. */
+  addItems(inputs: ItemInput[]): Promise<ListState | Problem>
   /** Puts it before another item, or last when `before` is null. */
   moveItem(id: string, category: string, before: string | null): Promise<ListState>
   /** Takes it out of view, or back into it. */

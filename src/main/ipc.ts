@@ -15,6 +15,7 @@ import { detectAll } from './detect'
 import { appDirs, identifyApp } from './detect/apps'
 import { BREW_PATHS } from './detect/homebrew'
 import { run } from './detect/run'
+import { scanMac } from './detect/scan'
 import * as edits from './edits'
 import { LINK_ERROR, MANUAL, webAddress } from './links'
 import type { openStore } from './store'
@@ -109,7 +110,7 @@ export function registerIpc(
         return null
       } catch (error) {
         console.error("Couldn't start the shell", error)
-        return `Couldn't start the shell: ${error instanceof Error ? error.message : 'unknown error'}`
+        return `Couldn’t start the shell: ${error instanceof Error ? error.message : 'unknown error'}`
       }
     },
     writeTerminal: async (data) => terminal.write(data),
@@ -157,7 +158,7 @@ export function registerIpc(
         appDirs: appDirs(home),
         brewPaths: BREW_PATHS
       })
-      return found ?? { error: "Couldn't read this app. Choose another one.", field: 'detect' }
+      return found ?? { error: 'Couldn’t read this app. Choose another one.', field: 'detect' }
     },
     saveItem: async (input) => {
       const edited = edits.saveItem(builtIn, store.get(), input)
@@ -165,6 +166,14 @@ export function registerIpc(
       const before = items().length
       const state = save(edited)
       if (state.items.length > before) checker.request()
+      return state
+    },
+    scan: () => scanMac(builtIn, store.get().list),
+    addItems: async (inputs) => {
+      const edited = edits.addItems(builtIn, store.get(), inputs)
+      if ('error' in edited) return edited
+      const state = save(edited)
+      checker.request()
       return state
     },
     moveItem: async (id, category, before) =>
@@ -213,7 +222,7 @@ export function registerIpc(
       // Better to hear it now than after the reset. Only a file edited by hand gets here.
       const check = readImport(builtIn, text)
       if ('error' in check)
-        return { error: "Your settings file has a mistake, so it can't be exported." }
+        return { error: 'Your settings file has a mistake, so it can’t be exported.' }
       const { filePath } = await dialog.showSaveDialog({
         defaultPath: 'RIIV.json',
         filters: [{ name: 'JSON', extensions: ['json'] }]
@@ -235,7 +244,7 @@ export function registerIpc(
         // Looked at first, so a huge file is never read. Empty text is refused below.
         if ((await stat(path)).size <= MAX_SIZE) text = await readFile(path, 'utf8')
       } catch {
-        return { error: "Couldn't read this file." }
+        return { error: 'Couldn’t read this file.' }
       }
       const next = readImport(builtIn, text)
       if ('error' in next) return next

@@ -35,7 +35,7 @@ export async function readApps(run: Run, dirs: string[]): Promise<Apps> {
       return names.filter((name) => name.endsWith('.app')).map((name) => join(dir, name))
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
-        result.error = `Couldn't read ${dir}`
+        result.error = `Couldn’t read ${dir}`
       }
       return []
     }

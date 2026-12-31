@@ -32,7 +32,7 @@ export function ItemForm({ item, focus, initialProblem }: Props) {
   async function choose(): Promise<void> {
     const chosen = await window.api
       .pickApp()
-      .catch(() => ({ error: "Couldn't read this app", field: 'detect' }))
+      .catch(() => ({ error: 'Couldn’t read this app', field: 'detect' }))
     if (!chosen) return
     if ('error' in chosen) return setProblem(chosen)
     setApp(chosen)

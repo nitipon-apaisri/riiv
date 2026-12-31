@@ -41,6 +41,14 @@ export const editsSchema = z.strictObject({
 export type Edits = z.infer<typeof editsSchema>
 export const NO_EDITS: Edits = { added: [], changed: {}, deleted: [], hidden: [] }
 
+const overlap = (a: string[] = [], b: string[] = []) => a.some((value) => b.includes(value))
+
+/** Whether two sets of checks look for the same app or tool. */
+export const sameItem = (a: Item['detect'], b: Item['detect']): boolean =>
+  overlap(a.bundleIds, b.bundleIds) ||
+  overlap(a.binaries, b.binaries) ||
+  (!!a.brew && a.brew.type === b.brew?.type && a.brew.token === b.brew.token)
+
 export type List = { categories: Category[]; items: Item[] }
 
 export function mergeList(builtIn: Item[], edits: Edits): List {

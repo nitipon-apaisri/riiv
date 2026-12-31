@@ -31,7 +31,7 @@ export async function readShellPath(run: Run, usual: string[]): Promise<ShellPat
   const dirs = parsePath(out)
   return dirs
     ? { dirs: [...new Set([...dirs, ...usual])] }
-    : { dirs: usual, error: "Couldn't read the shell's PATH" }
+    : { dirs: usual, error: 'Couldn’t read the shell’s PATH' }
 }
 
 /**

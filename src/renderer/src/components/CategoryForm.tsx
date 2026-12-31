@@ -24,7 +24,7 @@ export function CategoryForm({ category }: { category?: Category }) {
       useStore.setState({ problem: null })
       document.querySelector<HTMLElement>('dialog [data-focus]')?.focus()
     } catch {
-      useStore.setState({ problem: "Couldn't show these apps. Try again." })
+      useStore.setState({ problem: 'Couldn’t show these apps. Try again.' })
     }
   }
 
