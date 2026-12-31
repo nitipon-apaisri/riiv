@@ -187,7 +187,10 @@ export function Group({ groups, index }: Props) {
           aria-label={`${group.label} installed`}
           value={group.installed}
           max={group.total || 1}
-          className="mt-1.5 block h-0.5 w-full"
+          // Amber means that something is still missing.
+          className={`mt-1.5 block h-0.5 w-full ${
+            group.installed === group.total ? 'text-muted-foreground/55' : ''
+          }`}
         />
       </header>
       {!open ? null : group.items.length > 0 ? (

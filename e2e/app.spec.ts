@@ -1577,6 +1577,30 @@ test('the progress lines match, whatever the name and the count of a category', 
   expect(new Set(bars.map((bar) => bar.width)).size).toBe(1)
 })
 
+test('the line of a category is amber until all of it is installed', async () => {
+  const tool = (id: string, command: string) => ({
+    id,
+    name: id,
+    description: '',
+    category: id,
+    url: '',
+    detect: { binaries: [command] }
+  })
+  const added = [tool('finished', 'which'), tool('unfinished', 'riiv-no-such-command')]
+  const categories = added.map(({ id }) => ({ id, label: id }))
+  writeFileSync(
+    join(dir, 'settings.json'),
+    JSON.stringify({ theme: 'dark', list: { added, categories } })
+  )
+  const page = await launch(catalog.length + 2)
+  await checked(page)
+  const line = (name: string) =>
+    page.getByRole('progressbar', { name: `${name} installed`, exact: true })
+  const amber = 'rgb(244, 174, 82)'
+  await expect(line('unfinished')).toHaveCSS('color', amber)
+  await expect(line('finished')).not.toHaveCSS('color', amber)
+})
+
 test('small categories sit side by side in the icon grid, and can be moved past each other', async () => {
   writeFileSync(join(dir, 'settings.json'), JSON.stringify({ layout: 'icon-grid' }))
   const page = await launch()
